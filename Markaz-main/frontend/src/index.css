@@ -1,0 +1,584 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dark/transparent variant of the (light) takmeel wizard, used over the dark
+   Rabea pages (substitute takmeel). Scoped descendant selectors outrank the
+   single-class Tailwind utilities, so the injaz dashboard wizard stays light. */
+.takmeel-dark { color: #e6dfcc; }
+.takmeel-dark .text-surface-900 { color: #f5f1e6; }
+.takmeel-dark .text-surface-800 { color: #e6dfcc; }
+.takmeel-dark .text-surface-700 { color: #d7ddd2; }
+.takmeel-dark .text-surface-600 { color: #b9c4ba; }
+.takmeel-dark .text-surface-500,
+.takmeel-dark .text-surface-400 { color: #a9b8ad; }
+.takmeel-dark .bg-white { background-color: rgba(245, 241, 230, 0.05); }
+.takmeel-dark .bg-surface-50 { background-color: rgba(245, 241, 230, 0.04); }
+.takmeel-dark .bg-surface-100 { background-color: rgba(245, 241, 230, 0.08); }
+.takmeel-dark .border-surface-200 { border-color: rgba(245, 241, 230, 0.12); }
+.takmeel-dark .border-surface-300 { border-color: rgba(245, 241, 230, 0.16); }
+.takmeel-dark .text-brand-600,
+.takmeel-dark .text-brand-700,
+.takmeel-dark .text-brand-800 { color: #e8d9b8; }
+.takmeel-dark .bg-brand-50 { background-color: rgba(232, 217, 184, 0.12); }
+.takmeel-dark input,
+.takmeel-dark select {
+  background-color: rgba(6, 26, 16, 0.4);
+  color: #f5f1e6;
+}
+.takmeel-dark .bg-red-50 { background-color: rgba(229, 96, 80, 0.14); }
+.takmeel-dark .bg-amber-50 { background-color: rgba(225, 160, 74, 0.12); }
+.takmeel-dark .bg-blue-50 { background-color: rgba(74, 144, 226, 0.12); }
+.takmeel-dark .text-red-600,
+.takmeel-dark .text-red-700 { color: #ff8a7a; }
+.takmeel-dark .text-amber-700,
+.takmeel-dark .text-amber-800,
+.takmeel-dark .text-amber-900 { color: #f0a04b; }
+.takmeel-dark .text-blue-700 { color: #7fb0ff; }
+/* Dropdown: dark control + dark option list (was unreadable on white). */
+.takmeel-dark select.bg-white { background-color: rgba(6, 26, 16, 0.55); }
+.takmeel-dark select option { background-color: #0d2417; color: #f5f1e6; }
+/* Step pills: gold instead of green for the active/done states. */
+.takmeel-dark .bg-brand-600 { background-color: #e8d9b8; color: #0d2417; }
+.takmeel-dark .ring-brand-600 { --tw-ring-color: #e8d9b8; }
+.takmeel-dark .ring-brand-200 { --tw-ring-color: rgba(232, 217, 184, 0.35); }
+/* Hover states: keep them dark/gold-tinted so the light text stays readable
+   (the default light hover backgrounds hid the text underneath). */
+.takmeel-dark .hover\:bg-brand-50:hover { background-color: rgba(232, 217, 184, 0.12); }
+.takmeel-dark .hover\:bg-white:hover { background-color: rgba(245, 241, 230, 0.07); }
+.takmeel-dark .hover\:border-brand-300:hover { border-color: rgba(232, 217, 184, 0.4); }
+
+html,
+body,
+#root {
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  min-height: 100%;
+}
+
+body {
+  /* نظام تصميم إنجاز: خلفية رمادية فاتحة (لا أبيض ساطع) + نص داكن من الوثيقة. */
+  color: #1c2b25;
+  background-color: #f5f7f6;
+}
+
+/* ===== نظام تصميم إنجاز — توحيد لوحات التحكم =====
+   نطاق محصور تحت `.injaz-surface` (محتوى لوحة إنجاز) كي لا يمس صفحات الترحيب
+   أو لوحة ربيع. المحدِّدات الوصفية تتفوّق على فئات Tailwind المفردة. */
+/* الجداول: رأس أخضر عميق + نص أبيض + صفوف متناوبة */
+.injaz-surface table thead { background-color: #1b4332; }
+.injaz-surface table thead th { color: #ffffff; }
+.injaz-surface table tbody tr:nth-child(even) { background-color: #eef2f0; }
+/* القائمة الجانبية: خط ذهبي جانبي رفيع للعنصر النشط على الجهة المواجهة للمحتوى
+   (مطابق لـ .ix-nav.on::before في الوثيقة · الذهبي #B08D57). */
+.injaz-rail a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 7px;
+  inset-inline-end: 0;
+  width: 3px;
+  border-radius: 9999px;
+  background: #b08d57;
+}
+
+/* ====== سجل الحوادث (timeline) — مأخوذ من ملف التصميم incidents.css ======
+   التايم لاين عمود رأسي على جهة المحتوى مع نقاط دائرية لكل حادث، وحالة لونية
+   حسب نوع الحادث. الـCSS هنا للأجزاء التي يصعب التعبير عنها بـTailwind utilities
+   (الـpseudo-elements، الـmarkers، والـheatmap hotspot animations). */
+.incidents-timeline { position: relative; padding: 8px 0; }
+.incidents-timeline::before {
+  content: "";
+  position: absolute;
+  top: 12px; bottom: 12px;
+  inset-inline-end: 76px;
+  width: 2px;
+  background: linear-gradient(180deg, transparent 0%, #C2D1C8 6%, #C2D1C8 94%, transparent 100%);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.incidents-timeline .timeline-node {
+  position: absolute;
+  top: 22px;
+  inset-inline-start: -27px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #2D6A4F;
+  z-index: 2;
+  box-shadow: 0 0 0 4px #F5F7F6;
+}
+.incidents-timeline .t-fire   { border-color: #A4373A; }
+.incidents-timeline .t-rescue { border-color: #2761c9; }
+.incidents-timeline .t-medic  { border-color: #C77D2E; }
+.incidents-timeline .brief-strip { position: absolute; top: 0; inset-inline: 0; height: 2px; background: #2D6A4F; }
+.incidents-timeline .brief-strip.t-fire   { background: #A4373A; }
+.incidents-timeline .brief-strip.t-rescue { background: #2761c9; }
+.incidents-timeline .brief-strip.t-medic  { background: #C77D2E; }
+
+/* ====== الخريطة الحرارية ====== */
+@keyframes incident-breathe {
+  0%, 100% { transform: scale(1);   opacity: .55; }
+  50%      { transform: scale(1.1); opacity: .75; }
+}
+.heat-spot {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(20px);
+  animation: incident-breathe 4s ease-in-out infinite;
+}
+.heat-spot.h-fire   { background: radial-gradient(circle, rgba(164,55,58,.85) 0%, rgba(164,55,58,0) 70%); }
+.heat-spot.h-rescue { background: radial-gradient(circle, rgba(39,97,201,.85) 0%, rgba(39,97,201,0) 70%); }
+.heat-spot.h-medic  { background: radial-gradient(circle, rgba(199,125,46,.85) 0%, rgba(199,125,46,0) 70%); }
+.heat-point {
+  position: absolute;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.4), 0 2px 6px rgba(0,0,0,.25);
+  transform: translate(50%, -50%);
+}
+.heat-point.p-fire   { background: #A4373A; }
+.heat-point.p-rescue { background: #2761c9; }
+.heat-point.p-medic  { background: #C77D2E; }
+
+/* ====== رسم نمط 24 ساعة ====== */
+.timepattern { display: flex; align-items: flex-end; gap: 3px; height: 64px; padding: 4px 0; }
+.timepattern .bar {
+  flex: 1;
+  background: #D7E2DB;
+  border-radius: 2px 2px 0 0;
+  min-height: 3px;
+  transition: background .2s;
+}
+.timepattern .bar.high { background: #C77D2E; }
+.timepattern .bar.peak { background: #A4373A; }
+
+/* ====== صفحة الموظفين والفرق — مأخوذ من ملف التصميم employees.css ======
+   حلقات التقييم (SVG dasharray) + شارات التخصص + شريط بطاقة الفرقة الملوّن. */
+.rating-ring { transform: rotate(-90deg); }
+.rating-ring .ring-bg { stroke: #D7E2DB; }
+.rating-ring .ring-fg { stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1); }
+.rating-ring .ring-fg.s-ok  { stroke: #52B788; }   /* أداء جيد (>70) */
+.rating-ring .ring-fg.s-mid { stroke: #C77D2E; }   /* أداء متوسط (50-70) */
+.rating-ring .ring-fg.s-low { stroke: #A4373A; }   /* أداء ضعيف (<50) */
+.rating-ring .ring-fg.s-na  { stroke: #C2D1C8; }   /* لا يوجد تقييم */
+
+/* شريط الفرقة العلوي حسب الأداء */
+.team-card-strip.s-ok  { background: linear-gradient(90deg, #52B788, #2D6A4F); }
+.team-card-strip.s-mid { background: linear-gradient(90deg, #C77D2E, #e6a05b); }
+.team-card-strip.s-low { background: linear-gradient(90deg, #A4373A, #c4575a); }
+.team-card-strip.s-na  { background: #D7E2DB; }
+
+/* شارات التخصص */
+.spec-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.spec-chip.driver { background: #e8f0fb; color: #2761c9; }
+.spec-chip.civdef { background: #EAF3EE; color: #1B4332; }
+.spec-chip.diver  { background: #F8E8D3; color: #C77D2E; }
+.spec-chip.medic  { background: #F7E3E4; color: #A4373A; }
+.spec-chip.other  { background: #EDF1EE; color: #6A7A72; }
+
+/* ====== صفحة تفاصيل الموظف — Profile Hero + التقييم الشهري ======
+   عناصر الـsparkline والـeval-card مأخوذة من ملف employee-detail.css.
+   الـopacity .55 على الأعمدة غير الحالية مطابق للوثيقة (يبقي 5 أعمدة
+   منفصلة بصرياً بدل بريق واحد). */
+.spark-bars { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin-top: 8px; }
+.spark-bars .b { flex: 1; border-radius: 2px; opacity: .55; min-height: 3px; transition: opacity .2s; }
+.spark-bars .b.cur { opacity: 1; }
+.spark-bars.training .b { background: #B08D57; }   /* ذهبي */
+.spark-bars.fitness  .b { background: #2761c9; }   /* أزرق */
+.spark-bars.discipline .b { background: #52B788; } /* أخضر */
+.spark-bars.specialty .b { background: #C77D2E; }  /* كهرماني */
+
+/* شريط علوي متدرّج لبطاقات المعايير */
+.eval-strip.training { background: linear-gradient(90deg, #B08D57, #c8aa7a); }
+.eval-strip.fitness  { background: linear-gradient(90deg, #2761c9, #5a8af0); }
+.eval-strip.discipline { background: linear-gradient(90deg, #52B788, #2D6A4F); }
+.eval-strip.specialty { background: linear-gradient(90deg, #C77D2E, #e6a05b); }
+
+/* شريط Profile Hero العلوي (أخضر→وسط→ذهبي) + الدائرة الزخرفية */
+.profile-hero-strip { background: linear-gradient(90deg, #52B788, #2D6A4F, #B08D57); }
+
+/* ====== صفحة المركبات — مأخوذ من ملف vehicles.css و vehicle-detail.css ======
+   اللوحة السعودية كمكوّن مستقل (٢ صفّان: حروف + أرقام، عربي فوق وإنجليزي تحت)،
+   وألوان حالة المركبة (جاهزة/عطلانة/في الصيانة) موحَّدة عبر البطاقات والـHero. */
+
+/* الشريط الملوّن العلوي لبطاقات الإحصاء (٤ بطاقات) */
+.veh-stat-strip { position: absolute; top: 0; inset-inline: 0; height: 2px; }
+.veh-stat-strip.total  { background: linear-gradient(90deg, #2D6A4F, #52B788); }
+.veh-stat-strip.ready  { background: linear-gradient(90deg, #52B788, #2D6A4F); }
+.veh-stat-strip.broken { background: linear-gradient(90deg, #C77D2E, #e6a05b); }
+.veh-stat-strip.maint  { background: linear-gradient(90deg, #A4373A, #c4575a); }
+
+/* الشريط العلوي لكل بطاقة مركبة حسب الحالة */
+.veh-card-strip.ready  { background: #52B788; }
+.veh-card-strip.broken { background: #C77D2E; }
+.veh-card-strip.maint  { background: #A4373A; }
+
+/* ====== اللوحة السعودية ======
+   حجمان: العادي (بطاقات القائمة) والكبير (Hero في صفحة التفاصيل).
+   الإطار غامق #1f2421 + خط بيج خفيف على جانب "السعودية" (يُحاكي اللوحة الفعلية). */
+.saudi-plate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1.5px solid #1f2421;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(28,43,37,.04);
+  font-weight: 700;
+}
+.saudi-plate .pl-row { display: grid; grid-template-rows: 1fr 1fr; }
+.saudi-plate .pl-ar {
+  background: #fff; color: #1f2421;
+  display: grid; place-items: center;
+  font-family: 'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: .15em;
+}
+.saudi-plate .pl-en {
+  background: #fafafa; color: #6a7a72;
+  display: grid; place-items: center;
+  border-top: 1px solid #e0e6df;
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: .08em;
+}
+.saudi-plate.size-sm .pl-ar { font-size: 14px; }
+.saudi-plate.size-sm .pl-en { font-size: 9px; }
+.saudi-plate.size-lg { width: 240px; }
+.saudi-plate.size-lg .pl-ar { font-size: 22px; }
+.saudi-plate.size-lg .pl-en { font-size: 12px; }
+
+/* شارات نوع المركبة الملوّنة (٥ أنواع) */
+.veh-type-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600;
+}
+.veh-type-chip.fire   { background: #F7E3E4; color: #A4373A; }
+.veh-type-chip.rescue { background: #e8f0fb; color: #2761c9; }
+.veh-type-chip.medic  { background: #F8E8D3; color: #C77D2E; }
+.veh-type-chip.jeep   { background: #EAF3EE; color: #1B4332; }
+.veh-type-chip.tank   { background: #F4ECDC; color: #B08D57; }
+
+/* صندوق أيقونة المركبة (كبير في الـHero، متوسط في البطاقات) */
+.veh-icon-box {
+  display: grid; place-items: center;
+  position: relative;
+  border-radius: 12px;
+}
+.veh-icon-box.ready  { background: #EAF3EE; color: #2D6A4F; }
+.veh-icon-box.broken { background: #F8E8D3; color: #C77D2E; }
+.veh-icon-box.maint  { background: #F7E3E4; color: #A4373A; }
+.veh-icon-box.size-md { width: 56px; height: 56px; }
+.veh-icon-box.size-lg { width: 96px; height: 96px; border-radius: 22px; }
+.veh-icon-box.size-lg::after {
+  content: ""; position: absolute; inset: 6px;
+  border: 1px dashed currentColor;
+  border-radius: 16px;
+  opacity: .35;
+  pointer-events: none;
+}
+
+/* شارة حالة المركبة (نقطة + نص) */
+.veh-status-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.veh-status-tag.size-lg { padding: 6px 14px; font-size: 12.5px; justify-content: center; }
+.veh-status-tag .d { width: 6px; height: 6px; border-radius: 50%; }
+.veh-status-tag.ready  { background: #EAF3EE; color: #1B4332; border-color: #D7E8DE; }
+.veh-status-tag.ready  .d { background: #52B788; }
+.veh-status-tag.broken { background: #F8E8D3; color: #C77D2E; border-color: #f0d9b3; }
+.veh-status-tag.broken .d { background: #C77D2E; }
+.veh-status-tag.maint  { background: #F7E3E4; color: #A4373A; border-color: #efc8c9; }
+.veh-status-tag.maint  .d { background: #A4373A; }
+
+/* شريط Hero العلوي (أخضر→ذهبي) — نفس فكرة Profile Hero للموظف */
+.veh-hero-strip { background: linear-gradient(90deg, #52B788, #2D6A4F, #B08D57); }
+
+/* ====== نموذج «إضافة/تعديل مركبة» — مأخوذ من vehicle-form.css ======
+   ٥ بطاقات نوع قابلة للاختيار (إطفاء/إنقاذ/إسعاف/جيب/خزان) + ٣ راديوهات
+   حالة ملوّنة + مؤلِّف لوحة سعودية. كل عنصر مفعّل يأخذ لوناً مختلفاً. */
+
+/* عنوان قسم النموذج: نص علوي صغير + خط ممتد */
+.vf-section-title {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 12px;
+  font-size: 11px; font-weight: 700;
+  color: #6A7A72; letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.vf-section-title::after {
+  content: ""; flex: 1; height: 1px; background: #D7E2DB;
+}
+
+/* بطاقات النوع (٥) */
+.veh-type-cards {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+}
+@media (max-width: 700px) {
+  .veh-type-cards { grid-template-columns: repeat(2, 1fr); }
+}
+.veh-type-card {
+  position: relative;
+  border: 1px solid #D7E2DB;
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px 10px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  cursor: pointer;
+  transition: all .15s cubic-bezier(.4,0,.2,1);
+  text-align: center;
+}
+.veh-type-card:hover { border-color: #C2D1C8; background: #FAFCFB; }
+.veh-type-card.on {
+  border-color: #2D6A4F;
+  background: #EAF3EE;
+  box-shadow: inset 0 0 0 1px #2D6A4F;
+}
+.veh-type-card .ic {
+  width: 32px; height: 32px;
+  color: #6A7A72;
+  display: grid; place-items: center;
+  transition: color .15s cubic-bezier(.4,0,.2,1);
+}
+.veh-type-card.on .ic { color: #1B4332; }
+.veh-type-card .nm {
+  font-size: 12px; font-weight: 600;
+  color: #3C4D45;
+}
+
+/* راديوهات الحالة (٣) — كل واحدة بلون مختلف عند التفعيل */
+.veh-status-radios {
+  display: flex; gap: 8px;
+}
+@media (max-width: 700px) { .veh-status-radios { flex-direction: column; } }
+.veh-status-radio {
+  flex: 1;
+  position: relative;
+  border: 1px solid #D7E2DB;
+  background: #fff;
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #3C4D45;
+  transition: all .15s cubic-bezier(.4,0,.2,1);
+}
+.veh-status-radio:hover { background: #FAFCFB; }
+.veh-status-radio .d { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.veh-status-radio.tone-ready  .d { background: #52B788; }
+.veh-status-radio.tone-broken .d { background: #C77D2E; }
+.veh-status-radio.tone-maint  .d { background: #A4373A; }
+.veh-status-radio.tone-ready.on  { background: #EAF3EE; border-color: #52B788; color: #1B4332; }
+.veh-status-radio.tone-broken.on { background: #F8E8D3; border-color: #C77D2E; color: #C77D2E; }
+.veh-status-radio.tone-maint.on  { background: #F7E3E4; border-color: #A4373A; color: #A4373A; }
+
+/* مؤلِّف اللوحة (٣ حروف + ٤ أرقام) */
+.veh-plate-composer-row {
+  display: flex; gap: 6px;
+}
+.veh-plate-composer-row input {
+  width: 100%;
+  text-align: center;
+  font-family: 'Tajawal', sans-serif;
+  font-weight: 700; font-size: 16px;
+  letter-spacing: .04em;
+}
+
+/* ====== صفحات المخزون — مأخوذ من inventory.css و inventory-subpages.css ======
+   شريط تنبيه كهرماني + بطاقات أصول/استهلاكيات بـ٤ ألوان مع شريط علوي متدرّج. */
+
+/* شريط تنبيه (Consumption pending) */
+.inv-alert-strip {
+  position: absolute; inset-inline: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #C77D2E, #e6a05b);
+}
+
+/* الشريط العلوي لبطاقات الأصول حسب اللون */
+.inv-asset-strip.green { background: linear-gradient(90deg, #52B788, #2D6A4F); }
+.inv-asset-strip.warm  { background: linear-gradient(90deg, #C77D2E, #e6a05b); }
+.inv-asset-strip.blue  { background: linear-gradient(90deg, #2761c9, #5a8af0); }
+.inv-asset-strip.gold  { background: linear-gradient(90deg, #B08D57, #c8aa7a); }
+
+/* الشريط العلوي لبطاقات الاستهلاكيات حسب الحالة */
+.inv-cons-strip.ok   { background: linear-gradient(90deg, #52B788, #2D6A4F); }
+.inv-cons-strip.warn { background: linear-gradient(90deg, #C77D2E, #e6a05b); }
+.inv-cons-strip.crit { background: linear-gradient(90deg, #A4373A, #c4575a); }
+
+/* ====== صفحة المبنى — مأخوذ من building.css ======
+   Hero موحَّد بشريط متدرّج + أيقونة كبيرة بإطار ذهبي منقّط + ٤ إحصائيات
+   متراصة. تجميع الغرف بأقسام ملوّنة (نوم/مكاتب/قاعات/مرافق). */
+
+/* Hero — شريط علوي متدرّج + دائرة زخرفية في الزاوية */
+.bld-hero-strip {
+  position: absolute; inset-inline: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #52B788, #2D6A4F, #B08D57);
+}
+.bld-hero-glow {
+  position: absolute; top: -60px; inset-inline-end: -60px;
+  width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(82,183,136,.07), transparent 60%);
+  pointer-events: none;
+}
+
+/* أيقونة المبنى الكبيرة 76×76 بإطار ذهبي منقّط داخلي */
+.bld-hero-icon {
+  position: relative;
+  width: 76px; height: 76px;
+  border-radius: 18px;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, #2D6A4F, #1B4332);
+  color: #B08D57;
+}
+.bld-hero-icon::after {
+  content: ""; position: absolute; inset: 6px;
+  border: 1px dashed rgba(176,141,87,.55);
+  border-radius: 13px;
+}
+
+/* صندوق أيقونة كل إحصائية مع تلوين خاص بكل نوع */
+.bld-stat-icon { display: grid; place-items: center; border-radius: 10px; }
+.bld-stat-icon.rooms     { background: #e8f0fb; color: #2761c9; }
+.bld-stat-icon.inventory { background: #EAF3EE; color: #2D6A4F; }
+.bld-stat-icon.maint     { background: #F8E8D3; color: #C77D2E; }
+.bld-stat-icon.reports   { background: #F4ECDC; color: #B08D57; }
+
+/* شارة قسم الغرف (الخط الجانبي الملوّن قبل اسم القسم) */
+.bld-group-bar { width: 4px; height: 18px; border-radius: 2px; display: inline-block; }
+.bld-group-bar.bedrooms   { background: #2761c9; }
+.bld-group-bar.offices    { background: #B08D57; }
+.bld-group-bar.halls      { background: #2D6A4F; }
+.bld-group-bar.facilities { background: #C77D2E; }
+
+/* الشريط العلوي لبطاقة الغرفة حسب النوع */
+.bld-room-strip.bedroom  { background: linear-gradient(90deg, #2761c9, #5a8af0); }
+.bld-room-strip.office   { background: linear-gradient(90deg, #B08D57, #c8aa7a); }
+.bld-room-strip.hall     { background: linear-gradient(90deg, #52B788, #2D6A4F); }
+.bld-room-strip.facility { background: linear-gradient(90deg, #C77D2E, #e6a05b); }
+
+/* صندوق أيقونة الغرفة 40×40 مع تلوين خاص بكل نوع */
+.bld-room-icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; }
+.bld-room-icon.bedroom  { background: #e8f0fb; color: #2761c9; }
+.bld-room-icon.office   { background: #F4ECDC; color: #B08D57; }
+.bld-room-icon.hall     { background: #EAF3EE; color: #2D6A4F; }
+.bld-room-icon.facility { background: #F8E8D3; color: #C77D2E; }
+
+/* شارات حالة الغرفة */
+.bld-room-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; border: 1px solid transparent;
+}
+.bld-room-tag .d { width: 6px; height: 6px; border-radius: 50%; }
+.bld-room-tag.ready { background: #EAF3EE; color: #1B4332; border-color: #D7E8DE; }
+.bld-room-tag.ready .d { background: #52B788; }
+.bld-room-tag.use   { background: #e8f0fb; color: #2761c9; border-color: #c8d8f1; }
+.bld-room-tag.use .d { background: #2761c9; }
+.bld-room-tag.maint { background: #F8E8D3; color: #C77D2E; border-color: #f0d9b3; }
+.bld-room-tag.maint .d { background: #C77D2E; }
+
+/* الشريط الذهبي العلوي لبطاقة التقرير */
+.bld-report-strip { position: absolute; inset-inline: 0; top: 0; height: 2px; background: #B08D57; }
+.bld-report-icon  { width: 34px; height: 34px; border-radius: 9px; background: #F4ECDC; color: #B08D57; display: grid; place-items: center; }
+
+/* ====== لوحة شعبة العمليات (ربيع) — مأخوذ من rabee.css ======
+   تنبيه موازنة كهرماني نابض + حلقة تكميل متدرّجة + بطاقات بشرائط علوية. */
+
+/* الشريط العلوي المتدرّج لكل بطاقة (يُركَّب فوق .rb-card-strip) */
+.rb-card-strip { position: absolute; inset-inline: 0; top: 0; height: 3px; }
+.rb-strip-takmeel { background: linear-gradient(90deg, #52B788, #2D6A4F, #B08D57); }
+.rb-strip-ind     { background: linear-gradient(90deg, #B08D57, #c8aa7a); }
+.rb-strip-inc     { background: linear-gradient(90deg, #A4373A, #c4575a, #2D6A4F); }
+.rb-strip-train   { background: linear-gradient(90deg, #B08D57, #c8aa7a, #2D6A4F); }
+.rb-strip-chart   { background: linear-gradient(90deg, #2D6A4F, #52B788, #B08D57); }
+
+/* دوائر زخرفية ناعمة في زوايا البطاقات */
+.rb-glow-green {
+  position: absolute; top: -60px; inset-inline-end: -60px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(82,183,136,.10), transparent 60%);
+  pointer-events: none;
+}
+.rb-glow-gold {
+  position: absolute; top: -50px; inset-inline-end: -50px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(176,141,87,.10), transparent 60%);
+  pointer-events: none;
+}
+
+/* تنبيه الموازنة: شريط + دائرة + أيقونة نابضة */
+.rb-mozana-strip {
+  position: absolute; inset-inline: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #C77D2E, #e6a05b, #A4373A);
+}
+.rb-mozana-glow {
+  position: absolute; top: -40px; inset-inline-start: -40px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(199,125,46,.15), transparent 65%);
+  pointer-events: none;
+}
+.rb-pulse::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 14px;
+  border: 2px solid rgba(199,125,46,.20);
+  animation: rb-pulse 2.2s ease-in-out infinite;
+}
+@keyframes rb-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: .35; }
+}
+
+/* حلقة التكميل اليومي 116×116 بتدرّج (نجاح → متوسط → ذهبي) */
+.rb-ring svg { transform: rotate(-90deg); }
+.rb-ring .bg { stroke: #EAEFEC; }
+.rb-ring .fg {
+  stroke: url(#rb-takmeel-grad); stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* أيقونات صفوف الحوادث حسب النوع */
+.rb-inc-icon.fire   { background: #F8E2E3; color: #A4373A; }
+.rb-inc-icon.rescue { background: #e8f0fb; color: #2761c9; }
+.rb-inc-icon.medic  { background: #F8E8D3; color: #C77D2E; }
+
+/* تعبئة أشرطة المؤشّرات الرئيسية */
+.rb-kpi-fill.green { background: linear-gradient(90deg, #52B788, #2D6A4F); }
+.rb-kpi-fill.blue  { background: linear-gradient(90deg, #5a8af0, #2761c9); }
+.rb-kpi-fill.gold  { background: linear-gradient(90deg, #B08D57, #c8aa7a); }
+
+/* شرائح رسم مقارنة المراكز */
+.rb-seg.done { background: #2D6A4F; }
+.rb-seg.wait { background: #C77D2E; }
+.rb-seg.late { background: #A4373A; }
+
+/* شريط التقدّم المتدرّج الموحَّد (التدريب، الحلقة) */
+.rb-grad-bar { background: linear-gradient(90deg, #52B788, #2D6A4F, #B08D57); }
+
+/* علامة ✓ ضخمة تحلّ محل الحلقة عند اكتمال التكميل (احتفائية) */
+.rb-check-big {
+  position: relative;
+  width: 116px; height: 116px; border-radius: 50%;
+  display: grid; place-items: center; flex: none;
+  background: linear-gradient(140deg, #52B788, #2D6A4F);
+  color: #fff;
+  box-shadow: 0 12px 28px -10px rgba(82,183,136,.55), inset 0 2px 0 rgba(255,255,255,.22);
+  animation: rb-check-pop .6s cubic-bezier(.22, 1, .36, 1) both;
+}
+.rb-check-big::before {
+  content: ""; position: absolute; inset: -10px; border-radius: 50%;
+  border: 2px solid rgba(82,183,136,.30);
+  animation: rb-check-ring 2s ease-in-out infinite;
+}
+@keyframes rb-check-pop {
+  0% { opacity: 0; transform: scale(.3) rotate(-25deg); }
+  60% { opacity: 1; transform: scale(1.15) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes rb-check-ring {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: .4; }
+}

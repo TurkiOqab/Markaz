@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>سجل الحوادث — كاشف ٣٧ · نظام إنجاز</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/center-base.css">
+<link rel="stylesheet" href="styles/incidents.css">
+<link rel="stylesheet" href="styles/incidents-heatmap.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 7h11v9H2zM13 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM15 3v4h4M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 11a3 3 0 100-6M22 21v-2a4 4 0 00-3-4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 4a4 4 0 014 4 4 4 0 01-4 4l-7 7-3-3 7-7a4 4 0 014-5z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4M21 7v10l-9 4M12 11v10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 16V10a6 6 0 1112 0v6l2 2H4zM10 20a2 2 0 004 0"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 7V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1h8a1 1 0 001-1v-2M10 12h11M18 8l3 4-3 4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zM19 12l2-1-1-2-2 1a7 7 0 00-2-2l1-2-2-1-1 2a7 7 0 00-3 0L9 3 7 4l1 2a7 7 0 00-2 2L4 7l-1 2 2 1a7 7 0 000 3l-2 1 1 2 2-1a7 7 0 002 2l-1 2 2 1 1-2a7 7 0 003 0l1 2 2-1-1-2a7 7 0 002-2l2 1 1-2-2-1a7 7 0 000-3z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8 6h13M8 12h13M8 18h13M3.5 6v.01M3.5 12v.01M3.5 18v.01"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 21l-4.3-4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 7l-5 5 5 5"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4l10 17H2L12 4zM12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-medic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 8h6V4h6v4h6v6h-6v6H9v-6H3z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 22s8-7.5 8-13a8 8 0 10-16 0c0 5.5 8 13 8 13z"/><circle cx="12" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 21l-4.3-4.3M8 11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20V8M10 20V4M16 20v-8M22 20v-6M2 20h22"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 5h18l-7 9v6l-4-2v-4L3 5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">إ</div>
+      <div class="tx">
+        <div class="nm">نظام إنجاز</div>
+        <div class="sb">كاشف ٣٧</div>
+      </div>
+    </div>
+
+    <a class="nav" href="center-dashboard.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-grid"/></svg></span>
+      <span>الرئيسية</span>
+    </a>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span>
+      <span>التكميل</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-people"/></svg></span>
+      <span>الجاهزية البشرية</span>
+    </div>
+    <div class="nav warn">
+      <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span>
+      <span>المركبات</span>
+      <span class="c">١</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-target"/></svg></span>
+      <span>التدريب</span>
+    </div>
+    <div class="nav on urgent">
+      <span class="ico"><svg width="18" height="18"><use href="#i-fire"/></svg></span>
+      <span>الحوادث</span>
+      <span class="c">٢</span>
+    </div>
+
+    <div class="grp">إدارة</div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-box"/></svg></span>
+      <span>المخزون</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-wrench"/></svg></span>
+      <span>الصيانة</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-cal"/></svg></span>
+      <span>الجدول</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-doc"/></svg></span>
+      <span>التقارير</span>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-gear"/></svg></span>
+      <span>الإعدادات</span>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <header class="header">
+      <div class="h-page">
+        <div class="nm">سجل الحوادث</div>
+      </div>
+
+      <div class="h-mid">
+        <span class="pill">
+          <span class="dot"></span> الإنذار: <span class="v">عادي</span>
+        </span>
+      </div>
+
+      <div class="h-right">
+        <span class="h-badge">
+          <span class="ki">ك</span>
+          كاشف ٣٧
+        </span>
+        <button class="ico-btn" title="إشعارات">
+          <svg width="16" height="16"><use href="#i-bell"/></svg>
+          <span class="nb">٣</span>
+        </button>
+        <div class="h-user">
+          <div class="av">ر</div>
+          <div class="info"><div class="nm">رقيب الورد</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <!-- PAGE HEAD -->
+      <div class="incidents-head">
+        <div>
+          <h1>
+            <span class="ico"><svg width="22" height="22"><use href="#i-fire"/></svg></span>
+            سجل الحوادث
+          </h1>
+          <div class="sb">تسجيل ومتابعة جميع الحوادث والاستجابات · ٢٤ مايو ٢٠٢٦</div>
+        </div>
+        <button class="btn-create" onclick="location.href='incident-register.html'">
+          <svg width="14" height="14"><use href="#i-plus"/></svg>
+          تسجيل حادث
+        </button>
+      </div>
+
+      <!-- VIEW TABS -->
+      <div class="view-tabs">
+        <button class="on" data-view="log">
+          <svg width="14" height="14"><use href="#i-list"/></svg>
+          سجل الحوادث
+        </button>
+        <button data-view="heat">
+          <svg width="14" height="14"><use href="#i-map"/></svg>
+          الخريطة الحرارية
+        </button>
+      </div>
+
+      <!-- STAT CARDS (visible in both views) -->
+      <div class="incident-stats">
+        <div class="is-card total">
+          <div class="ico"><svg width="22" height="22"><use href="#i-fire"/></svg></div>
+          <div class="stack">
+            <div class="lb">إجمالي الحوادث</div>
+            <div class="v">٤</div>
+          </div>
+        </div>
+        <div class="is-card fire">
+          <div class="ico"><svg width="22" height="22"><use href="#i-flame"/></svg></div>
+          <div class="stack">
+            <div class="lb">حرائق</div>
+            <div class="v">٢</div>
+          </div>
+        </div>
+        <div class="is-card rescue">
+          <div class="ico"><svg width="22" height="22"><use href="#i-shield"/></svg></div>
+          <div class="stack">
+            <div class="lb">إنقاذ</div>
+            <div class="v">١</div>
+          </div>
+        </div>
+        <div class="is-card incomplete">
+          <div class="ico"><svg width="22" height="22"><use href="#i-warn"/></svg></div>
+          <div class="stack">
+            <div class="lb">غير مكتملة</div>
+            <div class="v">١</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ VIEW: LOG (default) ============ -->
+      <section class="view-log" data-view-pane="log">
+
+        <!-- Filters bar -->
+        <div class="filters-bar">
+          <div class="filter-group">
+            <span class="lbl">النوع:</span>
+            <select>
+              <option>كل الأنواع</option>
+              <option>حريق</option>
+              <option>إنقاذ</option>
+              <option>إسعاف</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="lbl">الحالة:</span>
+            <select>
+              <option>الكل</option>
+              <option>مكتمل</option>
+              <option>غير مكتمل</option>
+              <option>قيد المراجعة</option>
+              <option>ملغى</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="lbl">الفترة:</span>
+            <select>
+              <option>هذا الشهر</option>
+              <option>هذا الأسبوع</option>
+              <option>اليوم</option>
+              <option>كل الفترات</option>
+            </select>
+          </div>
+          <div class="search-box">
+            <svg width="16" height="16"><use href="#i-search"/></svg>
+            <input type="text" placeholder="ابحث في الوصف أو الموقع…" />
+          </div>
+          <span class="filter-results-count">عرض <b>٤</b> من <b>٤</b></span>
+        </div>
+
+        <!-- Incident timeline -->
+        <div class="incidents-list">
+
+          <div class="date-divider">مايو ٢٠٢٦</div>
+
+          <!-- Incident 1: Rescue - 23 May -->
+          <article class="incident t-rescue">
+            <div class="date-stamp">
+              <div class="day">٢٣</div>
+              <div class="mo">مايو</div>
+              <div class="time">٠٨:٠٠</div>
+            </div>
+            <div class="brief">
+              <header class="brief-head">
+                <div class="ident">
+                  <span class="ref">#H-2026-0023</span>
+                  <span class="type-chip">
+                    <svg width="13" height="13"><use href="#i-shield"/></svg>
+                    إنقاذ
+                  </span>
+                </div>
+                <span class="incident-status is-done"><span class="d"></span>مكتمل</span>
+              </header>
+              <div class="brief-body">
+                <div class="loc-line">
+                  <span class="lp"><svg width="13" height="13"><use href="#i-pin"/></svg></span>
+                  <span class="loc">حي الشاطئ — قرب الكورنيش</span>
+                </div>
+                <p class="desc">عملية إنقاذ وإخلاء — تم نقل مصابَين إلى المستشفى بحالة مستقرّة بعد تدخّل سريع للفرقة الميدانية.</p>
+
+                <div class="response-line">
+                  <div class="rl-head">
+                    <span>سجل الاستجابة</span>
+                    <span class="total">المدّة الإجمالية: <b>٤ دقائق</b></span>
+                  </div>
+                  <div class="rl-track">
+                    <span class="segment" style="inset-inline-end: 6px; width: calc(100% - 12px);"></span>
+                    <span class="marker solid" style="inset-inline-end: 0;"></span>
+                    <span class="marker" style="inset-inline-end: 35%;"></span>
+                    <span class="marker solid" style="inset-inline-start: 0;"></span>
+                  </div>
+                  <div class="rl-labels">
+                    <div class="lab"><span class="v">٨:٠٤</span><span class="l">السيطرة</span></div>
+                    <div class="lab"><span class="v">٨:٠٢</span><span class="l">الوصول</span></div>
+                    <div class="lab"><span class="v">٨:٠٠</span><span class="l">البلاغ</span></div>
+                  </div>
+                </div>
+              </div>
+              <footer class="brief-foot">
+                <div class="team">
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-people"/></svg>الطاقم <b>١١</b></span>
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-truck"/></svg>المركبات <b>٣</b></span>
+                </div>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Incident 2: Fire - 14 May -->
+          <article class="incident t-fire">
+            <div class="date-stamp">
+              <div class="day">١٤</div>
+              <div class="mo">مايو</div>
+              <div class="time">٠٦:٣٤</div>
+            </div>
+            <div class="brief">
+              <header class="brief-head">
+                <div class="ident">
+                  <span class="ref">#H-2026-0019</span>
+                  <span class="type-chip">
+                    <svg width="13" height="13"><use href="#i-flame"/></svg>
+                    حريق
+                  </span>
+                </div>
+                <span class="incident-status is-done"><span class="d"></span>مكتمل</span>
+              </header>
+              <div class="brief-body">
+                <div class="loc-line">
+                  <span class="lp"><svg width="13" height="13"><use href="#i-pin"/></svg></span>
+                  <span class="loc">المنطقة الصناعية — مستودع رقم ٧</span>
+                </div>
+                <p class="desc">حريق في مستودع — تمّت مباشرته وإخماده بالكامل خلال ١١ دقيقة. لا إصابات.</p>
+
+                <div class="response-line">
+                  <div class="rl-head">
+                    <span>سجل الاستجابة</span>
+                    <span class="total">المدّة الإجمالية: <b>١١ دقيقة</b></span>
+                  </div>
+                  <div class="rl-track">
+                    <span class="segment" style="inset-inline-end: 6px; width: calc(100% - 12px);"></span>
+                    <span class="marker solid" style="inset-inline-end: 0;"></span>
+                    <span class="marker" style="inset-inline-end: 45%;"></span>
+                    <span class="marker solid" style="inset-inline-start: 0;"></span>
+                  </div>
+                  <div class="rl-labels">
+                    <div class="lab"><span class="v">٦:٤٥</span><span class="l">السيطرة</span></div>
+                    <div class="lab"><span class="v">٦:٤٠</span><span class="l">الوصول</span></div>
+                    <div class="lab"><span class="v">٦:٣٤</span><span class="l">البلاغ</span></div>
+                  </div>
+                </div>
+              </div>
+              <footer class="brief-foot">
+                <div class="team">
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-people"/></svg>الطاقم <b>٨</b></span>
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-truck"/></svg>المركبات <b>٢</b></span>
+                </div>
+              </footer>
+            </div>
+          </article>
+
+          <!-- Incident 3: Medic - 7 May -->
+          <article class="incident t-medic">
+            <div class="date-stamp">
+              <div class="day">٠٧</div>
+              <div class="mo">مايو</div>
+              <div class="time">٠٩:٣٤</div>
+            </div>
+            <div class="brief">
+              <header class="brief-head">
+                <div class="ident">
+                  <span class="ref">#H-2026-0012</span>
+                  <span class="type-chip">
+                    <svg width="13" height="13"><use href="#i-medic"/></svg>
+                    إسعاف
+                  </span>
+                </div>
+                <span class="incident-status is-review"><span class="d"></span>قيد المراجعة</span>
+              </header>
+              <div class="brief-body">
+                <div class="loc-line">
+                  <span class="lp"><svg width="13" height="13"><use href="#i-pin"/></svg></span>
+                  <span class="loc">حي المطار — قرب البوابة الجنوبية</span>
+                </div>
+                <p class="desc">إسعاف مصاب ونقله — قيد التوثيق النهائي وانتظار تقرير المستشفى.</p>
+
+                <div class="response-line">
+                  <div class="rl-head">
+                    <span>سجل الاستجابة</span>
+                    <span class="total">المدّة الإجمالية: <b>٩ دقائق</b></span>
+                  </div>
+                  <div class="rl-track">
+                    <span class="segment" style="inset-inline-end: 6px; width: calc(100% - 12px);"></span>
+                    <span class="marker solid" style="inset-inline-end: 0;"></span>
+                    <span class="marker" style="inset-inline-end: 55%;"></span>
+                    <span class="marker solid" style="inset-inline-start: 0;"></span>
+                  </div>
+                  <div class="rl-labels">
+                    <div class="lab"><span class="v">٩:٤٣</span><span class="l">النقل</span></div>
+                    <div class="lab"><span class="v">٩:٣٨</span><span class="l">الوصول</span></div>
+                    <div class="lab"><span class="v">٩:٣٤</span><span class="l">البلاغ</span></div>
+                  </div>
+                </div>
+              </div>
+              <footer class="brief-foot">
+                <div class="team">
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-people"/></svg>الطاقم <b>٦</b></span>
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-truck"/></svg>المركبات <b>٢</b></span>
+                </div>
+              </footer>
+            </div>
+          </article>
+
+          <div class="date-divider">أبريل ٢٠٢٦</div>
+
+          <!-- Incident 4: Fire incomplete - 28 April -->
+          <article class="incident t-fire">
+            <div class="date-stamp">
+              <div class="day">٢٨</div>
+              <div class="mo">أبريل</div>
+              <div class="time">٠٥:٣٤</div>
+            </div>
+            <div class="brief">
+              <header class="brief-head">
+                <div class="ident">
+                  <span class="ref">#H-2026-0009</span>
+                  <span class="type-chip">
+                    <svg width="13" height="13"><use href="#i-flame"/></svg>
+                    حريق
+                  </span>
+                </div>
+                <span class="incident-status is-incomplete"><span class="d"></span>غير مكتمل</span>
+              </header>
+              <div class="brief-body">
+                <div class="loc-line">
+                  <span class="lp"><svg width="13" height="13"><use href="#i-pin"/></svg></span>
+                  <span class="loc">حي المطار — شارع الملك فهد</span>
+                </div>
+                <p class="desc">حريق تمّت مباشرته وإخماده — تنقص تفاصيل أسماء المستجيبين والإصابات في التقرير النهائي.</p>
+
+                <div class="response-line">
+                  <div class="rl-head">
+                    <span>سجل الاستجابة</span>
+                    <span class="total">المدّة الإجمالية: <b>٧ دقائق</b></span>
+                  </div>
+                  <div class="rl-track">
+                    <span class="segment" style="inset-inline-end: 6px; width: calc(100% - 12px);"></span>
+                    <span class="marker solid" style="inset-inline-end: 0;"></span>
+                    <span class="marker" style="inset-inline-end: 50%;"></span>
+                    <span class="marker solid" style="inset-inline-start: 0;"></span>
+                  </div>
+                  <div class="rl-labels">
+                    <div class="lab"><span class="v">٥:٤١</span><span class="l">السيطرة</span></div>
+                    <div class="lab"><span class="v">٥:٣٧</span><span class="l">الوصول</span></div>
+                    <div class="lab"><span class="v">٥:٣٤</span><span class="l">البلاغ</span></div>
+                  </div>
+                </div>
+              </div>
+              <footer class="brief-foot">
+                <div class="team">
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-people"/></svg>الطاقم <b>٤</b></span>
+                  <span class="ttag"><svg width="13" height="13"><use href="#i-truck"/></svg>المركبات <b>١</b></span>
+                </div>
+              </footer>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============ VIEW: HEATMAP ============ -->
+      <section class="view-heat" data-view-pane="heat" style="display:none">
+
+        <!-- Warning banner -->
+        <div class="heatmap-warning">
+          <svg width="18" height="18"><use href="#i-warn"/></svg>
+          <span>يوجد <b>٤ حوادث</b> بدون موقع جغرافي محدّد ضمن النتائج المعروضة</span>
+          <span class="ln">مراجعة الآن ←</span>
+        </div>
+
+        <div class="heatmap-shell">
+
+          <!-- MAP STAGE -->
+          <div class="map-stage">
+
+            <!-- Map view toggle -->
+            <div class="map-toolbar">
+              <button class="on" data-layer="heat"><svg width="13" height="13"><use href="#i-flame"/></svg>خريطة حرارية</button>
+              <button data-layer="points"><svg width="13" height="13"><use href="#i-pin"/></svg>نقاط منفصلة</button>
+            </div>
+
+            <!-- Zoom -->
+            <div class="map-zoom">
+              <button title="تكبير"><svg width="14" height="14"><use href="#i-zoom-in"/></svg></button>
+              <button title="تصغير"><svg width="14" height="14"><use href="#i-zoom-out"/></svg></button>
+            </div>
+
+            <!-- Map image -->
+            <div class="map-wrap">
+              <img src="assets/heatmap-base.png" alt="خريطة كاشف ٣٧" />
+            </div>
+
+            <!-- Heat layer -->
+            <div class="heat-layer" data-layer-pane="heat">
+              <!-- Big hotspot — industrial fire cluster -->
+              <div class="heat h-fire delay-1" style="inset-inline-end: 28%; top: 50%; width: 280px; height: 280px;"></div>
+              <!-- Airport area — mixed -->
+              <div class="heat h-mixed delay-2" style="inset-inline-end: 12%; top: 35%; width: 240px; height: 240px;"></div>
+              <!-- Beach rescue -->
+              <div class="heat h-rescue delay-3" style="inset-inline-end: 72%; top: 24%; width: 180px; height: 180px;"></div>
+              <!-- Smaller medic -->
+              <div class="heat h-medic delay-4" style="inset-inline-end: 50%; top: 60%; width: 140px; height: 140px;"></div>
+            </div>
+
+            <!-- Point layer (hidden by default) -->
+            <div class="point-layer" data-layer-pane="points" style="display:none">
+              <div class="point p-rescue" style="inset-inline-end: 70%; top: 22%;" title="إنقاذ — حي الشاطئ"></div>
+              <div class="point p-fire" style="inset-inline-end: 30%; top: 52%;" title="حريق — المنطقة الصناعية"></div>
+              <div class="point p-medic" style="inset-inline-end: 14%; top: 32%;" title="إسعاف — حي المطار"></div>
+              <div class="point p-fire" style="inset-inline-end: 10%; top: 40%;" title="حريق — حي المطار"></div>
+            </div>
+
+            <!-- Legend -->
+            <div class="map-legend">
+              <div class="ttl">كثافة الحوادث</div>
+              <div class="bar"></div>
+              <div class="scale"><span>منخفض</span><span>متوسط</span><span>عالٍ</span></div>
+            </div>
+
+            <!-- Status -->
+            <div class="map-status">
+              <span class="dot"></span>
+              معروض: <b>٠ من ٤ حادث</b> بإحداثيات
+            </div>
+          </div>
+
+          <!-- HEATMAP SIDEBAR -->
+          <aside class="hm-side">
+
+            <!-- Filters -->
+            <div class="hm-card">
+              <h4><svg width="13" height="13"><use href="#i-filter"/></svg>الفلاتر</h4>
+              <div class="hm-filter">
+                <div class="row">
+                  <span class="lbl">الفترة</span>
+                  <select>
+                    <option>هذا الشهر</option>
+                    <option>هذا الأسبوع</option>
+                    <option>آخر ٣ شهور</option>
+                    <option>كل الفترات</option>
+                  </select>
+                </div>
+                <div class="row">
+                  <span class="lbl">النوع</span>
+                  <select>
+                    <option>كل الأنواع</option>
+                    <option>حريق</option>
+                    <option>إنقاذ</option>
+                    <option>إسعاف</option>
+                  </select>
+                </div>
+                <div class="row">
+                  <span class="lbl">حالة الإكمال</span>
+                  <select>
+                    <option>الكل</option>
+                    <option>مكتمل</option>
+                    <option>غير مكتمل</option>
+                  </select>
+                </div>
+                <button class="reset">إعادة تعيين</button>
+              </div>
+            </div>
+
+            <!-- Top hotspots -->
+            <div class="hm-card">
+              <h4><svg width="13" height="13"><use href="#i-flame"/></svg>أعلى البؤر النشطة</h4>
+              <ul class="hotspots">
+                <li>
+                  <span class="rk">١</span>
+                  <div>
+                    <div class="nm">حي المطار</div>
+                    <div class="ct">حريق + إسعاف</div>
+                  </div>
+                  <div class="vt">٢</div>
+                </li>
+                <li>
+                  <span class="rk">٢</span>
+                  <div>
+                    <div class="nm">المنطقة الصناعية</div>
+                    <div class="ct">حريق</div>
+                  </div>
+                  <div class="vt">١</div>
+                </li>
+                <li>
+                  <span class="rk">٣</span>
+                  <div>
+                    <div class="nm">حي الشاطئ</div>
+                    <div class="ct">إنقاذ</div>
+                  </div>
+                  <div class="vt">١</div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Type bars -->
+            <div class="hm-card">
+              <h4><svg width="13" height="13"><use href="#i-chart"/></svg>حسب النوع</h4>
+              <div class="type-bars">
+                <div class="tb">
+                  <span class="nm"><span class="d" style="background:var(--red)"></span>حريق</span>
+                  <div class="bar"><div class="fill" style="width:50%; background:var(--red)"></div></div>
+                  <span class="vt">٢</span>
+                </div>
+                <div class="tb">
+                  <span class="nm"><span class="d" style="background:#2761c9"></span>إنقاذ</span>
+                  <div class="bar"><div class="fill" style="width:25%; background:#2761c9"></div></div>
+                  <span class="vt">١</span>
+                </div>
+                <div class="tb">
+                  <span class="nm"><span class="d" style="background:var(--amber)"></span>إسعاف</span>
+                  <div class="bar"><div class="fill" style="width:25%; background:var(--amber)"></div></div>
+                  <span class="vt">١</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Time pattern -->
+            <div class="hm-card">
+              <h4><svg width="13" height="13"><use href="#i-clock"/></svg>نمط ساعات اليوم</h4>
+              <div class="timepattern" id="timepattern">
+                <!-- 24 bars will be injected by JS -->
+              </div>
+              <div class="timepattern-meta">
+                <span>١٢ ص</span><span>٦ ص</span><span>١٢ م</span><span>٦ م</span><span>١٢ ص</span>
+              </div>
+              <div class="timepattern-peak">
+                <svg width="14" height="14"><use href="#i-bolt"/></svg>
+                ذروة النشاط بين <b>٦ ص – ٩ ص</b> · ٣ من ٤ حوادث
+              </div>
+            </div>
+
+          </aside>
+        </div>
+
+      </section>
+
+    </div><!-- /body -->
+  </div><!-- /main -->
+</div>
+
+<script>
+  /* Tab switcher */
+  document.querySelectorAll('.view-tabs button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.view-tabs button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      const v = b.dataset.view;
+      document.querySelectorAll('[data-view-pane]').forEach(p => {
+        p.style.display = (p.dataset.viewPane === v) ? '' : 'none';
+      });
+    });
+  });
+
+  /* Map layer toggle */
+  document.querySelectorAll('.map-toolbar button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.map-toolbar button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      const l = b.dataset.layer;
+      document.querySelectorAll('[data-layer-pane]').forEach(p => {
+        p.style.display = (p.dataset.layerPane === l) ? '' : 'none';
+      });
+    });
+  });
+
+  /* Incident card click → navigate */
+  document.querySelectorAll('.incident').forEach(c => {
+    c.addEventListener('click', () => {
+      // Would navigate to /incident/<id> — placeholder
+      location.href = 'incident-detail.html';
+    });
+  });
+
+  /* 24h time pattern — generate bars */
+  (function(){
+    const tp = document.getElementById('timepattern');
+    if (!tp) return;
+    // Synthetic distribution: peak 6-9 am
+    const dist = [
+      0,0,0,0,0,0,    // 0-5
+      2,3,3,1,        // 6-9 morning peak (3 bars: 2,3,3)
+      0,0,            // 10-11
+      0,0,1,0,        // 12-15
+      0,0,            // 16-17
+      0,1,0,0,        // 18-21 (1 evening)
+      0,0             // 22-23
+    ];
+    const max = Math.max(...dist, 3);
+    dist.forEach((v, i) => {
+      const b = document.createElement('div');
+      b.className = 'bar';
+      const h = Math.max(3, (v / max) * 60);
+      b.style.height = h + 'px';
+      b.dataset.count = String(v).replace(/\d/g, d=>"٠١٢٣٤٥٦٧٨٩"[+d]);
+      if (v === max) b.classList.add('peak');
+      else if (v >= max - 1 && v > 0) b.classList.add('high');
+      tp.appendChild(b);
+    });
+  })();
+</script>
+
+</body>
+</html>

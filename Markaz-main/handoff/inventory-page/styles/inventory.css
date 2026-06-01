@@ -1,0 +1,283 @@
+/* ============================================================
+   INVENTORY — applies Injaz Design System
+   ============================================================ */
+
+/* PAGE HEAD */
+.inv-head{
+  margin: 0 0 18px;
+}
+.inv-head h1{
+  margin: 0; font-size: 22px; font-weight: 700;
+  letter-spacing: -.01em;
+  display: flex; align-items: center; gap: 12px;
+}
+.inv-head h1 .ico{
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--g-50); color: var(--g-mid);
+  display: grid; place-items: center;
+}
+.inv-head .sb{ font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+/* BREADCRUMB (subpages) */
+.crumb{
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--muted);
+  margin-bottom: 14px;
+  text-decoration: none;
+  font-weight: 500;
+}
+.crumb a{ color: var(--muted); text-decoration: none; transition: color .15s var(--ease); }
+.crumb a:hover{ color: var(--g-deep); }
+.crumb svg{ color: var(--muted-2); }
+.crumb .cur{ color: var(--ink-2); font-weight: 600; }
+
+/* ============ ALERT STRIP ============ */
+.inv-alert{
+  display: flex; align-items: center; gap: 12px;
+  background: var(--amber-soft);
+  border: 1px solid #f0d9b3;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  color: var(--amber);
+  font-size: 13.5px;
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+}
+.inv-alert::before{
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, var(--amber), #e6a05b);
+}
+.inv-alert .ic{
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: rgba(199,125,46,.20);
+  color: var(--amber);
+  display: grid; place-items: center;
+  flex: none;
+}
+.inv-alert .msg{ flex: 1; }
+.inv-alert .msg b{ color: var(--ink-2); font-weight: 700; font-family: 'Tajawal', sans-serif; }
+.inv-alert .msg .num{
+  font-size: 17px; font-weight: 800;
+  margin-inline-end: 2px;
+  font-family: 'Tajawal', sans-serif;
+}
+.inv-alert .cta{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  background: var(--amber);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 12.5px; font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: filter .15s var(--ease);
+  flex: none;
+}
+.inv-alert .cta:hover{ filter: brightness(1.05); }
+
+/* ============ SECTION ============ */
+.inv-section{ margin-bottom: 26px; }
+.inv-section .head{
+  display: flex; align-items: baseline; gap: 14px;
+  margin-bottom: 14px;
+}
+.inv-section .head h3{
+  margin: 0; font-size: 15px; font-weight: 700;
+  color: var(--ink);
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Tajawal', sans-serif;
+}
+.inv-section .head h3 .ic{
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  background: var(--g-50); color: var(--g-mid);
+  display: grid; place-items: center;
+}
+.inv-section .head .sb{
+  font-size: 12px; color: var(--muted);
+  font-weight: 400;
+}
+
+/* ============ ASSET CARDS ============ */
+.asset-grid{
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+}
+.asset-card{
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px 16px;
+  box-shadow: var(--shadow-xs);
+  display: flex; flex-direction: column;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+  overflow: hidden;
+}
+.asset-card::before{
+  content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px;
+}
+.asset-card.green::before  { background: linear-gradient(90deg, var(--g-success), var(--g-mid)); }
+.asset-card.gold::before   { background: linear-gradient(90deg, var(--gold), #c8aa7a); }
+.asset-card.blue::before   { background: linear-gradient(90deg, #2761c9, #5a8af0); }
+.asset-card.warm::before   { background: linear-gradient(90deg, var(--amber), #e6a05b); }
+
+.asset-card:hover{
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--line-2);
+}
+.asset-card .top{
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.asset-card .ic-wrap{
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+}
+.asset-card.green .ic-wrap { background: var(--g-50); color: var(--g-mid); }
+.asset-card.gold .ic-wrap  { background: var(--gold-soft); color: var(--gold); }
+.asset-card.blue .ic-wrap  { background: #e8f0fb; color: #2761c9; }
+.asset-card.warm .ic-wrap  { background: var(--amber-soft); color: var(--amber); }
+
+.asset-card .arr{
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  background: var(--bg-2);
+  color: var(--muted);
+  display: grid; place-items: center;
+  transition: all .18s var(--ease);
+}
+.asset-card:hover .arr{
+  background: var(--g-50); color: var(--g-mid);
+  transform: translateX(-3px);
+}
+
+.asset-card .nm{
+  font-size: 13px; font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.asset-card .v{
+  font-family: 'Tajawal', sans-serif;
+  font-size: 30px; font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -.02em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: flex; align-items: baseline; gap: 6px;
+}
+.asset-card .v .u{
+  font-size: 14px; color: var(--muted-2); font-weight: 500;
+}
+.asset-card .sub{
+  font-size: 11.5px; color: var(--muted);
+  margin-top: 6px;
+}
+.asset-card .sub b{ color: var(--ink-2); font-weight: 600; }
+
+/* ============ CONSUMABLE CARDS (larger, 2 columns) ============ */
+.cons-grid{
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+}
+.cons-card{
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px 18px;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+  overflow: hidden;
+}
+.cons-card::before{
+  content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px;
+}
+.cons-card.warn::before{ background: linear-gradient(90deg, var(--amber), #e6a05b); }
+.cons-card.crit::before{ background: linear-gradient(90deg, var(--red), #c4575a); }
+.cons-card:hover{
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--line-2);
+}
+
+.cons-card .top{
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cons-card .ic-wrap{
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: grid; place-items: center;
+}
+.cons-card.warn .ic-wrap { background: var(--amber-soft); color: var(--amber); }
+.cons-card.crit .ic-wrap { background: var(--red-soft); color: var(--red); }
+
+.cons-card .badge{
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  border: 1px solid transparent;
+}
+.cons-card .badge .d{ width: 6px; height: 6px; border-radius: 50%; }
+.cons-card.warn .badge{ background: var(--amber-soft); color: var(--amber); border-color: #f0d9b3; }
+.cons-card.warn .badge .d{ background: var(--amber); }
+.cons-card.crit .badge{ background: var(--red-soft); color: var(--red); border-color: #efc8c9; }
+.cons-card.crit .badge .d{ background: var(--red); }
+
+.cons-card .nm{
+  font-size: 13px; font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.cons-card .v{
+  font-family: 'Tajawal', sans-serif;
+  font-size: 32px; font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -.02em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.cons-card .v .u{
+  font-size: 16px; color: var(--muted-2); font-weight: 500;
+}
+.cons-card .sub{
+  font-size: 12px; color: var(--muted);
+  margin-top: 6px;
+}
+.cons-card .sub b{ color: var(--ink-2); font-weight: 600; }
+
+/* footnote at bottom of main inventory page */
+.inv-footnote{
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 22px;
+  padding: 12px 16px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--bg-2);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius);
+}
+.inv-footnote svg{ color: var(--muted-2); flex: none; }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1180px){
+  .asset-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px){
+  .asset-grid, .cons-grid{ grid-template-columns: 1fr; }
+  .inv-alert{ flex-wrap: wrap; }
+  .inv-alert .cta{ width: 100%; justify-content: center; }
+}

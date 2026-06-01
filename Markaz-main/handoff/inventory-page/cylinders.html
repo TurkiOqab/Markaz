@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>أسطوانات الهواء — كاشف ٣٧ · نظام إنجاز</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/center-base.css">
+<link rel="stylesheet" href="styles/inventory.css">
+<link rel="stylesheet" href="styles/inventory-subpages.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 7h11v9H2zM13 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 11a3 3 0 100-6M22 21v-2a4 4 0 00-3-4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 4a4 4 0 014 4 4 4 0 01-4 4l-7 7-3-3 7-7a4 4 0 014-5z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4M21 7v10l-9 4M12 11v10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 16V10a6 6 0 1112 0v6l2 2H4zM10 20a2 2 0 004 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 7l-5 5 5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20h4l11-11-4-4L4 16zM14 5l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 7h14M8 7V5h8v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M4 16a8 8 0 1116 0M12 16l5-5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 3h11l4 4v14H5zM8 3v6h8V3M8 17h8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 22s8-7.5 8-13a8 8 0 10-16 0c0 5.5 8 13 8 13z"/><circle cx="12" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">إ</div>
+      <div class="tx"><div class="nm">نظام إنجاز</div><div class="sb">كاشف ٣٧</div></div>
+    </div>
+    <a class="nav" href="center-dashboard.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-grid"/></svg></span><span>الرئيسية</span>
+    </a>
+    <a class="nav" href="incidents.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-fire"/></svg></span><span>سجل الحوادث</span>
+    </a>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span><span>الوكالات</span>
+      <span class="c">٣</span>
+    </div>
+    <a class="nav" href="employees.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-people"/></svg></span><span>الموظفون والفرق</span>
+    </a>
+    <a class="nav" href="vehicles.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span><span>المركبات</span>
+    </a>
+    <div class="grp">عمليات</div>
+    <a class="nav on" href="inventory.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-box"/></svg></span><span>المخزون</span>
+    </a>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-wrench"/></svg></span><span>الصيانة</span>
+    </div>
+    <div class="spacer"></div>
+  </aside>
+
+  <div class="main">
+    <header class="header">
+      <div class="h-page"><div class="nm">أسطوانات الهواء</div></div>
+      <div class="h-mid"><span class="pill"><span class="dot"></span> الإنذار: <span class="v">عادي</span></span></div>
+      <div class="h-right">
+        <span class="h-badge"><span class="ki">ك</span>كاشف ٣٧</span>
+        <button class="ico-btn"><svg width="16" height="16"><use href="#i-bell"/></svg><span class="nb">١٠</span></button>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <a class="crumb" href="inventory.html">
+        <svg width="13" height="13"><use href="#i-arrow-l"/></svg>
+        <a href="inventory.html">المخزون</a>
+        <span style="color: var(--muted-2);">/</span>
+        <span class="cur">أسطوانات الهواء</span>
+      </a>
+
+      <div class="inv-head">
+        <h1>
+          <span class="ico" style="background: var(--gold-soft); color: var(--gold);"><svg width="20" height="20"><use href="#i-gauge"/></svg></span>
+          أسطوانات الهواء
+        </h1>
+        <div class="sb">تُتبَّع بالضغط — فحص أسبوعي بسيط</div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="cyl-toolbar">
+        <div class="legend">
+          <span><span class="d ok"></span>جاهزة (&gt; ٢٠٠ بار)</span>
+          <span><span class="d low"></span>ضغط منخفض (&le; ٢٠٠ بار)</span>
+        </div>
+        <button class="btn-add-cyl">
+          <svg width="13" height="13"><use href="#i-plus"/></svg>
+          أسطوانة
+        </button>
+      </div>
+
+      <!-- WEEKLY CHECK FORM -->
+      <section class="weekly-check">
+        <div class="weekly-check-head">
+          <div class="ti">
+            <div class="ic"><svg width="18" height="18"><use href="#i-cal"/></svg></div>
+            <div>
+              <h3>الفحص الأسبوعي</h3>
+              <div class="sb">سجّل ضغط كل أسطوانة (بار) ثم احفظ الفحص</div>
+            </div>
+          </div>
+          <span class="last">آخر فحص: <b>قبل يوم</b></span>
+        </div>
+
+        <div class="weekly-fields">
+          <div class="weekly-field"><span class="lbl">١</span><input type="text" value="٢٥٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٢</span><input type="text" class="crit" value="١٠٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٣</span><input type="text" class="crit" value="١٠٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٤</span><input type="text" class="crit" value="١٠٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٥</span><input type="text" class="crit" value="١٠٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٦</span><input type="text" value="٣٠٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٧</span><input type="text" class="crit" value="١٠٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٨</span><input type="text" class="crit" value="٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">٩</span><input type="text" value="٣٠٠"><span class="unit">بار</span></div>
+          <div class="weekly-field"><span class="lbl">١٠</span><input type="text" value="٣٠٠"><span class="unit">بار</span></div>
+        </div>
+
+        <div class="weekly-actions">
+          <button class="btn-save-check">
+            <svg width="13" height="13"><use href="#i-save"/></svg>
+            حفظ الفحص
+          </button>
+        </div>
+      </section>
+
+      <!-- CYLINDER CARDS -->
+      <div class="cyl-grid">
+
+        <article class="cyl-card ok">
+          <div class="head">
+            <span class="num">١</span>
+            <span class="status"><span class="d"></span>جاهزة</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">٢٥٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>٨٣٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 83%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-pin"/></svg>م-٩-١٠٩</div>
+        </article>
+
+        <article class="cyl-card low">
+          <div class="head">
+            <span class="num">٢</span>
+            <span class="status"><span class="d"></span>ضغط منخفض</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">١٠٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>٣٣٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 33%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-pin"/></svg>م-٩-١٠٠</div>
+        </article>
+
+        <article class="cyl-card low">
+          <div class="head">
+            <span class="num">٣</span>
+            <span class="status"><span class="d"></span>ضغط منخفض</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">١٠٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>٣٣٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 33%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-box"/></svg>المستودع</div>
+        </article>
+
+        <article class="cyl-card low">
+          <div class="head">
+            <span class="num">٤</span>
+            <span class="status"><span class="d"></span>ضغط منخفض</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">١٠٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>٣٣٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 33%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-box"/></svg>المستودع</div>
+        </article>
+
+        <article class="cyl-card low">
+          <div class="head">
+            <span class="num">٥</span>
+            <span class="status"><span class="d"></span>ضغط منخفض</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">١٠٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>٣٣٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 33%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-box"/></svg>المستودع</div>
+        </article>
+
+        <article class="cyl-card ok">
+          <div class="head">
+            <span class="num">٦</span>
+            <span class="status"><span class="d"></span>جاهزة</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">٣٠٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>١٠٠٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 100%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-box"/></svg>المستودع</div>
+        </article>
+
+        <article class="cyl-card low">
+          <div class="head">
+            <span class="num">٧</span>
+            <span class="status"><span class="d"></span>ضغط منخفض</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">١٠٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>٣٣٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 33%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-box"/></svg>المستودع</div>
+        </article>
+
+        <article class="cyl-card low">
+          <div class="head">
+            <span class="num">٨</span>
+            <span class="status"><span class="d"></span>فارغة</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>٠٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 0%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-box"/></svg>المستودع</div>
+        </article>
+
+        <article class="cyl-card ok">
+          <div class="head">
+            <span class="num">٩</span>
+            <span class="status"><span class="d"></span>جاهزة</span>
+            <span class="actions">
+              <button class="row-btn"><svg width="11" height="11"><use href="#i-edit"/></svg></button>
+              <button class="row-btn danger"><svg width="11" height="11"><use href="#i-trash"/></svg></button>
+            </span>
+          </div>
+          <div class="pressure"><span class="v">٣٠٠</span><span class="u">بار</span></div>
+          <div class="ratio"><b>١٠٠٪</b> من ٣٠٠ بار</div>
+          <div class="cyl-bar"><div class="fill" style="width: 100%"></div></div>
+          <div class="foot"><svg width="11" height="11"><use href="#i-box"/></svg>المستودع</div>
+        </article>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+</body>
+</html>
