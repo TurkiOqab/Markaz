@@ -255,7 +255,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="relative z-10 my-auto">
+        <div className="relative z-10 my-auto flex flex-col items-start text-start">
           <p className="mb-4 text-xs uppercase tracking-[0.2em] opacity-60 opacity-0 animate-fade-slide-2">
             INJAZ · CONTROL CENTER
           </p>

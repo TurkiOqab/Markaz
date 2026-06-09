@@ -376,3 +376,69 @@ export interface DrillCreateInput {
   notes?: string | null;
   prep_stages?: PrepStage[];
 }
+
+// ---------- Leaves (الإجازات) ----------
+
+export type LeaveType =
+  | "اعتيادية"
+  | "مرضية"
+  | "عرضية"
+  | "أبوة"
+  | "وفاة";
+
+export interface Leave {
+  id: number;
+  employee_id: number;
+  employee_name: string | null;
+  type: LeaveType;
+  start_date: string;
+  end_date: string;
+  days: number;
+  reason: string | null;
+  return_team_id: number | null;
+  return_team_name: string | null;
+  original_team_id: number | null;
+  original_team_name: string | null;
+  report_path: string | null;
+}
+
+export interface LeaveSummary {
+  annual_quota: number;
+  annual_used: number;
+  annual_remaining: number;
+  last_annual_leave: {
+    id: number;
+    start_date: string;
+    end_date: string;
+    days: number;
+  } | null;
+  sick_days_this_year: number;
+  total_leaves_this_year: number;
+}
+
+export interface LeavePriorityRow {
+  employee_id: number;
+  name: string;
+  rank: string;
+  team_id: number | null;
+  team_name: string | null;
+  shift: string | null;
+  last_annual_leave_date: string | null;
+  days_since_last_leave: number | null;
+  annual_used: number;
+  annual_remaining: number;
+}
+
+export interface SickReturnRow {
+  leave_id: number;
+  employee_id: number;
+  employee_name: string;
+  end_date: string;
+  return_date: string;
+  original_team_id: number | null;
+  original_team_name: string | null;
+  return_team_id: number | null;
+  return_team_name: string | null;
+  suggested_return_team_id: number | null;
+  suggested_return_team_name: string | null;
+}

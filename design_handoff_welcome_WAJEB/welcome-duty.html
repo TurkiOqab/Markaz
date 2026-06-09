@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>مرحباً بعودتك — لوحة الواجب</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:        #f5f1e6;
+    --ink-2:      #e6dfcc;
+    --muted:      #a9b8ad;
+    --muted-2:    #7b8a80;
+
+    --bg:         #061a10;
+    --bg-2:       #0c2a1a;
+    --bg-3:       #103823;
+
+    --line:       rgba(245,241,230,.10);
+    --line-2:     rgba(245,241,230,.16);
+
+    --gold:       #d9c79a;
+    --gold-2:     #e8d8aa;
+    --gold-soft:  rgba(217,199,154,.14);
+
+    --green:      #2f8b53;
+    --green-2:    #46a96a;
+    --green-soft: rgba(70,169,106,.16);
+
+    --warn:       #e1a04a;
+    --warn-soft:  rgba(225,160,74,.16);
+
+    --done:       #46a96a;
+    --pending:    #e1a04a;
+  }
+  *,*::before,*::after{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .num { font-feature-settings:"tnum","lnum"; }
+  .mono{ font-family: 'IBM Plex Mono', ui-monospace, monospace; font-feature-settings:"tnum"; }
+
+  /* ============ BACKGROUND ============ */
+  .bg{
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(1100px 600px at 80% -10%, rgba(70,169,106,.18), transparent 60%),
+      radial-gradient(800px 500px at 10% 100%, rgba(217,199,154,.06), transparent 60%),
+      linear-gradient(160deg, #062319 0%, #061a10 50%, #04130b 100%);
+    z-index: -2;
+    overflow: hidden;
+  }
+  .bg::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(rgba(245,241,230,.06) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 75%);
+    opacity: .35;
+  }
+  .bg::after{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, transparent, rgba(0,0,0,.35) 90%);
+  }
+
+  /* Decorative SVG shapes layer */
+  .bg-shapes{
+    position: fixed; inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* Dotted KSA map shape */
+  .bg-shapes .sh-map{
+    position: absolute;
+    top: 50%; left: 50%;
+    width: min(1100px, 95vw); height: auto;
+    aspect-ratio: 306 / 237;
+    transform: translate(-50%, -50%);
+    background: url('assets/shape-ksa.webp') center/contain no-repeat;
+    opacity: .18;
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, #000 50%, transparent 95%);
+            mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, #000 50%, transparent 95%);
+    filter:
+      brightness(1.4)
+      sepia(.6)
+      hue-rotate(355deg)
+      saturate(2);
+  }
+
+  /* Flowing golden scan lines */
+  .bg-shapes .sh-lines{
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+  }
+  .bg-shapes .sh-lines rect{
+    filter: drop-shadow(0 0 4px rgba(232,217,184,.25));
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bg-shapes *{ animation: none !important; }
+    .bg-shapes .sh-lines animate{ display: none; }
+  }
+
+  /* ============ APP ============ */
+  .page{
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 22px 28px 32px;
+    gap: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ---- Top bar ---- */
+  .top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 16px; flex-wrap: nowrap; min-height: 44px;
+  }
+  .top > *{ min-width: 0; display:flex; align-items:center; }
+
+  .brand{ display:flex; align-items:center; gap: 12px; }
+  .brand .crest{
+    width: 44px; height: 44px;
+    border: 1.5px solid var(--gold);
+    box-shadow: inset 0 0 0 4px rgba(217,199,154,.10);
+    border-radius: 50%;
+    position: relative;
+    flex: none;
+    display:grid; place-items:center;
+  }
+  .brand .crest::before{
+    content: ""; position:absolute; inset: 6px;
+    border: 1px dashed rgba(217,199,154,.55);
+    border-radius: 50%;
+  }
+  .brand .crest::after{
+    content:"إ"; font-family: 'Tajawal', sans-serif;
+    color: var(--gold); font-weight: 800; font-size: 18px; line-height: 1;
+  }
+  .brand .tx .name{ font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+  .brand .tx .sub{ font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+  .top-mid{ display:flex; align-items:center; gap: 10px; color: var(--muted); font-size: 12.5px; }
+  .top-mid .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    padding: 6px 11px; border-radius: 999px;
+  }
+  .top-mid .alert-pill{ padding: 4px 4px 4px 12px; gap: 8px; }
+  .top-mid .alert-pill .al-lbl{ font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .top-mid .alert-pill .al-sep{ width: 1px; height: 14px; background: var(--line); }
+  .top-mid .alert-pill .al-dot{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green-2);
+    box-shadow: 0 0 10px var(--green-2);
+    animation: alertPulse 2s ease-in-out infinite;
+  }
+  .top-mid .alert-pill .al-val{
+    font-size: 12.5px; color: var(--ink); font-weight: 600;
+    background: var(--green-soft);
+    border: 1px solid rgba(70,169,106,.28);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  @keyframes alertPulse{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(70,169,106,.55); }
+    50%   { box-shadow: 0 0 0 6px rgba(70,169,106,0); }
+  }
+
+  .icon-btn{
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(245,241,230,.04);
+    display:grid; place-items:center;
+    color: var(--ink-2); cursor: pointer; position: relative;
+  }
+  .icon-btn:hover{ background: rgba(245,241,230,.07); }
+  .icon-btn .badge{
+    position:absolute; top:-4px; right:-4px;
+    background: var(--warn); color: #1a0f04;
+    min-width: 16px; height: 16px; padding: 0 4px;
+    font-size: 10px; font-weight: 700;
+    border-radius: 999px;
+    display:grid; place-items:center;
+    border: 2px solid var(--bg);
+  }
+
+  /* ============ STAGE (hero) ============ */
+  .stage{
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  /* ---- Greeting (right) ---- */
+  .greet{ display:flex; flex-direction:column; gap: 22px; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap: 8px;
+    align-self: flex-start;
+    color: var(--gold);
+    font-size: 11px; font-weight: 600; letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before, .eyebrow::after{
+    content:""; width: 22px; height: 1px; background: rgba(217,199,154,.4);
+  }
+  .greet h1{
+    margin: 0;
+    font-family: 'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+    font-weight: 800;
+    font-size: clamp(38px, 5.2vw, 70px);
+    line-height: 1.05;
+    letter-spacing: -.025em;
+    color: var(--ink);
+  }
+  .greet h1 .nm{
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .greet .who{
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .greet .who .chip-meta{
+    display:inline-flex; align-items:center; gap: 6px;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    padding: 5px 11px; border-radius: 999px;
+    color: var(--ink-2); font-size: 12.5px; font-weight: 500;
+    white-space: nowrap;
+  }
+  .greet .who .chip-meta svg{ color: var(--muted); }
+  .greet .who .chip-meta.live{
+    background: var(--green-soft);
+    border-color: rgba(70,169,106,.28);
+  }
+  .greet .who .chip-meta.live .dt{
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green-2);
+    box-shadow: 0 0 8px var(--green-2);
+    animation: alertPulse 2s ease-in-out infinite;
+  }
+  .greet .who .chip-meta.live{ color: var(--ink); font-weight: 600; }
+
+  .greet .summary{
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: 15.5px; line-height: 1.7;
+    max-width: 540px;
+  }
+  .greet .summary b{ color: var(--gold-2); font-weight: 600; }
+
+  /* ============ MAIN CARD ============ */
+  .panel{
+    background:
+      linear-gradient(180deg, rgba(245,241,230,.04), rgba(245,241,230,.02)),
+      rgba(6,26,16,.55);
+    border: 1px solid var(--line-2);
+    border-radius: 22px;
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 30px 80px -30px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(245,241,230,.06);
+    overflow: hidden;
+  }
+
+  .sec{
+    padding: 20px 22px;
+    border-bottom: 1px dashed var(--line-2);
+  }
+  .sec:last-child{ border-bottom: 0; }
+
+  .sec-head{
+    display:flex; align-items:center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sec-head .ic{
+    width: 30px; height: 30px; border-radius: 9px;
+    background: var(--gold-soft); color: var(--gold);
+    display:grid; place-items:center;
+  }
+  .sec-head h2{
+    margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+  }
+  .sec-head .meta-end{
+    margin-inline-start: auto;
+    font-size: 11.5px; color: var(--muted);
+  }
+
+  /* Section 1: Shift counter */
+  .timer{
+    text-align: center;
+    padding: 4px 0 6px;
+  }
+  .timer .lbl-sm{
+    font-size: 12px; color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .timer .big{
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 4.4vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    margin: 8px 0 6px;
+  }
+  .timer .big .unit{
+    color: var(--muted);
+    font-weight: 600;
+    font-size: .42em;
+    margin: 0 4px 0 8px;
+    letter-spacing: 0;
+  }
+  .timer .endsAt{
+    font-size: 12.5px; color: var(--muted);
+  }
+  .timer .endsAt b{ color: var(--ink-2); font-weight: 600; }
+  .timer-bar{
+    margin-top: 14px;
+    height: 6px; border-radius: 999px;
+    background: rgba(245,241,230,.06);
+    overflow: hidden;
+    position: relative;
+  }
+  .timer-bar .fill{
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--green-2) 100%);
+    border-radius: 999px;
+  }
+  .timer-meta{
+    margin-top: 8px;
+    display:flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted);
+  }
+
+  /* Section 2: Incidents */
+  .incidents{
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 18px;
+  }
+  .inc-num{
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 800;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: -.02em;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    min-width: 56px;
+    text-align: center;
+  }
+  .inc-mid .ti{ font-size: 14px; font-weight: 600; color: var(--ink); }
+  .inc-mid .su{ font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .inc-trend{
+    display:flex; align-items: end; gap: 3px; height: 36px;
+  }
+  .inc-trend .b{
+    width: 4px; background: var(--gold-soft); border-radius: 2px;
+  }
+  .inc-trend .b.hi{ background: var(--gold); }
+
+  .link-btn{
+    margin-top: 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--gold);
+    font-size: 12.5px; font-weight: 600;
+    background: transparent; border: 0; cursor: pointer;
+    padding: 0;
+  }
+  .link-btn:hover{ color: var(--gold-2); }
+  .link-btn .arr{ transition: transform .2s ease; }
+  .link-btn:hover .arr{ transform: translateX(-3px); }
+
+  /* Section 3: Surprise visit */
+  .visit-card{
+    background: rgba(245,241,230,.03);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .visit-card .pin{
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--gold-soft); color: var(--gold);
+    display:grid; place-items:center;
+  }
+  .visit-card .nm{
+    font-size: 17px; font-weight: 700; color: var(--ink);
+    letter-spacing: -.01em;
+  }
+  .visit-card .su{
+    font-size: 12px; color: var(--muted); margin-top: 2px;
+  }
+  .visit-card .su b{ color: var(--ink-2); font-weight: 500; }
+  .visit-card .sealed{
+    display:inline-flex; align-items:center; gap: 5px;
+    background: rgba(217,199,154,.10);
+    border: 1px solid rgba(217,199,154,.35);
+    color: var(--gold);
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+  }
+
+  .visit-actions{
+    margin-top: 14px;
+    display:flex; gap: 10px;
+  }
+
+  /* ============ BUTTONS ============ */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap: 10px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font: inherit; font-size: 14px; font-weight: 600;
+    border: 0; cursor: pointer;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    color: #1d160a;
+    box-shadow: 0 10px 30px -10px rgba(217,199,154,.45),
+                inset 0 1px 0 rgba(255,255,255,.4),
+                inset 0 -1px 0 rgba(0,0,0,.10);
+    transition: filter .15s ease;
+  }
+  .btn:hover{ filter: brightness(1.05); }
+  .btn.ghost{
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--line-2);
+    box-shadow: none;
+  }
+  .btn.ghost:hover{ background: rgba(245,241,230,.04); }
+  .btn.small{ padding: 9px 14px; font-size: 13px; }
+  .btn .arr{ transition: transform .2s ease; }
+  .btn:hover .arr{ transform: translateX(-3px); }
+
+  .greet-actions{
+    display:flex; align-items:center; gap: 12px; flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  /* ============ HANDOVER INLINE (inside main panel) ============ */
+  .handover-inline{
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 14px;
+  }
+  .handover-inline .hi-field{
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .handover-inline label{
+    font-size: 12px; color: var(--ink-2); font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .handover-inline label .hi-hint{ color: var(--muted); font-weight: 400; font-size: 11px; }
+  .handover-inline .hi-input{
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 10px 0 12px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .handover-inline .hi-input:focus-within{
+    border-color: rgba(217,199,154,.45);
+    background: rgba(245,241,230,.06);
+  }
+  .handover-inline .hi-ic{
+    color: var(--gold);
+    display:inline-flex;
+  }
+  .handover-inline input{
+    flex: 1; min-width: 0;
+    background: transparent; border: 0; outline: 0;
+    padding: 10px 0;
+    font: inherit; font-size: 13.5px;
+    color: var(--ink);
+  }
+  .handover-inline input::placeholder,
+  .handover-inline textarea::placeholder{ color: var(--muted-2); }
+  .handover-inline textarea{
+    width: 100%;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font: inherit; font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 78px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .handover-inline textarea:focus{
+    outline: 0;
+    border-color: rgba(217,199,154,.45);
+    background: rgba(245,241,230,.06);
+  }
+  @media (max-width: 760px){
+    .handover-inline{ grid-template-columns: 1fr; }
+  }
+  .handover-row{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .handover{
+    background:
+      linear-gradient(180deg, rgba(245,241,230,.03), rgba(245,241,230,.015)),
+      rgba(6,26,16,.45);
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    padding: 22px 24px;
+  }
+  .handover h3{
+    margin: 0;
+    font-size: 14px; font-weight: 600; color: var(--ink-2);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .handover h3 .ic{
+    width: 28px; height: 28px; border-radius: 9px;
+    background: var(--gold-soft); color: var(--gold);
+    display:grid; place-items:center;
+  }
+  .handover h3 .meta-end{
+    margin-inline-start: auto;
+    font-size: 11.5px; color: var(--muted); font-weight: 500;
+  }
+  .handover .hsub{
+    margin-top: 4px;
+    font-size: 12px; color: var(--muted);
+    padding-inline-start: 38px;
+  }
+
+  /* Sub-section divider header within the handover card */
+  .handover .sub-head{
+    margin-top: 18px; margin-bottom: 6px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px; font-weight: 600; color: var(--ink-2);
+    letter-spacing: .03em;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .handover .sub-head:first-of-type{
+    border-top: 0; padding-top: 0; margin-top: 16px;
+  }
+  .handover .sub-head .sub-hint{
+    font-size: 11px; color: var(--muted); font-weight: 500;
+  }
+
+  .field{
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .field:last-child{ border-bottom: 0; }
+  .field .role{
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink-2);
+  }
+  .field .role .b{
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(217,199,154,.08);
+    color: var(--gold);
+    display:grid; place-items:center;
+    flex: none;
+  }
+  .field input{
+    width: 100%;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font: inherit; font-size: 13.5px;
+    color: var(--ink);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .field input::placeholder{ color: var(--muted-2); }
+  .field input:focus{
+    outline: 0;
+    border-color: rgba(217,199,154,.45);
+    background: rgba(245,241,230,.06);
+  }
+
+  .handover .pickers{
+    margin-top: 6px;
+    padding-inline-start: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 18px;
+  }
+  .handover .pickers.single{
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+  .handover .pickers .field{
+    display: flex; flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 0;
+    border-bottom: 0;
+  }
+  @media (max-width: 760px){
+    .handover .pickers{ grid-template-columns: 1fr; }
+  }
+  .ta-wrap{
+    margin-top: 14px;
+  }
+  .ta-wrap textarea{
+    width: 100%;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font: inherit; font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 140px;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .ta-wrap textarea::placeholder{ color: var(--muted-2); }
+  .ta-wrap textarea:focus{
+    outline: 0;
+    border-color: rgba(217,199,154,.45);
+    background: rgba(245,241,230,.06);
+  }
+  .ta-hint{
+    margin-top: 10px;
+    font-size: 11.5px; color: var(--muted-2);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ta-hint .ic{ color: var(--gold); opacity: .7; }
+
+  /* ============ FOOTER ============ */
+  .foot{
+    display:flex; align-items:center; justify-content: space-between;
+    color: var(--muted-2); font-size: 11.5px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    margin-top: 8px;
+  }
+  .foot .l{ display:flex; align-items:center; gap: 12px; }
+  .foot .dot{ width: 3px; height: 3px; border-radius:50%; background: var(--muted-2); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1020px){
+    .stage{ grid-template-columns: 1fr; gap: 24px; }
+  }
+  @media (max-width: 600px){
+    .page{ padding: 16px 16px 24px; }
+    .visit-card{ grid-template-columns: 38px 1fr; }
+    .visit-card .sealed{ grid-column: 1 / -1; justify-self: start; }
+    .incidents{ grid-template-columns: auto 1fr; }
+    .inc-trend{ grid-column: 1 / -1; justify-content: center; }
+    .field{ grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"></div>
+
+<!-- Decorative background shapes -->
+<div class="bg-shapes" aria-hidden="true">
+  <div class="sh-map"></div>
+
+  <!-- Animated golden scan lines (drift back & forth) -->
+  <svg class="sh-lines" viewBox="0 0 1600 900" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="lineFade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%"   stop-color="#e8d9b8" stop-opacity="0"/>
+        <stop offset="50%"  stop-color="#e8d9b8" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#e8d9b8" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="lineFadeSoft" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%"   stop-color="#e8d9b8" stop-opacity="0"/>
+        <stop offset="50%"  stop-color="#e8d9b8" stop-opacity=".30"/>
+        <stop offset="100%" stop-color="#e8d9b8" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Subtle horizontal scan lines drifting across the viewport -->
+    <rect x="0" y="200" width="560" height="1.2" fill="url(#lineFadeSoft)">
+      <animate attributeName="x" values="-300;1700;-300" dur="22s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="380" width="720" height="1.6" fill="url(#lineFade)">
+      <animate attributeName="x" values="-360;1700;-360" dur="18s" repeatCount="indefinite" begin="-5s"/>
+    </rect>
+    <rect x="0" y="560" width="500" height="1.2" fill="url(#lineFadeSoft)">
+      <animate attributeName="x" values="-280;1700;-280" dur="26s" repeatCount="indefinite" begin="-10s"/>
+    </rect>
+    <rect x="0" y="720" width="640" height="1.4" fill="url(#lineFade)">
+      <animate attributeName="x" values="-340;1700;-340" dur="20s" repeatCount="indefinite" begin="-13s"/>
+    </rect>
+  </svg>
+</div>
+
+<!-- icon defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16V9m4 7V5m4 11v-4m4 4v-8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="17" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 20c0-2 2-3.5 4-3.5s2.5 1 2.5 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-officer" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 6h8l-1-2H9z" fill="currentColor"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zm3 11a3 3 0 006 0"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-l-sm" viewBox="0 0 16 16"><path d="M10 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 9V4h10v5M7 19H5a1 1 0 01-1-1v-7a2 2 0 012-2h12a2 2 0 012 2v7a1 1 0 01-1 1h-2"/><rect x="7" y="14" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7V5z" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4M8 13h8M8 17h5M8 9h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20l4-1L19 8a2.1 2.1 0 00-3-3L5 16l-1 4z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5M12 8v.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- Top bar -->
+  <header class="top">
+    <div class="brand">
+      <div class="crest" aria-hidden="true"></div>
+      <div class="tx">
+        <div class="name">نظام إنجاز</div>
+        <div class="sub">لوحة تحكم العمليات</div>
+      </div>
+    </div>
+
+    <div class="top-mid">
+      <span class="pill alert-pill">
+        <span class="al-lbl">حالة الإنذار</span>
+        <span class="al-sep"></span>
+        <span class="al-dot"></span>
+        <span class="al-val">عادي</span>
+      </span>
+      <span class="pill"><svg width="13" height="13"><use href="#i-cal"/></svg> الأحد · ١٧ مايو ٢٠٢٦</span>
+      <button class="icon-btn" title="التنبيهات">
+        <svg width="16" height="16"><use href="#i-bell"/></svg>
+        <span class="badge">2</span>
+      </button>
+    </div>
+
+    <div class="top-right"></div>
+  </header>
+
+  <!-- Main stage -->
+  <main class="stage">
+
+    <!-- Right: greeting -->
+    <section class="greet">
+      <div class="eyebrow">INJAZ · DUTY OFFICER</div>
+
+      <h1>مرحباً بعودتك،<br><span class="nm">واجب ١</span></h1>
+
+      <div class="who">
+        <span class="chip-meta"><svg width="13" height="13"><use href="#i-officer"/></svg> الملازم خالد العتيبي</span>
+        <span class="chip-meta live">استلامك نشط الآن</span>
+      </div>
+
+      <p class="summary">تبدأ مهمتك اليوم بـ زيارة ميدانية واحدة مُسندة إليك، مع متابعة الحوادث . موضحه لك تفاصيل الاستلام على اليسار.</p>
+
+      <div class="greet-actions">
+        <button class="btn">
+          دخول إلى لوحة التحكم
+          <svg class="arr" width="16" height="16"><use href="#i-arrow-l"/></svg>
+        </button>
+        <button class="btn ghost">
+          <svg width="14" height="14"><use href="#i-stop"/></svg>
+          إنهاء الاستلام وإصدار التقرير
+        </button>
+      </div>
+    </section>
+
+    <!-- Left: main card -->
+    <aside class="panel">
+
+      <!-- Section 1: Shift counter -->
+      <div class="sec">
+        <div class="sec-head">
+          <span class="ic"><svg width="16" height="16"><use href="#i-clock"/></svg></span>
+          <h2>استلامك</h2>
+          <span class="meta-end">بدأت ٣:٢٨ م</span>
+        </div>
+
+        <div class="timer">
+          <div class="lbl-sm">المتبقي من الاستلام</div>
+          <div class="big num">
+            <span>١٧</span><span class="unit">ساعة</span>
+            <span>٣٢</span><span class="unit">دقيقة</span>
+          </div>
+          <div class="endsAt">ينتهي عند ٨:٠٠ صباحاً — الإثنين ١٨ مايو</div>
+        </div>
+
+        <div class="timer-bar">
+          <div class="fill" style="width: 28%;"></div>
+        </div>
+        <div class="timer-meta">
+          <span>٣:٢٨ م</span>
+          <span>أُكمل ٢٨٪ من الاستلام</span>
+          <span>٨:٠٠ ص</span>
+        </div>
+      </div>
+
+      <!-- Section 2: Incidents -->
+      <div class="sec">
+        <div class="sec-head">
+          <span class="ic"><svg width="16" height="16"><use href="#i-chart"/></svg></span>
+          <h2>حوادث منذ بداية الاستلام</h2>
+          <span class="meta-end">
+</span>
+        </div>
+
+        <div class="incidents">
+          <div class="inc-num num">٣</div>
+          <div class="inc-mid">
+            <div class="ti">حالات مُسجَّلة</div>
+            <div class="su">
+</div>
+            <button class="link-btn">عرض الحوادث <svg class="arr" width="14" height="14"><use href="#i-arrow-l-sm"/></svg></button>
+          </div>
+          <div class="inc-trend" aria-hidden="true">
+            <div class="b" style="height: 20%"></div>
+            <div class="b" style="height: 40%"></div>
+            <div class="b" style="height: 30%"></div>
+            <div class="b hi" style="height: 75%"></div>
+            <div class="b" style="height: 45%"></div>
+            <div class="b hi" style="height: 90%"></div>
+            <div class="b" style="height: 35%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Surprise visit -->
+      <div class="sec">
+        <div class="sec-head">
+          <span class="ic"><svg width="16" height="16"><use href="#i-target"/></svg></span>
+          <h2>زيارتك الميدانية لليوم</h2>
+        </div>
+
+        <div class="visit-card">
+          <div class="pin"><svg width="18" height="18"><use href="#i-pin"/></svg></div>
+          <div>
+            <div class="nm">مركز م1</div>
+            <div class="su">مدير المركز: عبدالله الشهري </div>
+          </div>
+        </div>
+
+        <div class="visit-actions">
+          <button class="btn small"><svg width="13" height="13"><use href="#i-play"/></svg> ابدأ الزيارة</button>
+          <button class="btn small ghost"><svg width="13" height="13"><use href="#i-printer"/></svg> طباعة النموذج</button>
+        </div>
+      </div>
+
+      <!-- Section 4: Handover (documenter + supervision) -->
+      <div class="sec">
+        <div class="sec-head">
+          <span class="ic"><svg width="16" height="16"><use href="#i-users"/></svg></span>
+          <h2>مجموعة الاستلام</h2>
+          <span class="meta-end">استلام اليوم</span>
+        </div>
+
+        <div class="handover-inline">
+          <div class="hi-field">
+            <label>الموثّق المستلم</label>
+            <div class="hi-input">
+              <span class="hi-ic"><svg width="14" height="14"><use href="#i-doc"/></svg></span>
+              <input type="text" placeholder="اكتب اسم الموثّق المستلم…" />
+            </div>
+          </div>
+
+          <div class="hi-field">
+            <label>مجموعة الإشراف <span class="hi-hint">
+</span></label>
+            <textarea rows="3" placeholder="مثال:&#10;• الرائد فلان الفلاني&#10;• النقيب فلان الفلاني"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- actions moved into greeting section -->
+
+  <!-- Handover group moved into main panel -->
+
+  <!-- Footer -->
+  <footer class="foot">
+    <div class="l">
+      <span>نظام إنجاز</span>
+      <span class="dot"></span>
+      <span>لوحة الواجب</span>
+      <span class="dot"></span>
+      <span>الإصدار <span class="mono">2.4.1</span></span>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>

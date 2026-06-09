@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنجاز — تسجيل الدخول</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="icons.jsx"></script>
+  <script type="text/babel" src="variant1.jsx"></script>
+  <script type="text/babel" src="variant2.jsx"></script>
+  <script type="text/babel" src="variant3.jsx"></script>
+
+  <script type="text/babel">
+    function App() {
+      const [variant, setVariant] = React.useState(() => {
+        return localStorage.getItem('injaz_variant') || 'v1';
+      });
+
+      React.useEffect(() => {
+        localStorage.setItem('injaz_variant', variant);
+      }, [variant]);
+
+      const variants = [
+        { id: 'v1', label: '01 · رسمي محافظ' },
+        { id: 'v2', label: '02 · حديث متحرك' },
+        { id: 'v3', label: '03 · افتتاحي' },
+      ];
+
+      return (
+        <React.Fragment>
+          <div className="variant-switcher" data-screen-label="variant-switcher">
+            {variants.map(v => (
+              <button
+                key={v.id}
+                className={variant === v.id ? 'active' : ''}
+                onClick={() => setVariant(v.id)}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+
+          <div key={variant} data-screen-label={variant}>
+            {variant === 'v1' && <Variant1 />}
+            {variant === 'v2' && <Variant2 />}
+            {variant === 'v3' && <Variant3 />}
+          </div>
+        </React.Fragment>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

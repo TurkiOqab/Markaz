@@ -17,3 +17,4 @@ class Proxy(Base, TimestampMixin):
     reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
     settled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     settled_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    leave_id: Mapped[int | None] = mapped_column(ForeignKey("leaves.id"), nullable=True)

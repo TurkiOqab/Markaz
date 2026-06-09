@@ -1,6 +1,7 @@
 import {
   ArrowRightLeft,
   Building2,
+  CalendarDays,
   LayoutDashboard,
   LogOut,
   Siren,
@@ -12,6 +13,7 @@ import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { LEAVES_CHANGED_EVENT, listSickReturnsToday } from "../api/leaves";
 import { listProxyBalances, PROXIES_CHANGED_EVENT } from "../api/proxies";
 import { useAuth } from "../auth/useAuth";
 
@@ -23,8 +25,8 @@ interface RailItem {
   icon: ComponentType<{ size?: number }>;
   end?: boolean;
   badgeTone?: BadgeTone;
-  /** Key into the dynamic counts map (e.g. "proxies"). */
-  badgeKey?: "proxies";
+  /** Key into the dynamic counts map. */
+  badgeKey?: "proxies" | "leaves";
 }
 
 const ITEMS: RailItem[] = [
@@ -36,6 +38,13 @@ const ITEMS: RailItem[] = [
     icon: ArrowRightLeft,
     badgeTone: "warning",
     badgeKey: "proxies",
+  },
+  {
+    to: "/leaves",
+    label: "الإجازات",
+    icon: CalendarDays,
+    badgeTone: "info",
+    badgeKey: "leaves",
   },
   { to: "/employees", label: "الموظفون والفرق", icon: Users },
   { to: "/vehicles", label: "المركبات", icon: Truck },
@@ -58,29 +67,42 @@ function badgePillClasses(tone: BadgeTone): string {
 export function NavRail() {
   const [expanded, setExpanded] = useState(false);
   const [proxiesPending, setProxiesPending] = useState(0);
+  const [leavesReturning, setLeavesReturning] = useState(0);
   const { logout } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
-    const fetchCount = () => {
+    const fetchProxies = () => {
       listProxyBalances()
         .then((res) => {
           if (active) setProxiesPending(res.total_pending);
         })
         .catch(() => undefined);
     };
-    fetchCount();
-    const onChange = () => fetchCount();
-    window.addEventListener(PROXIES_CHANGED_EVENT, onChange);
+    const fetchLeaves = () => {
+      listSickReturnsToday()
+        .then((res) => {
+          if (active) setLeavesReturning(res.total);
+        })
+        .catch(() => undefined);
+    };
+    fetchProxies();
+    fetchLeaves();
+    const onProxies = () => fetchProxies();
+    const onLeaves = () => fetchLeaves();
+    window.addEventListener(PROXIES_CHANGED_EVENT, onProxies);
+    window.addEventListener(LEAVES_CHANGED_EVENT, onLeaves);
     return () => {
       active = false;
-      window.removeEventListener(PROXIES_CHANGED_EVENT, onChange);
+      window.removeEventListener(PROXIES_CHANGED_EVENT, onProxies);
+      window.removeEventListener(LEAVES_CHANGED_EVENT, onLeaves);
     };
   }, []);
 
   const counts: Record<NonNullable<RailItem["badgeKey"]>, number> = {
     proxies: proxiesPending,
+    leaves: leavesReturning,
   };
 
   async function handleLogout() {

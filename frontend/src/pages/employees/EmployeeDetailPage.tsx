@@ -9,16 +9,18 @@ import { PageHeader } from "../../components/PageHeader";
 import type { Employee } from "../../types/models";
 import { CertificationsTab } from "./tabs/CertificationsTab";
 import { EquipmentTab } from "./tabs/EquipmentTab";
+import { LeavesTab } from "./tabs/LeavesTab";
 import { MainInfoTab } from "./tabs/MainInfoTab";
 import { RatingsTab } from "./tabs/RatingsTab";
 
-export type EmployeeTabKey = "main" | "certs" | "equipment" | "ratings";
+export type EmployeeTabKey = "main" | "certs" | "equipment" | "ratings" | "leaves";
 
 const TABS: Array<{ key: EmployeeTabKey; label: string }> = [
   { key: "main", label: "المعلومات الأساسية" },
   { key: "certs", label: "الشهادات" },
   { key: "equipment", label: "التجهيزات" },
   { key: "ratings", label: "التقييمات الشهرية" },
+  { key: "leaves", label: "الإجازات" },
 ];
 
 export function EmployeeDetailPage() {
@@ -94,8 +96,10 @@ export function EmployeeDetailPage() {
         <CertificationsTab employeeId={employee.id} />
       ) : tab === "equipment" ? (
         <EquipmentTab employeeId={employee.id} />
-      ) : (
+      ) : tab === "ratings" ? (
         <RatingsTab employeeId={employee.id} />
+      ) : (
+        <LeavesTab employeeId={employee.id} />
       )}
     </div>
   );

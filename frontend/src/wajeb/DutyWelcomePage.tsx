@@ -7,6 +7,7 @@ import {
   FileText,
   MapPin,
   Play,
+  Plus,
   Printer,
   Square,
   Target,
@@ -149,15 +150,11 @@ export function DutyWelcomePage() {
         {/* ---- Top bar ---- */}
         <header className="flex min-h-[44px] items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="relative grid h-11 w-11 flex-none place-items-center rounded-full border-[1.5px] border-[#d9c79a] shadow-[inset_0_0_0_4px_rgba(217,199,154,.10)]">
-              <span
-                aria-hidden="true"
-                className="absolute inset-[6px] rounded-full border border-dashed border-[rgba(217,199,154,.55)]"
-              />
-              <span className="font-display text-[18px] font-extrabold leading-none text-[#d9c79a]">
-                إ
-              </span>
-            </div>
+            <img
+              src="/logo.png"
+              alt="إنجاز"
+              className="h-11 w-11 flex-none rounded-xl object-contain"
+            />
             <div>
               <div className="text-[14.5px] font-bold tracking-[-.01em] text-[#f5f1e6]">
                 نظام إنجاز
@@ -337,6 +334,15 @@ export function DutyWelcomePage() {
                     />
                   ))}
                 </div>
+              </div>
+              <div className="mt-3.5 flex gap-2.5">
+                <button
+                  type="button"
+                  className={`${GOLD_BTN} px-3.5 py-2 text-[13px]`}
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  تسجيل حادث
+                </button>
               </div>
             </div>
 

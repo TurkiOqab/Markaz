@@ -155,9 +155,10 @@ function isStateComplete(s: IncidentFormState): boolean {
     s.reporterName, s.reporterNat, s.reporterAge, s.reporterId, s.reporterWork,
     s.contactMethod, s.contactPhone, s.description, s.placeCategory, s.placeSubtype,
     s.locRegion, s.locCity, s.locGov, s.locCenter, s.locDistrict, s.locStreet,
-    s.licenseStatus, s.operationSummary,
+    s.operationSummary,
   ];
   if (must.some((v) => !String(v).trim())) return false;
+  if (s.placeCategory === "تجاري" && !s.licenseStatus.trim()) return false;
   if (s.weather.length === 0) return false;
   if (s.siteInfo.length === 0) return false;
   if (s.dispatchedTeams.length === 0) return false;
@@ -204,6 +205,7 @@ export function IncidentForm({
     [s.placeCategory],
   );
   const isComplete = useMemo(() => isStateComplete(s), [s]);
+  const showLicense = s.placeCategory === "تجاري";
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -340,8 +342,14 @@ export function IncidentForm({
               label="الفئة"
               value={s.placeCategory}
               onChange={(e) => {
-                set("placeCategory", e.target.value);
+                const next = e.target.value;
+                set("placeCategory", next);
                 set("placeSubtype", "");
+                if (next !== "تجاري") {
+                  set("licenseStatus", "");
+                  set("licenseNumber", "");
+                  set("licenseDate", "");
+                }
               }}
               options={PLACE_CATEGORIES.map((c) => ({ value: c, label: c }))}
             />
@@ -411,18 +419,22 @@ export function IncidentForm({
           <CheckGroup options={SITE_INFO_OPTIONS} selected={s.siteInfo} onChange={(v) => set("siteInfo", v)} />
           <TextField label="أخرى — معلومات الموقع" value={s.siteInfoOther} onChange={(e) => set("siteInfoOther", e.target.value)} />
 
-          <SubHeader>ترخيص الموقع (للمنشآت الخاضعة للإشراف الوقائي)</SubHeader>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <SelectField
-              label="الحالة"
-              value={s.licenseStatus}
-              onChange={(e) => set("licenseStatus", e.target.value)}
-              placeholder="—"
-              options={LICENSE_STATUSES.map((o) => ({ value: o, label: o }))}
-            />
-            <TextField label="رقم ترخيص الدفاع المدني" value={s.licenseNumber} onChange={(e) => set("licenseNumber", e.target.value)} />
-            <TextField label="تاريخ الترخيص (هجري)" value={s.licenseDate} onChange={(e) => set("licenseDate", e.target.value)} placeholder="yyyy-mm-dd" />
-          </div>
+          {showLicense && (
+            <>
+              <SubHeader>ترخيص الموقع (للمنشآت الخاضعة للإشراف الوقائي)</SubHeader>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <SelectField
+                  label="الحالة"
+                  value={s.licenseStatus}
+                  onChange={(e) => set("licenseStatus", e.target.value)}
+                  placeholder="—"
+                  options={LICENSE_STATUSES.map((o) => ({ value: o, label: o }))}
+                />
+                <TextField label="رقم ترخيص الدفاع المدني" value={s.licenseNumber} onChange={(e) => set("licenseNumber", e.target.value)} />
+                <TextField label="تاريخ الترخيص (هجري)" value={s.licenseDate} onChange={(e) => set("licenseDate", e.target.value)} placeholder="yyyy-mm-dd" />
+              </div>
+            </>
+          )}
         </Section>
 
         <Section title="3. إجراءات مباشرة الحادث" tone="warning">

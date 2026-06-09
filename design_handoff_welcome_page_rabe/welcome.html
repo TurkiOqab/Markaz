@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>مرحباً بعودتك — لوحة شعبة العمليات</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:        #f5f1e6;
+    --ink-2:      #e6dfcc;
+    --muted:      #a9b8ad;
+    --muted-2:    #7b8a80;
+
+    --bg:         #061a10;
+    --bg-2:       #0c2a1a;
+    --bg-3:       #103823;
+
+    --line:       rgba(245,241,230,.10);
+    --line-2:     rgba(245,241,230,.16);
+
+    --gold:       #d9c79a;
+    --gold-2:     #e8d8aa;
+    --gold-soft:  rgba(217,199,154,.14);
+
+    --green:      #2f8b53;
+    --green-2:    #46a96a;
+    --green-soft: rgba(70,169,106,.16);
+
+    --warn:       #e1a04a;
+    --warn-soft:  rgba(225,160,74,.16);
+
+    --done:       #46a96a;
+    --pending:    #e1a04a;
+  }
+  *,*::before,*::after{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    font-family: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .num { font-feature-settings:"tnum","lnum"; }
+  .mono{ font-family: 'IBM Plex Mono', ui-monospace, monospace; font-feature-settings:"tnum"; }
+
+  /* ============ BACKGROUND ============ */
+  .bg{
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(1100px 600px at 80% -10%, rgba(70,169,106,.18), transparent 60%),
+      radial-gradient(800px 500px at 10% 100%, rgba(217,199,154,.06), transparent 60%),
+      linear-gradient(160deg, #062319 0%, #061a10 50%, #04130b 100%);
+    z-index: -2;
+  }
+  .bg::before{
+    /* Subtle dotted map / abstract dot pattern */
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(rgba(245,241,230,.06) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+    background-position: 0 0;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 75%);
+  }
+  .bg::after{
+    /* very subtle vignette */
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, transparent, rgba(0,0,0,.35) 90%);
+  }
+
+  /* ============ APP ============ */
+  .page{
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 22px 28px;
+    gap: 22px;
+  }
+
+  /* ---- Top bar ---- */
+  .top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 16px;
+    flex-wrap: nowrap;
+    min-height: 44px;
+  }
+  .top > *{ min-width: 0; display:flex; align-items:center; }
+  .brand{
+    display:flex; align-items:center; gap: 12px;
+  }
+  .brand .crest{
+    width: 44px; height: 44px;
+    background:
+      radial-gradient(circle at 50% 38%, var(--gold) 0%, var(--gold) 40%, transparent 41%),
+      conic-gradient(from -90deg at 50% 50%, transparent 0deg 30deg, var(--gold) 30deg 60deg, transparent 60deg 90deg, var(--gold) 90deg 120deg, transparent 120deg 150deg, var(--gold) 150deg 180deg, transparent 180deg 210deg, var(--gold) 210deg 240deg, transparent 240deg 270deg, var(--gold) 270deg 300deg, transparent 300deg 330deg, var(--gold) 330deg 360deg);
+    -webkit-mask: radial-gradient(circle at 50% 50%, #000 0 48%, transparent 50%);
+            mask: radial-gradient(circle at 50% 50%, #000 0 48%, transparent 50%);
+    /* fallback: simple ring */
+    border-radius: 50%;
+    position: relative;
+    flex: none;
+    display:grid; place-items:center;
+    color: var(--gold);
+  }
+  /* Simpler crest: just a ring with letter */
+  .brand .crest{
+    background: transparent;
+    -webkit-mask: none; mask: none;
+    border: 1.5px solid var(--gold);
+    box-shadow: inset 0 0 0 4px rgba(217,199,154,.10);
+  }
+  .brand .crest::before{
+    content: ""; position:absolute; inset: 6px;
+    border: 1px dashed rgba(217,199,154,.55);
+    border-radius: 50%;
+  }
+  .brand .crest::after{
+    content:"إ"; font-family: 'Tajawal', sans-serif;
+    color: var(--gold); font-weight: 800; font-size: 18px;
+    line-height: 1;
+  }
+  .brand .tx .name{
+    font-size: 14.5px; font-weight: 700; color: var(--ink);
+    letter-spacing: -.01em;
+  }
+  .brand .tx .sub{
+    font-size: 11.5px; color: var(--muted); margin-top: 1px;
+  }
+
+  .top-mid{
+    display:flex; align-items:center; gap: 10px;
+    color: var(--muted); font-size: 12.5px;
+  }
+  .top-mid .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    padding: 6px 11px; border-radius: 999px;
+  }
+  .top-mid .pill .dot{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--green-2);
+    box-shadow: 0 0 8px var(--green-2);
+  }
+  /* Alert status pill */
+  .top-mid .alert-pill{
+    padding: 4px 4px 4px 12px;
+    gap: 8px;
+  }
+  .top-mid .alert-pill .al-lbl{
+    font-size: 11.5px; color: var(--muted); font-weight: 500;
+  }
+  .top-mid .alert-pill .al-sep{
+    width: 1px; height: 14px; background: var(--line);
+  }
+  .top-mid .alert-pill .al-dot{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green-2);
+    box-shadow: 0 0 10px var(--green-2);
+    animation: alertPulse 2s ease-in-out infinite;
+  }
+  .top-mid .alert-pill .al-val{
+    font-size: 12.5px; color: var(--ink); font-weight: 600;
+    background: var(--green-soft);
+    border: 1px solid rgba(70,169,106,.28);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  @keyframes alertPulse{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(70,169,106,.55); }
+    50%   { box-shadow: 0 0 0 6px rgba(70,169,106,0); }
+  }
+
+  .top-right{
+    display:flex; align-items:center; gap: 12px;
+  }
+  .clock{
+    display:inline-flex; align-items:center; gap:8px;
+    background: rgba(245,241,230,.04);
+    border:1px solid var(--line);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .clock .mono{ font-weight: 500; }
+  .icon-btn{
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(245,241,230,.04);
+    display:grid; place-items:center;
+    color: var(--ink-2); cursor: pointer;
+    position: relative;
+  }
+  .icon-btn:hover{ background: rgba(245,241,230,.07); }
+  .icon-btn .badge{
+    position:absolute; top:-4px; right:-4px;
+    background: var(--warn); color: #1a0f04;
+    min-width: 16px; height: 16px; padding: 0 4px;
+    font-size: 10px; font-weight: 700;
+    border-radius: 999px;
+    display:grid; place-items:center;
+    border: 2px solid var(--bg);
+  }
+  .user{
+    display:flex; align-items:center; gap: 10px;
+    background: rgba(245,241,230,.04);
+    border:1px solid var(--line);
+    padding: 4px 4px 4px 14px;
+    border-radius: 999px;
+    flex: none;
+    white-space: nowrap;
+  }
+  .user .av{
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(140deg, var(--green), var(--bg-3));
+    display:grid; place-items:center;
+    color: var(--ink); font-weight: 600; font-size: 11.5px;
+    box-shadow: inset 0 0 0 1px rgba(217,199,154,.25);
+  }
+  .user .n{ font-size: 12.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+
+  /* ============ STAGE ============ */
+  .stage{
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 32px;
+    align-items: center;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ---- Greeting (left) ---- */
+  .greet{
+    display:flex; flex-direction:column; gap: 22px;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap: 8px;
+    align-self: flex-start;
+    color: var(--gold);
+    font-size: 11px; font-weight: 600; letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before, .eyebrow::after{
+    content:""; width: 22px; height: 1px; background: rgba(217,199,154,.4);
+  }
+  .greet h1{
+    margin: 0;
+    font-family: 'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+    font-weight: 800;
+    font-size: clamp(40px, 5.6vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -.025em;
+    color: var(--ink);
+  }
+  .greet h1 .nm{
+    color: var(--gold);
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .greet .who{
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 14px;
+  }
+  .greet .who .chip-meta{
+    display:inline-flex; align-items:center; gap: 6px;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    padding: 5px 11px;
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 12.5px; font-weight: 500;
+    white-space: nowrap;
+  }
+  .greet .who .chip-meta svg{ color: var(--muted); }
+
+  .greet .summary{
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: 15.5px; line-height: 1.7;
+    max-width: 540px;
+  }
+  .greet .summary b{ color: var(--gold-2); font-weight: 600; }
+
+  .greet-actions{
+    display:flex; align-items:center; gap: 12px; flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap: 10px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font: inherit; font-size: 14px; font-weight: 600;
+    border: 0; cursor: pointer;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    color: #1d160a;
+    box-shadow: 0 10px 30px -10px rgba(217,199,154,.45),
+                inset 0 1px 0 rgba(255,255,255,.4),
+                inset 0 -1px 0 rgba(0,0,0,.10);
+  }
+  .btn:hover{ filter: brightness(1.05); }
+  .btn.ghost{
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--line-2);
+    box-shadow: none;
+  }
+  .btn.ghost:hover{ background: rgba(245,241,230,.04); }
+  .btn .arr{ transition: transform .2s ease; }
+  .btn:hover .arr{ transform: translateX(-3px); }
+
+  /* ---- Right card (count) ---- */
+  .panel{
+    background:
+      linear-gradient(180deg, rgba(245,241,230,.04), rgba(245,241,230,.02)),
+      rgba(6,26,16,.55);
+    border: 1px solid var(--line-2);
+    border-radius: 22px;
+    padding: 22px;
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 30px 80px -30px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(245,241,230,.06);
+  }
+
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 18px;
+  }
+  .panel-head .ti{
+    display:flex; align-items:center; gap: 10px;
+  }
+  .panel-head .ti .ic{
+    width: 30px; height: 30px; border-radius: 9px;
+    background: var(--gold-soft); color: var(--gold);
+    display:grid; place-items:center;
+  }
+  .panel-head .ti h2{
+    margin: 0;
+    font-size: 14px; font-weight: 600; color: var(--ink-2);
+  }
+  .panel-head .ti .sub{
+    font-size: 11.5px; color: var(--muted); margin-top: 1px;
+  }
+  .panel-head .date{
+    font-size: 11px; color: var(--muted); text-align: left;
+  }
+  .panel-head .date b{ color: var(--ink-2); display:block; font-size: 12.5px; font-weight: 500; }
+
+  /* ----- Hero count ----- */
+  .count{
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 22px;
+    align-items: center;
+    padding: 12px 4px 16px;
+  }
+  .ring{
+    position: relative; width: 160px; height: 160px;
+  }
+  .ring svg{ transform: rotate(-90deg); }
+  .ring .lbl{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items: center; justify-content: center; text-align:center;
+    gap: 0;
+  }
+  .ring .big{
+    font-family: 'Tajawal', sans-serif;
+    font-size: 56px; font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -.02em;
+    line-height: 1;
+  }
+  .ring .big .of{ color: var(--muted); font-weight: 600; font-size: 28px; }
+  .ring .cap{
+    font-size: 11px; color: var(--muted);
+    margin-top: 6px; letter-spacing: .02em;
+  }
+
+  .count-side .ti{
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .count-side .hd{
+    font-size: 22px; font-weight: 700; color: var(--ink);
+    letter-spacing: -.01em;
+    line-height: 1.25;
+  }
+  .count-side .hd b{ color: var(--gold-2); }
+  .count-side .quick{
+    display:flex; gap: 10px; margin-top: 14px;
+  }
+  .stat{
+    flex:1;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat .v{
+    font-size: 20px; font-weight: 700; color: var(--ink);
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .stat .v .ic{ width:8px; height:8px; border-radius:50%; }
+  .stat.done .v .ic{ background: var(--done); box-shadow: 0 0 8px var(--done); }
+  .stat.pend .v .ic{ background: var(--pending); box-shadow: 0 0 8px var(--pending); }
+  .stat .l{
+    font-size: 11.5px; color: var(--muted); margin-top: 2px;
+  }
+
+  /* ----- Centers list ----- */
+  .centers{
+    margin-top: 18px; padding-top: 18px;
+    border-top: 1px dashed var(--line-2);
+  }
+  .centers .lbl{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 10px;
+  }
+  .centers .lbl h3{
+    margin:0; font-size: 12px; font-weight: 600; color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .centers .lbl .lnk{
+    font-size: 11.5px; color: var(--gold); cursor: pointer;
+  }
+  .cs{ display: flex; flex-direction: column; gap: 6px; }
+  .center-row{
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(245,241,230,.025);
+    transition: border-color .15s ease, background .15s ease;
+    cursor: pointer;
+  }
+  .center-row:hover{ border-color: var(--line-2); background: rgba(245,241,230,.05); }
+  .center-row .ic{
+    width: 22px; height: 22px; border-radius: 50%;
+    display:grid; place-items:center;
+  }
+  .center-row.ok .ic{ background: var(--green-soft); color: var(--done); }
+  .center-row.wait .ic{ background: var(--warn-soft); color: var(--pending); }
+  .center-row .nm{ font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .center-row .sb{ font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .center-row.wait .sb{ color: var(--pending); }
+  .center-row .meta{
+    font-size: 11.5px; color: var(--muted);
+    text-align: left;
+  }
+  .center-row .meta .mono{ color: var(--ink-2); font-weight: 500; font-size: 12px; }
+  .center-row .arr{ color: var(--muted-2); }
+
+  /* ============ FOOTER ============ */
+  .foot{
+    display:flex; align-items:center; justify-content: space-between;
+    color: var(--muted-2); font-size: 11.5px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .foot .l{ display:flex; align-items:center; gap: 12px; }
+  .foot .dot{ width: 3px; height: 3px; border-radius:50%; background: var(--muted-2); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 980px){
+    .stage{ grid-template-columns: 1fr; gap: 26px; }
+    .count{ grid-template-columns: 130px 1fr; gap: 16px; }
+    .ring{ width: 130px; height: 130px; }
+    .ring .big{ font-size: 46px; }
+  }
+  @media (max-width: 560px){
+    .top-mid{ display:none; }
+    .user .n{ display:none; }
+    .count{ grid-template-columns: 1fr; }
+    .ring{ margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"></div>
+
+<!-- icon defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4h6v3H9z" fill="currentColor"/><path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zm3 11a3 3 0 006 0"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M7 3h10M7 21h10M8 3v3c0 3 4 5 4 6s-4 3-4 6v3M16 3v3c0 3-4 5-4 6s4 3 4 6v3"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-l-sm" viewBox="0 0 16 16"><path d="M10 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.7 4.6L18 8l-4.3 1.4L12 14l-1.7-4.6L6 8l4.3-1.4L12 2z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 21V5a1 1 0 011-1h7a1 1 0 011 1v16M14 10h4a1 1 0 011 1v10M3 21h18M8 8h3M8 12h3M8 16h3M16 14h1M16 18h1"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- Top bar -->
+  <header class="top">
+    <div class="brand">
+      <div class="crest" aria-hidden="true"></div>
+      <div class="tx">
+        <div class="name">نظام إنجاز</div>
+        <div class="sub">لوحة شعبة العمليات</div>
+      </div>
+    </div>
+
+    <div class="top-mid">
+      <span class="pill alert-pill">
+        <span class="al-lbl">حالة الإنذار</span>
+        <span class="al-sep"></span>
+        <span class="al-dot"></span>
+        <span class="al-val">عادي</span>
+      </span>
+      <span class="pill"><svg width="13" height="13"><use href="#i-cal"/></svg> الأحد · ١٧ مايو ٢٠٢٦</span>
+    </div>
+
+    <div class="top-right">
+      <button class="icon-btn" title="التنبيهات">
+        <svg width="16" height="16"><use href="#i-bell"/></svg>
+        <span class="badge">3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main stage -->
+  <main class="stage">
+
+    <!-- Left: greeting -->
+    <section class="greet">
+      <div class="eyebrow">Injaz · Operations Center</div>
+
+      <h1>مرحباً بعودتك،<br><span class="nm">ربيع</span></h1>
+
+      <div class="who">
+        <span class="chip-meta"><svg width="13" height="13"><use href="#i-user"/></svg> مدير شعبة العمليات</span>
+      </div>
+
+      <p class="summary">
+        لديك <b>مركز واحد</b> لم يُكمل تكميل اليوم حتى الآن — <b>مركز م٢٣</b> متأخّر منذ <b class="num">٩ ساعات و٤٧ دقيقة</b>.
+        ابدأ بمتابعته قبل الانتقال إلى لوحة التحكم.
+      </p>
+
+      <div class="greet-actions">
+        <button class="btn">
+          الانتقال إلى لوحة التحكم
+          <svg class="arr" width="16" height="16"><use href="#i-arrow-l"/></svg>
+        </button>
+        <button class="btn ghost">
+          <svg width="14" height="14"><use href="#i-clipboard"/></svg>
+          تكميل المراكز المعلّقة
+        </button>
+      </div>
+    </section>
+
+    <!-- Right: completion panel -->
+    <aside class="panel">
+      <div class="panel-head">
+        <div class="ti">
+          <span class="ic"><svg width="16" height="16"><use href="#i-clipboard"/></svg></span>
+          <div>
+            <h2>حالة التكميل اليومي</h2>
+            <div class="sub">المراكز التابعة لشعبة العمليات</div>
+          </div>
+        </div>
+        <div class="date">
+          <b>الأحد ١٧ مايو</b>
+          ينتهي خلال <span class="mono">٥:١٣ ساعة</span>
+        </div>
+      </div>
+
+      <!-- Hero count -->
+      <div class="count">
+        <div class="ring" role="img" aria-label="مركز واحد من أصل اثنين أكمل التكميل">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <!-- track -->
+            <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(245,241,230,.08)" stroke-width="12"/>
+            <!-- progress: 50% of 427.26 ≈ 213.63 -->
+            <circle cx="80" cy="80" r="68" fill="none"
+              stroke="url(#g1)" stroke-width="12" stroke-linecap="round"
+              stroke-dasharray="213.63 427.26" />
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%"  stop-color="#46a96a"/>
+                <stop offset="100%" stop-color="#d9c79a"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="lbl">
+            <div class="big num">١<span class="of"> / ٢</span></div>
+            <div class="cap">مركز أكمل اليوم</div>
+          </div>
+        </div>
+
+        <div class="count-side">
+          <div class="ti">نسبة الإنجاز اليوم</div>
+          <div class="hd"><b>٥٠٪</b> من المراكز<br>أكملت التكميل</div>
+          <div class="quick">
+            <div class="stat done">
+              <div class="v"><span class="ic"></span><span class="num">١</span></div>
+              <div class="l">مكتمل</div>
+            </div>
+            <div class="stat pend">
+              <div class="v"><span class="ic"></span><span class="num">١</span></div>
+              <div class="l">بانتظار التكميل</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centers list -->
+      <div class="centers">
+        <div class="lbl">
+          <h3>تفاصيل المراكز</h3>
+          <span class="lnk">إدارة المراكز ←</span>
+        </div>
+
+        <div class="cs">
+          <div class="center-row ok">
+            <span class="ic"><svg width="13" height="13"><use href="#i-check"/></svg></span>
+            <div>
+              <div class="nm">مركز م٢٢ · جازان</div>
+              <div class="sb">تم التكميل في الموعد · المسؤول: عبدالله الزهراني</div>
+            </div>
+            <div class="meta">
+              <div class="mono num">٧:٣٢ ص</div>
+              <div>اليوم</div>
+            </div>
+          </div>
+
+          <div class="center-row wait">
+            <span class="ic"><svg width="13" height="13"><use href="#i-hourglass"/></svg></span>
+            <div>
+              <div class="nm">مركز م٢٣ · صبيا</div>
+              <div class="sb">متأخر <span class="num">٩ ساعات و٤٧ دقيقة</span> · المسؤول: سامي القرني</div>
+            </div>
+            <div class="meta">
+              <div class="mono num" style="color:var(--pending)">— —:—</div>
+              <div>غير مُسجّل</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="foot">
+    <div class="l">
+      <span>نظام إنجاز</span>
+      <span class="dot"></span>
+      <span>شعبة العمليات</span>
+      <span class="dot"></span>
+      <span>الإصدار <span class="mono">2.4.1</span></span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+</script>
+</body>
+</html>

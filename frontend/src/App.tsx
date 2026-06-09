@@ -5,6 +5,10 @@ import { LoginTransitionProvider } from "./components/LoginTransition";
 import { OperationsPlaceholderPage } from "./rabea/OperationsPlaceholderPage";
 import { OperationsWelcomePage } from "./rabea/OperationsWelcomePage";
 import { SubstituteTakmeelPage } from "./rabea/SubstituteTakmeelPage";
+import { RabeaShell } from "./rabea/dashboard/RabeaShell";
+import { RabeaHomePage } from "./rabea/dashboard/RabeaHomePage";
+import { RabeaRollCallPage } from "./rabea/dashboard/RabeaRollCallPage";
+import { RabeaUnderConstruction } from "./rabea/dashboard/RabeaUnderConstruction";
 import { RabeaEntranceTransitionProvider } from "./rabea/RabeaEntranceTransition";
 import { DutyWelcomePage } from "./wajeb/DutyWelcomePage";
 import { WajebEntranceTransitionProvider } from "./wajeb/WajebEntranceTransition";
@@ -20,6 +24,7 @@ import { HeatmapPage } from "./pages/incidents/HeatmapPage";
 import { IncidentDetailPage } from "./pages/incidents/IncidentDetailPage";
 import { IncidentsListPage } from "./pages/incidents/IncidentsListPage";
 import { NewIncidentPage } from "./pages/incidents/NewIncidentPage";
+import { LeavesPage } from "./pages/LeavesPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProxiesPage } from "./pages/ProxiesPage";
 import { SetupPage } from "./pages/SetupPage";
@@ -40,6 +45,11 @@ export default function App() {
           <Route path="/operations" element={<OperationsPlaceholderPage />} />
           <Route path="/operations-welcome" element={<OperationsWelcomePage />} />
           <Route path="/operations-welcome/substitute" element={<SubstituteTakmeelPage />} />
+          <Route path="/operations-panel" element={<RabeaShell />}>
+            <Route index element={<RabeaHomePage />} />
+            <Route path="roll-call" element={<RabeaRollCallPage />} />
+            <Route path=":section" element={<RabeaUnderConstruction />} />
+          </Route>
           <Route path="/duty-welcome" element={<DutyWelcomePage />} />
           <Route
             element={
@@ -59,6 +69,7 @@ export default function App() {
             <Route path="/incidents/:id" element={<IncidentDetailPage />} />
             <Route path="/incidents/:id/edit" element={<EditIncidentPage />} />
             <Route path="/proxies" element={<ProxiesPage />} />
+            <Route path="/leaves" element={<LeavesPage />} />
             <Route path="/employees" element={<EmployeesListPage />} />
             <Route path="/employees/new" element={<NewEmployeePage />} />
             <Route path="/employees/:id" element={<EmployeeDetailPage />} />

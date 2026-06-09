@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>سجل الحوادث — لوحة العمليات</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:        #f3f6f2;
+    --bg-soft:   #eaf0e8;
+    --surface:   #ffffff;
+    --ink:       #0f1a14;
+    --ink-2:     #2b3a31;
+    --muted:     #6b7a71;
+    --muted-2:   #9aa79f;
+    --line:      #e3ebe0;
+    --line-2:    #d3ddcf;
+
+    --brand:     #1f7a44;      /* primary green */
+    --brand-d:   #155a32;
+    --brand-soft:#e4f1ea;
+
+    --fire:      #c2362b;
+    --fire-soft: #fbe7e4;
+    --rescue:    #2761c9;
+    --rescue-soft:#e4ecfb;
+    --ems:       #d97706;
+    --ems-soft:  #fdecd2;
+    --open:      #b45309;
+    --open-soft: #fcefd6;
+    --done:      #1f7a44;
+    --done-soft: #e4f1ea;
+
+    --radius:    14px;
+    --radius-s:  10px;
+
+    --shadow-sm: 0 1px 0 rgba(15,26,20,.04), 0 1px 2px rgba(15,26,20,.04);
+    --shadow:    0 1px 0 rgba(15,26,20,.04), 0 6px 16px -8px rgba(15,26,20,.10);
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono{ font-family:'IBM Plex Mono', ui-monospace, monospace; font-feature-settings:"tnum"; }
+  .num { font-feature-settings:"tnum","lnum"; }
+
+  /* ============ APP SHELL ============ */
+  .app{ display:grid; grid-template-columns: 72px 1fr; min-height:100vh; }
+
+  /* ---- Sidebar ---- */
+  .side{
+    background: #11231a;
+    color: #cfd9d2;
+    display:flex; flex-direction:column; align-items:center;
+    padding: 18px 0 18px;
+    gap: 6px;
+    position: sticky; top: 0; height:100vh;
+  }
+  .side .logo{
+    width: 40px; height: 40px; border-radius: 11px;
+    background: linear-gradient(160deg, #1f7a44, #155a32);
+    display:grid; place-items:center;
+    color:#fff; font-weight:700; font-size:18px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.10);
+    margin-bottom: 12px;
+  }
+  .nav-btn{
+    width:44px; height:44px; border-radius:12px;
+    display:grid; place-items:center;
+    color:#9fb0a6; cursor:pointer;
+    transition: background .15s ease, color .15s ease;
+    position:relative;
+  }
+  .nav-btn:hover{ background:rgba(255,255,255,.05); color:#e7eee9; }
+  .nav-btn.active{ background:#1f7a44; color:#fff; }
+  .nav-btn .dot{ position:absolute; top:9px; left:9px; width:6px; height:6px; background:#ef4444; border-radius:50%; box-shadow:0 0 0 2px #11231a; }
+  .nav-sep{ width:24px; height:1px; background:rgba(255,255,255,.08); margin:6px 0; }
+  .side .spacer{ flex:1; }
+
+  /* ---- Main ---- */
+  .main{ display:flex; flex-direction:column; min-width:0; }
+
+  /* Top bar */
+  .topbar{
+    display:flex; align-items:center; gap:14px;
+    padding: 14px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top:0; z-index: 5;
+  }
+  .crumbs{ display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
+  .crumbs b{ color:var(--ink); font-weight:600; }
+  .crumbs .sep{ opacity:.5; }
+  .top-spacer{ flex:1; }
+  .search{
+    display:flex; align-items:center; gap:8px;
+    background: var(--bg); border:1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px;
+    width: 320px; max-width: 40vw;
+  }
+  .search input{
+    border:0; background:transparent; outline:none; width:100%;
+    font-family: inherit; font-size: 13.5px; color:var(--ink);
+  }
+  .search .kbd{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    color:var(--muted); border:1px solid var(--line);
+    border-radius:6px; padding:1px 6px; background:#fff;
+  }
+  .icon-btn{
+    width:38px; height:38px; border-radius:10px;
+    border:1px solid var(--line); background:#fff;
+    display:grid; place-items:center; color:var(--ink-2);
+    cursor:pointer; position:relative;
+  }
+  .icon-btn .badge{
+    position:absolute; top:-4px; left:-4px;
+    background:#ef4444; color:#fff;
+    border-radius: 999px; font-size:10px;
+    min-width:16px; height:16px; padding:0 4px;
+    display:grid; place-items:center; font-weight:600;
+    border:2px solid #fff;
+  }
+  .user{
+    display:flex; align-items:center; gap:10px;
+    padding: 4px 10px 4px 4px;
+    border:1px solid var(--line); border-radius:999px; background:#fff;
+  }
+  .user .avatar{
+    width:30px; height:30px; border-radius:50%;
+    background: linear-gradient(140deg,#1f7a44,#0f4d29);
+    color:#fff; display:grid; place-items:center; font-weight:600; font-size:12px;
+  }
+  .user .name{ font-size:13px; font-weight:500; }
+  .user .role{ font-size:11px; color:var(--muted); }
+
+  /* Page header */
+  .page-head{
+    padding: 22px 28px 0;
+    display:flex; align-items:flex-end; justify-content:space-between; gap: 16px;
+    flex-wrap:wrap;
+  }
+  .page-title h1{
+    margin: 0 0 4px; font-size: 22px; font-weight: 700; letter-spacing:-0.01em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .page-title h1 .live{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11px; font-weight:600; color: var(--brand);
+    background: var(--brand-soft); border:1px solid #c9e3d4;
+    padding: 3px 8px; border-radius:999px;
+  }
+  .page-title h1 .live::before{
+    content:""; width:6px; height:6px; border-radius:50%; background:var(--brand);
+    box-shadow: 0 0 0 0 rgba(31,122,68,.6);
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(31,122,68,.45);} 100%{box-shadow:0 0 0 8px rgba(31,122,68,0);} }
+  .page-title p{ margin:0; color:var(--muted); font-size: 13.5px; }
+
+  .head-actions{ display:flex; align-items:center; gap:10px; }
+  .seg{
+    display:inline-flex; padding:3px; border:1px solid var(--line); border-radius:10px; background:#fff;
+  }
+  .seg button{
+    border:0; background:transparent; padding: 7px 14px;
+    font: inherit; font-size: 13px; color:var(--muted); cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    border-radius: 7px;
+  }
+  .seg button.on{ background: var(--brand); color:#fff; box-shadow: var(--shadow-sm); }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    background: var(--brand); color:#fff; border:0;
+    padding: 9px 14px; border-radius:10px; font: inherit;
+    font-size:13.5px; font-weight: 600; cursor:pointer;
+    box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 6px 14px -8px rgba(31,122,68,.6);
+  }
+  .btn:hover{ background: var(--brand-d); }
+  .btn.ghost{
+    background:#fff; color:var(--ink-2);
+    border:1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn.ghost:hover{ border-color: var(--line-2); }
+
+  /* ============ CONTENT ============ */
+  .content{
+    padding: 18px 28px 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 22px;
+  }
+
+  /* KPIs */
+  .kpis{
+    grid-column: 1 / -1;
+    display:grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 14px;
+  }
+  .kpi{
+    background:#fff; border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    position:relative; overflow:hidden;
+  }
+  .kpi .label{
+    display:flex; align-items:center; gap:8px;
+    color: var(--muted); font-size: 12.5px; font-weight: 500;
+  }
+  .kpi .label .icn{
+    width:26px; height:26px; border-radius: 8px;
+    display:grid; place-items:center;
+  }
+  .kpi .value{
+    display:flex; align-items:baseline; gap:10px; margin-top: 8px;
+  }
+  .kpi .value .n{ font-size: 30px; font-weight: 700; letter-spacing:-0.02em; }
+  .kpi .value .delta{
+    font-size:11.5px; font-weight:600;
+    padding: 2px 7px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:3px;
+  }
+  .kpi .value .delta.up   { color:#9c2a21; background:#fbe7e4; }
+  .kpi .value .delta.down { color:#15633a; background:#dcecdf; }
+  .kpi .foot{
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+    color: var(--muted); font-size: 12px;
+  }
+  .kpi.total .icn{ background: var(--brand-soft); color: var(--brand); }
+  .kpi.fire  .icn{ background: var(--fire-soft);  color: var(--fire);  }
+  .kpi.resc  .icn{ background: var(--rescue-soft);color: var(--rescue);}
+  .kpi.open  .icn{ background: var(--open-soft);  color: var(--open);  }
+
+  .spark{ height:24px; width: 80px; }
+
+  /* Filters / list panel */
+  .panel{
+    background:#fff; border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .filters{
+    padding: 14px 16px;
+    display:flex; align-items:center; gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    background: #fbfcfa;
+  }
+  .chips{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    padding: 6px 11px; border-radius: 999px;
+    background:#fff; border:1px solid var(--line);
+    color:var(--ink-2); font-size:12.5px; font-weight:500; cursor:pointer;
+    user-select:none;
+  }
+  .chip .cnt{ color:var(--muted); font-size:11.5px; }
+  .chip:hover{ border-color: var(--line-2); }
+  .chip.on{ background: var(--ink); color:#fff; border-color: var(--ink); }
+  .chip.on .cnt{ color: rgba(255,255,255,.7); }
+  .chip .swatch{ width:8px; height:8px; border-radius:50%; }
+  .filters .sep{ width:1px; height:22px; background: var(--line); }
+
+  .select{
+    appearance:none; -webkit-appearance:none;
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M3 5l3 3 3-3' fill='none' stroke='%236b7a71' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat left 10px center;
+    background-size: 12px;
+    border:1px solid var(--line); border-radius: 9px;
+    padding: 7px 12px 7px 26px;
+    font: inherit; font-size:12.5px; color: var(--ink-2);
+    cursor:pointer;
+  }
+
+  .toolbar-right{ margin-inline-start:auto; display:flex; align-items:center; gap:8px; }
+  .view-toggle{
+    display:inline-flex; border:1px solid var(--line); border-radius: 9px; padding: 2px; background:#fff;
+  }
+  .view-toggle button{
+    border:0; background:transparent; padding: 5px 9px; cursor:pointer;
+    color: var(--muted); border-radius: 7px;
+  }
+  .view-toggle button.on{ background: var(--bg-soft); color:var(--ink); }
+
+  /* Incident list (TABLE-LIKE) */
+  .list{ }
+  .list-head{
+    display: grid;
+    grid-template-columns: 64px 1.4fr 2fr 130px 110px 110px 40px;
+    gap: 14px;
+    padding: 10px 18px;
+    background:#fbfcfa;
+    color: var(--muted);
+    font-size: 11.5px; font-weight: 600;
+    letter-spacing: .02em;
+    border-bottom: 1px solid var(--line);
+  }
+  .row{
+    display: grid;
+    grid-template-columns: 64px 1.4fr 2fr 130px 110px 110px 40px;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    transition: background .12s ease;
+    cursor:pointer;
+  }
+  .row:last-child{ border-bottom: 0; }
+  .row:hover{ background: #fbfcfa; }
+
+  .sev{
+    display:flex; align-items:center; gap:8px;
+    font-size: 11.5px; font-weight: 600;
+  }
+  .sev .bar{
+    width: 3px; height: 30px; border-radius: 2px;
+  }
+  .sev .ico{
+    width: 30px; height: 30px; border-radius: 9px;
+    display:grid; place-items:center;
+  }
+  .row.fire   .sev .bar{ background: var(--fire);   }
+  .row.fire   .sev .ico{ background: var(--fire-soft); color:var(--fire); }
+  .row.rescue .sev .bar{ background: var(--rescue); }
+  .row.rescue .sev .ico{ background: var(--rescue-soft); color:var(--rescue); }
+  .row.ems    .sev .bar{ background: var(--ems);    }
+  .row.ems    .sev .ico{ background: var(--ems-soft); color:var(--ems); }
+
+  .where .type{
+    font-size:11px; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .where .loc{ font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+  .where .id{ font-size: 11.5px; color: var(--muted-2); margin-top:2px; }
+  .where .id .mono{ color:var(--muted); }
+
+  .desc{
+    font-size: 13.5px; color: var(--ink-2);
+    line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .desc.empty{
+    color: var(--muted-2); font-style: italic;
+  }
+
+  .status{
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 4px 10px; border-radius:999px;
+    font-size: 11.5px; font-weight: 600;
+    border:1px solid transparent;
+  }
+  .status .pt{ width:6px; height:6px; border-radius:50%; }
+  .status.done   { background: var(--done-soft); color: var(--done);  border-color:#cfe4d6; }
+  .status.done .pt{ background: var(--done); }
+  .status.open   { background: var(--open-soft); color: var(--open);  border-color:#f1d8a4; }
+  .status.open .pt{ background: var(--open); }
+  .status.live   { background: var(--fire-soft); color: var(--fire);  border-color:#f3c2bc; }
+  .status.live .pt{ background: var(--fire); animation: blink 1.1s ease-in-out infinite; }
+  @keyframes blink{ 50%{ opacity:.2; } }
+
+  .meta{
+    display:flex; flex-direction:column; gap:2px;
+    font-size: 12.5px; color: var(--ink-2);
+  }
+  .meta .lbl{ font-size:11px; color: var(--muted); }
+  .meta.empty .val{ color: var(--muted-2); }
+
+  .row .more{
+    width:30px; height:30px; border-radius:8px;
+    display:grid; place-items:center; color: var(--muted);
+  }
+  .row:hover .more{ background: var(--bg-soft); color: var(--ink); }
+
+  /* Side panel — Activity & quick info */
+  .side-card{
+    background:#fff; border:1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .side-card + .side-card{ margin-top: 14px; }
+  .side-card .hd{
+    padding: 13px 16px; border-bottom: 1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .side-card .hd h3{ margin:0; font-size: 13.5px; font-weight:600; }
+  .side-card .hd .link{ font-size:12px; color: var(--brand); cursor:pointer; }
+
+  .timeline{ padding: 8px 16px 14px; }
+  .ev{
+    display: grid; grid-template-columns: 28px 1fr auto; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .ev:last-child{ border-bottom:0; }
+  .ev .ic{
+    width:28px; height:28px; border-radius:8px;
+    display:grid; place-items:center;
+  }
+  .ev.fire   .ic{ background: var(--fire-soft); color: var(--fire); }
+  .ev.rescue .ic{ background: var(--rescue-soft); color: var(--rescue); }
+  .ev.ems    .ic{ background: var(--ems-soft); color: var(--ems); }
+  .ev.info   .ic{ background: var(--brand-soft); color: var(--brand); }
+  .ev .tx{ font-size: 12.8px; }
+  .ev .tx b{ font-weight: 600; }
+  .ev .tx .sub{ color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .ev .ts{ color: var(--muted); font-size: 11px; }
+
+  /* Crew donut */
+  .crews{ padding: 14px 16px 18px; display:grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items:center; }
+  .donut{ position:relative; width: 120px; height: 120px; margin: 0 auto; }
+  .donut svg{ transform: rotate(-90deg); }
+  .donut .cx{
+    position:absolute; inset:0; display:grid; place-items:center; text-align:center;
+  }
+  .donut .cx .n{ font-size: 22px; font-weight:700; }
+  .donut .cx .l{ font-size: 11px; color: var(--muted); }
+  .legend{ display:flex; flex-direction:column; gap:8px; font-size: 12.5px; }
+  .legend .li{ display:flex; align-items:center; gap:8px; }
+  .legend .sw{ width:10px; height:10px; border-radius:3px; }
+  .legend .num{ margin-inline-start:auto; color: var(--muted); }
+
+  /* ============ Misc ============ */
+  .ttip{ pointer-events:none; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background: #cfd9d2; border-radius: 999px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+
+  @media (max-width: 1200px){
+    .content{ grid-template-columns: 1fr; }
+    .list-head, .row{ grid-template-columns: 50px 1.2fr 2fr 110px 100px; }
+    .row .col-team, .list-head .col-team{ display:none; }
+    .row .more, .list-head .col-x{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- icon defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zm3 11a3 3 0 006 0"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.5 4-3 5-3 9a3 3 0 006 0c0-1 0-2-.5-3 .5 0 1.5.5 2 1.5.5 1 .5 2 .5 2a6 6 0 11-12 0c0-3 2.5-5 4-7s2-2.5 3-2.5z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 4l9 16H3L12 4zm0 6v5m0 3v.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="17" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 20c0-2 2-3.5 4-3.5s2.5 1 2.5 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7h11v9H3zm11 3h5l2 3v3h-7"/><circle cx="7" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 4a5 5 0 016 6l-2-1-2 2 1 2a5 5 0 01-6-6l-7 7 3 3 7-7z"/></symbol>
+    <symbol id="i-bldg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 21V5a1 1 0 011-1h7a1 1 0 011 1v16M14 10h4a1 1 0 011 1v10M3 21h18M8 8h3M8 12h3M8 16h3M16 14h1M16 18h1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 8l-4 4 4 4M6 12h12"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v14m0 0l-3-3m3 3l3-3M17 20V6m0 0l3 3m-3-3l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 22s7-7 7-12a7 7 0 10-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-tally" viewBox="0 0 24 24"><path d="M4 20V8m4 12V4m4 16v-9m4 9v-5m4 5v-12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="logo">د‌م</div>
+    <div class="nav-btn" title="لوحة"><svg width="20" height="20"><use href="#i-grid"/></svg></div>
+    <div class="nav-btn active" title="الحوادث" style="background-color: rgb(224, 219, 35)">
+      <svg width="20" height="20"><use href="#i-alert"/></svg>
+      <span class="dot"></span>
+    </div>
+    <div class="nav-btn" title="الموارد"><svg width="20" height="20"><use href="#i-truck"/></svg></div>
+    <div class="nav-btn" title="الجدول"><svg width="20" height="20"><use href="#i-cal"/></svg></div>
+    <div class="nav-btn" title="الفِرق"><svg width="20" height="20"><use href="#i-users"/></svg></div>
+    <div class="nav-btn" title="الخريطة"><svg width="20" height="20"><use href="#i-map"/></svg></div>
+    <div class="nav-sep"></div>
+    <div class="nav-btn" title="الصيانة"><svg width="20" height="20"><use href="#i-wrench"/></svg></div>
+    <div class="nav-btn" title="المنشآت"><svg width="20" height="20"><use href="#i-bldg"/></svg></div>
+    <div class="spacer"></div>
+    <div class="nav-btn" title="خروج"><svg width="20" height="20"><use href="#i-logout"/></svg></div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="crumbs">
+        <span>العمليات</span><span class="sep">/</span><b>سجل الحوادث</b>
+      </div>
+      <div class="top-spacer"></div>
+      <label class="search">
+        <svg width="16" height="16" style="color:var(--muted)"><use href="#i-search"/></svg>
+        <input placeholder="ابحث برقم الحادث، الموقع، أو الوصف…" />
+        <span class="kbd">⌘K</span>
+      </label>
+      <div class="icon-btn" title="التنبيهات">
+        <svg width="18" height="18"><use href="#i-bell"/></svg>
+        <span class="badge">5</span>
+      </div>
+      <div class="user">
+        <div class="avatar">أم</div>
+        <div>
+          <div class="name">أحمد المطيري</div>
+          <div class="role">ضابط مناوبة</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="page-head">
+      <div class="page-title">
+        <h1>سجل الحوادث <span class="live">مباشر — مناوبة اليوم</span></h1>
+        <p>تسجيل ومتابعة جميع الحوادث والاستجابات في القطاع الجنوبي · آخر تحديث ٤:٢١ م</p>
+      </div>
+      <div class="head-actions">
+        <div class="seg" role="tablist">
+          <button class="on"><svg width="14" height="14"><use href="#i-list"/></svg> سجل الحوادث</button>
+          <button><svg width="14" height="14"><use href="#i-map"/></svg> الخريطة الحرارية</button>
+        </div>
+        <button class="btn ghost"><svg width="14" height="14"><use href="#i-export"/></svg> تصدير</button>
+        <button class="btn"><svg width="14" height="14"><use href="#i-plus"/></svg> تسجيل حادث</button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content" style="text-align: right; font-family: system-ui">
+
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="kpi total">
+          <div class="label">
+            <span class="icn"><svg width="16" height="16"><use href="#i-tally"/></svg></span>
+            إجمالي الحوادث
+          </div>
+          <div class="value">
+            <span class="n num">13</span>
+            <span class="delta down">▼ ١٢٪ عن أمس</span>
+          </div>
+          <div class="foot">
+            <span>هذا الأسبوع</span>
+            <svg class="spark" viewBox="0 0 80 24" preserveAspectRatio="none">
+              <polyline fill="none" stroke="#1f7a44" stroke-width="1.6" points="0,18 10,14 20,16 30,10 40,12 50,8 60,11 70,7 80,9"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi fire">
+          <div class="label">
+            <span class="icn"><svg width="16" height="16"><use href="#i-fire"/></svg></span>
+            حرائق
+          </div>
+          <div class="value">
+            <span class="n num">6</span>
+            <span class="delta up">▲ ٢ جديدة</span>
+          </div>
+          <div class="foot">
+            <span>متوسط الاستجابة <b class="mono" style="color:var(--ink)">٧:٤٠ د</b></span>
+            <svg class="spark" viewBox="0 0 80 24" preserveAspectRatio="none">
+              <polyline fill="none" stroke="#c2362b" stroke-width="1.6" points="0,16 10,12 20,18 30,9 40,11 50,6 60,10 70,5 80,8"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi resc">
+          <div class="label">
+            <span class="icn"><svg width="16" height="16"><use href="#i-shield"/></svg></span>
+            إنقاذ
+          </div>
+          <div class="value">
+            <span class="n num">2</span>
+            <span class="delta down">▼ مستقر</span>
+          </div>
+          <div class="foot">
+            <span>متوسط الاستجابة <b class="mono" style="color:var(--ink)">٥:١٠ د</b></span>
+            <svg class="spark" viewBox="0 0 80 24" preserveAspectRatio="none">
+              <polyline fill="none" stroke="#2761c9" stroke-width="1.6" points="0,12 10,14 20,10 30,11 40,9 50,12 60,10 70,13 80,11"/>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LEFT: Incidents panel -->
+      <section class="panel">
+
+        <div class="filters">
+          <div class="chips">
+            <div class="chip on">الكل <span class="cnt">13</span></div>
+            <div class="chip"><span class="swatch" style="background:var(--fire)"></span> حريق <span class="cnt">6</span></div>
+            <div class="chip"><span class="swatch" style="background:var(--ems)"></span> إسعاف <span class="cnt">5</span></div>
+            <div class="chip"><span class="swatch" style="background:var(--rescue)"></span> إنقاذ <span class="cnt">2</span></div>
+          </div>
+          <div class="sep"></div>
+          <select class="select">
+            <option>كل الحالات</option>
+            <option>غير مكتمل</option>
+            <option>مكتمل</option>
+            <option>قيد الاستجابة</option>
+          </select>
+          <select class="select">
+            <option>كل المناطق</option>
+            <option>جازان</option>
+            <option>صبيا</option>
+            <option>الحرث</option>
+            <option>ضمد</option>
+          </select>
+          <select class="select">
+            <option>آخر ٧ أيام</option>
+            <option>اليوم</option>
+            <option>آخر ٣٠ يوم</option>
+            <option>هذا الشهر</option>
+          </select>
+          <div class="toolbar-right">
+            <div class="view-toggle">
+              <button class="on" title="جدول"><svg width="14" height="14"><use href="#i-list"/></svg></button>
+              <button title="بطاقات"><svg width="14" height="14"><use href="#i-grid"/></svg></button>
+            </div>
+            <button class="chip"><svg width="13" height="13"><use href="#i-sort"/></svg> الأحدث</button>
+          </div>
+        </div>
+
+        <div class="list-head">
+          <div>النوع</div>
+          <div>الموقع والمرجع</div>
+          <div>الوصف</div>
+          <div>الحالة</div>
+          <div>وقت الاستجابة</div>
+          <div class="col-team">الطاقم</div>
+          <div class="col-x"></div>
+        </div>
+
+        <div class="list">
+
+          <!-- LIVE incident -->
+          <div class="row fire">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-fire"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">حريق · سكني</div>
+              <div class="loc">جازان · العارضة — تركي الأول</div>
+              <div class="id"><span class="mono">#INC-2036-014</span> · ٦ مايو · ١:١٧ ص</div>
+            </div>
+            <div class="desc">احتراق في مطبخ منزل بسبب تماس كهربائي، يجري حالياً تأمين الموقع وإخلاء سكان الطابق العلوي.</div>
+            <div><span class="status live"><span class="pt"></span> قيد الاستجابة</span></div>
+            <div class="meta">
+              <span class="lbl">منذ البلاغ</span>
+              <span class="val mono num">٠٠:٠٨:٤٢</span>
+            </div>
+            <div class="meta col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">طقم ١ · ٤ أفراد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+          <!-- Empty-field handled incident -->
+          <div class="row fire">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-fire"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">حريق · بلاغ مبدئي</div>
+              <div class="loc">— لم يُحدّد الموقع بعد —</div>
+              <div class="id"><span class="mono">#INC-2036-013</span> · ٤ مايو · ١:٣٠ م</div>
+            </div>
+            <div class="desc empty">في انتظار استكمال تفاصيل البلاغ من المُبلِّغ</div>
+            <div><span class="status open"><span class="pt"></span> غير مكتمل</span></div>
+            <div class="meta empty">
+              <span class="lbl">وقت الاستجابة</span>
+              <span class="val">—</span>
+            </div>
+            <div class="meta empty col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">لم يُسنَد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+          <div class="row fire">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-fire"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">حريق · بلاغ مبدئي</div>
+              <div class="loc">— لم يُحدّد الموقع بعد —</div>
+              <div class="id"><span class="mono">#INC-2036-012</span> · ٢ مايو · ٥:٣٧ م</div>
+            </div>
+            <div class="desc empty">بلاغ غير مكتمل · ينتظر مراجعة الضابط المناوب</div>
+            <div><span class="status open"><span class="pt"></span> غير مكتمل</span></div>
+            <div class="meta empty">
+              <span class="lbl">وقت الاستجابة</span>
+              <span class="val">—</span>
+            </div>
+            <div class="meta empty col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">لم يُسنَد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+          <div class="row ems">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-shield"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">إسعاف · حادث مروري</div>
+              <div class="loc">صبيا · حي السلامة</div>
+              <div class="id"><span class="mono">#INC-2036-011</span> · ٢٨ أبريل · ٧:٠١ ص</div>
+            </div>
+            <div class="desc">تصادم بين مركبتين على الطريق السريع، تم إسعاف ٣ مصابين ونقل اثنين منهم إلى المستشفى.</div>
+            <div><span class="status done"><span class="pt"></span> مكتمل</span></div>
+            <div class="meta">
+              <span class="lbl">من البلاغ للحضور</span>
+              <span class="val mono num">٧ د ٢٢ ث</span>
+            </div>
+            <div class="meta col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">طقم ٦ · ٣ أفراد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+          <div class="row ems">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-shield"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">إسعاف · اختناق</div>
+              <div class="loc">الحرث · حي الفيصلية</div>
+              <div class="id"><span class="mono">#INC-2036-010</span> · ٢٣ أبريل · ١:٣٧ ص</div>
+            </div>
+            <div class="desc">اختناق ربّة منزل بسبب تسرّب غاز، تم إنعاشها وإسعافها داخل المنزل قبل نقلها للمستشفى.</div>
+            <div><span class="status done"><span class="pt"></span> مكتمل</span></div>
+            <div class="meta">
+              <span class="lbl">من البلاغ للحضور</span>
+              <span class="val mono num">١٣ د ٠٤ ث</span>
+            </div>
+            <div class="meta col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">طقم ٤ · ٢ أفراد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+          <div class="row fire">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-fire"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">حريق · مستودع تجاري</div>
+              <div class="loc">ضمد · وسط ضمد</div>
+              <div class="id"><span class="mono">#INC-2036-009</span> · ٢٠ أبريل · ١:٣٢ ص</div>
+            </div>
+            <div class="desc">حريق في مستودع تجاري أدّى إلى تلف جزء من البضاعة. تم إخلاء المنطقة المحيطة والسيطرة على النيران.</div>
+            <div><span class="status done"><span class="pt"></span> مكتمل</span></div>
+            <div class="meta">
+              <span class="lbl">من البلاغ للسيطرة</span>
+              <span class="val mono num">٨ د ١١ ث</span>
+            </div>
+            <div class="meta col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">طقم ١٤ · ٦ أفراد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+          <div class="row ems">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-shield"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">إسعاف · سقوط من ارتفاع</div>
+              <div class="loc">صبيا · حي السلامة</div>
+              <div class="id"><span class="mono">#INC-2036-008</span> · ١٧ أبريل · ٣:٥٤ م</div>
+            </div>
+            <div class="desc">إصابة عامل بناء بكسر بعد سقوط من ارتفاع، تم تثبيت الإصابة ونقله للمستشفى.</div>
+            <div><span class="status done"><span class="pt"></span> مكتمل</span></div>
+            <div class="meta">
+              <span class="lbl">من البلاغ للحضور</span>
+              <span class="val mono num">٩ د ٤٨ ث</span>
+            </div>
+            <div class="meta col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">طقم ٢ · ٣ أفراد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+          <div class="row rescue">
+            <div class="sev">
+              <div class="bar"></div>
+              <div class="ico"><svg width="16" height="16"><use href="#i-pin"/></svg></div>
+            </div>
+            <div class="where">
+              <div class="type">إنقاذ · احتجاز مصعد</div>
+              <div class="loc">جازان · حي الروضة</div>
+              <div class="id"><span class="mono">#INC-2036-007</span> · ١٢ أبريل · ١٠:٢٢ ص</div>
+            </div>
+            <div class="desc">احتجاز شخصين داخل مصعد بسبب انقطاع الكهرباء، تم تحريرهما بدون إصابات.</div>
+            <div><span class="status done"><span class="pt"></span> مكتمل</span></div>
+            <div class="meta">
+              <span class="lbl">من البلاغ للحضور</span>
+              <span class="val mono num">٥ د ١٠ ث</span>
+            </div>
+            <div class="meta col-team">
+              <span class="lbl">الطاقم</span>
+              <span class="val">طقم ٩ · ٢ أفراد</span>
+            </div>
+            <div class="more"><svg width="16" height="16"><use href="#i-more"/></svg></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT: side info -->
+      <aside>
+        <div class="side-card">
+          <div class="hd">
+            <h3>النشاط المباشر</h3>
+            <span class="link">عرض الكل</span>
+          </div>
+          <div class="timeline">
+            <div class="ev fire">
+              <div class="ic"><svg width="14" height="14"><use href="#i-fire"/></svg></div>
+              <div class="tx">
+                <b>طقم ١</b> وصل إلى موقع تركي الأول
+                <div class="sub">حريق سكني · #INC-2036-014</div>
+              </div>
+              <div class="ts mono">٤:١٩ م</div>
+            </div>
+            <div class="ev info">
+              <div class="ic"><svg width="14" height="14"><use href="#i-alert"/></svg></div>
+              <div class="tx">
+                بلاغ جديد من المنطقة الجنوبية
+                <div class="sub">قيد التوزيع · لم يُسنَد طاقم</div>
+              </div>
+              <div class="ts mono">٤:١١ م</div>
+            </div>
+            <div class="ev ems">
+              <div class="ic"><svg width="14" height="14"><use href="#i-shield"/></svg></div>
+              <div class="tx">
+                <b>طقم ٦</b> أنهى مهمة الإسعاف في صبيا
+                <div class="sub">٣ مصابين · حالة مستقرة</div>
+              </div>
+              <div class="ts mono">٣:٤٨ م</div>
+            </div>
+            <div class="ev rescue">
+              <div class="ic"><svg width="14" height="14"><use href="#i-pin"/></svg></div>
+              <div class="tx">
+                <b>طقم ٩</b> عاد إلى المركز
+                <div class="sub">بعد عملية إنقاذ في حي الروضة</div>
+              </div>
+              <div class="ts mono">٣:١٠ م</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <div class="hd">
+            <h3>تنبيه تشغيلي</h3>
+          </div>
+          <div style="padding: 14px 16px;">
+            <div style="display:flex; gap:10px; align-items:flex-start;">
+              <div style="width:32px;height:32px;border-radius:9px;background:var(--open-soft);color:var(--open);display:grid;place-items:center; flex:none;">
+                <svg width="16" height="16"><use href="#i-alert"/></svg>
+              </div>
+              <div style="font-size:12.8px; color:var(--ink-2); line-height:1.6;">
+                <b>٣ بلاغات غير مكتملة</b> منذ أكثر من ساعتين. يُنصح بمتابعتها مع المُبلِّغين قبل الإغلاق.
+                <div style="margin-top:8px; display:flex; gap:6px;">
+                  <button class="btn ghost" style="padding:5px 9px; font-size:12px;">مراجعة الآن</button>
+                  <button class="btn ghost" style="padding:5px 9px; font-size:12px; color:var(--muted)">لاحقاً</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

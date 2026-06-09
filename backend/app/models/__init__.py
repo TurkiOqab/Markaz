@@ -17,6 +17,7 @@ from app.models.employees import (  # noqa: F401
 )
 from app.models.incidents import Incident  # noqa: F401
 from app.models.drills import Drill  # noqa: F401
+from app.models.leaves import Leave  # noqa: F401
 from app.models.proxies import Proxy  # noqa: F401
 from app.models.roll_calls import RollCall  # noqa: F401
 from app.models.vehicles import (  # noqa: F401
