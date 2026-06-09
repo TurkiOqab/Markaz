@@ -21,7 +21,7 @@ const EMPTY: CertificationInput = {
   name: "",
   issuing_authority: "",
   issue_date: "",
-  expiry_date: "",
+  expiry_date: null,
 };
 
 export function CertificationsTab({ employeeId }: { employeeId: number }) {
@@ -61,7 +61,7 @@ export function CertificationsTab({ employeeId }: { employeeId: number }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setCreating(true)}>إضافة شهادة</Button>
+        <Button onClick={() => setCreating(true)}>إضافة شهادة أو دورة</Button>
       </div>
 
       {loading ? (
@@ -69,8 +69,8 @@ export function CertificationsTab({ employeeId }: { employeeId: number }) {
       ) : items.length === 0 ? (
         <EmptyState
           icon={Award}
-          title="لا توجد شهادات"
-          description="أضف شهادة جديدة للبدء"
+          title="لا توجد شهادات أو دورات"
+          description="أضف شهادة أو دورة جديدة للبدء"
         />
       ) : (
         <table className="w-full rounded-lg border border-surface-300 bg-white text-sm">
@@ -89,7 +89,7 @@ export function CertificationsTab({ employeeId }: { employeeId: number }) {
                 <td className="px-4 py-3 font-medium text-surface-900">{c.name}</td>
                 <td className="px-4 py-3 text-surface-900">{c.issuing_authority}</td>
                 <td className="px-4 py-3 text-surface-900">{c.issue_date}</td>
-                <td className="px-4 py-3 text-surface-900">{c.expiry_date}</td>
+                <td className="px-4 py-3 text-surface-900">{c.expiry_date || "—"}</td>
                 <td className="px-4 py-3 text-end">
                   <div className="flex justify-end gap-2">
                     <Button variant="secondary" onClick={() => setEditing(c)}>
@@ -108,8 +108,9 @@ export function CertificationsTab({ employeeId }: { employeeId: number }) {
 
       {creating ? (
         <CertificationFormModal
-          title="إضافة شهادة"
+          title="إضافة شهادة أو دورة"
           initial={EMPTY}
+          showExpiry={false}
           onClose={() => setCreating(false)}
           onSubmit={async (payload) => {
             await createCertification(employeeId, payload);
@@ -129,6 +130,7 @@ export function CertificationsTab({ employeeId }: { employeeId: number }) {
             issue_date: editing.issue_date,
             expiry_date: editing.expiry_date,
           }}
+          showExpiry
           onClose={() => setEditing(null)}
           onSubmit={async (payload) => {
             await updateCertification(employeeId, editing.id, payload);
@@ -145,11 +147,13 @@ export function CertificationsTab({ employeeId }: { employeeId: number }) {
 function CertificationFormModal({
   title,
   initial,
+  showExpiry = false,
   onClose,
   onSubmit,
 }: {
   title: string;
   initial: CertificationInput;
+  showExpiry?: boolean;
   onClose: () => void;
   onSubmit: (payload: CertificationInput) => Promise<void>;
 }) {
@@ -204,13 +208,16 @@ function CertificationFormModal({
           onChange={(e) => setForm((f) => ({ ...f, issue_date: e.target.value }))}
           required
         />
-        <TextField
-          label="تاريخ الانتهاء"
-          type="date"
-          value={form.expiry_date}
-          onChange={(e) => setForm((f) => ({ ...f, expiry_date: e.target.value }))}
-          required
-        />
+        {showExpiry ? (
+          <TextField
+            label="تاريخ الانتهاء"
+            type="date"
+            value={form.expiry_date ?? ""}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, expiry_date: e.target.value || null }))
+            }
+          />
+        ) : null}
       </form>
     </Modal>
   );

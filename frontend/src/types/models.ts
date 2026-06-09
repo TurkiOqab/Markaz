@@ -7,7 +7,15 @@ export interface Team {
 }
 
 export type MaritalStatus = "أعزب" | "متزوج" | "مطلق" | "أرمل";
-export type PhysicalAbility = "ممتاز" | "جيد جداً" | "جيد" | "مقبول";
+// New two-value fitness scale offered in the UI; the old four-level labels are
+// kept so existing employee rows still typecheck.
+export type PhysicalAbility =
+  | "لائق"
+  | "غير لائق"
+  | "ممتاز"
+  | "جيد جداً"
+  | "جيد"
+  | "مقبول";
 export type Shift = "صباحية" | "مسائية" | "ليلية";
 export type EquipmentCondition = "ممتاز" | "جيد" | "متوسط" | "تالف";
 
@@ -16,7 +24,7 @@ export interface Certification {
   name: string;
   issuing_authority: string;
   issue_date: string;
-  expiry_date: string;
+  expiry_date: string | null;
 }
 
 export interface Equipment {
@@ -102,7 +110,11 @@ export type VehicleType =
   | "إسعاف"
   | "سلم"
   | "قيادة"
-  | "إنقاذ";
+  | "إنقاذ"
+  // Design categories surfaced by the new «إضافة مركبة» form (5 cards):
+  // إطفاء/إنقاذ/إسعاف are reused above; جيب/خزان are new.
+  | "جيب"
+  | "خزان";
 export type VehicleStatus = "في الخدمة" | "خارج الخدمة" | "صيانة";
 export type VehicleLine = "الأول" | "الثاني";
 export type MaintenanceStatus = "مكتمل" | "قيد التنفيذ" | "مجدول" | "ملغي";
@@ -115,11 +127,15 @@ export interface VehicleMaintenance {
   cost: number;
   contractor: string;
   status: MaintenanceStatus;
+  // Optional metadata surfaced by the redesigned modal.
+  title: string | null;
+  maintenance_type: string | null;
 }
 
 export interface VehicleOnboardEquipment {
   id: number;
   item_name: string;
+  catalog_item_id: number | null;
   quantity: number;
   condition: EquipmentCondition;
 }
@@ -130,6 +146,10 @@ export interface VehicleInspection {
   inspector_name: string;
   result: InspectionResult;
   notes: string | null;
+  // Optional metadata surfaced by the redesigned modal.
+  title: string | null;
+  items_total: number | null;
+  items_passed: number | null;
 }
 
 export interface VehicleSummary {
@@ -157,6 +177,14 @@ export interface Vehicle {
   line: VehicleLine;
   driver_id: number | null;
   photo_path: string | null;
+  // Extra registration metadata (all optional, set via the «إضافة مركبة» form).
+  vehicle_number: string | null;
+  manufacturer: string | null;
+  model: string | null;
+  year: number | null;
+  vin: string | null;
+  capacity: string | null;
+  mileage: number | null;
   created_at: string;
   updated_at: string;
   maintenance: VehicleMaintenance[];
@@ -216,7 +244,7 @@ export interface BuildingReport {
 
 // ---------- Incidents ----------
 
-export type IncidentType = "حريق" | "إنقاذ" | "إسعاف" | "أخرى";
+export type IncidentType = "إطفاء" | "إنقاذ" | "إسعاف";
 export type IncidentSeverity = "بسيط" | "متوسط" | "خطير" | "كارثي";
 
 export interface IncidentTeamRow {
@@ -225,6 +253,26 @@ export interface IncidentTeamRow {
   departure_time: string;
   arrival_time: string;
   return_time: string;
+}
+
+// الخسائر (القسم 4): سجلّ مصاب/متوفى لكل شخص + وصف الخسائر المادية.
+export interface InjuryRow {
+  name: string;
+  nationality: string;
+  age: string;
+  gender: string;
+  injury_type: string;
+  hospital: string;
+  notes: string;
+}
+
+export interface DeathRow {
+  name: string;
+  nationality: string;
+  age: string;
+  gender: string;
+  cause: string;
+  notes: string;
 }
 
 export interface IncidentDetails {
@@ -262,12 +310,28 @@ export interface IncidentDetails {
   participating_agencies?: string[];
   agencies_other?: string;
   operation_summary?: string;
+  probable_causes?: string[];
+  probable_causes_other?: string;
+  // Section 4 (الخسائر المالية والبشرية)
+  injuries?: InjuryRow[];
+  deaths?: DeathRow[];
+  material_losses?: string;              // المبلغ التقديري (Stepper)
+  // Reporter metadata (set by the د reports route when a report originates from د).
+  // The إنجاز/واجب completion UI uses these to know Section 1 was already filled.
+  reported_by_role?: string;             // "daal" when registered by د
+  reported_by_user_id?: number;
+  routed_to_role?: string;               // "injaz" | "wajib"
+  team?: string;                         // auto-resolved from today's takmeel
+  movement_time?: string;                // د-specific field times (HH:MM)
+  arrival_time?: string;
+  return_time?: string;
 }
 
 export type IncidentStatus = "مكتمل" | "غير مكتمل";
 
 export interface Incident {
   id: number;
+  center_id?: number | null;
   occurred_at: string;
   type: IncidentType;
   severity?: IncidentSeverity;
@@ -284,6 +348,41 @@ export interface Incident {
   details: IncidentDetails | null;
   latitude: number | null;
   longitude: number | null;
+  approved_by_id?: number | null;
+  approved_at?: string | null;
+}
+
+// ---------- Incidents summary (home card + ربيع indicator) ----------
+
+export interface IncidentCountRow {
+  key: string;
+  label: string;
+  count: number;
+  center_id?: number | null;
+}
+
+export interface IncidentTop {
+  id: number;
+  type: string;
+  severity: string;
+  location: string;
+  center_id: number | null;
+  center_label: string | null;
+  occurred_at: string;
+}
+
+export interface IncidentsSummary {
+  last_24h: number;
+  needs_followup: number;
+  week_total: number;
+  prev_week_total: number;
+  delta: number;
+  delta_pct: number | null;
+  avg_response_minutes: number | null;
+  by_type: IncidentCountRow[];
+  by_center: IncidentCountRow[];
+  top: IncidentTop | null;
+  scope_centers: number;
 }
 
 // ---------- Proxies ----------
@@ -348,6 +447,173 @@ export interface RollCallInput {
   catering: number;
 }
 
+// Full daily takmeel snapshot (stored as an opaque JSON payload server-side).
+export type TakmeelStatus = "sent" | "approved";
+
+export interface DailyTakmeel<P = unknown> {
+  id: number;
+  date: string;
+  team: string;
+  status: TakmeelStatus;
+  payload: P;
+}
+
+export interface TakmeelInput<P = unknown> {
+  team: string;
+  status: TakmeelStatus;
+  payload: P;
+}
+
+// ---------- Users & roles (admin-managed) ----------
+
+export type UserRole =
+  | "injaz"
+  | "kashef"
+  | "rabea"
+  | "sahr"
+  | "wajib"
+  | "daal"
+  | "enad"
+  | "ghazy"
+  | "tadrib";
+
+/** A center reference (إنجاز/كاشف) with its call sign + center name. */
+export interface CenterRef {
+  id: number;
+  username: string;
+  call_sign: string | null;
+  center_name: string | null;
+}
+
+/** A real, login-capable user created by the admin (system manager). */
+export interface AppUser {
+  id: number;
+  username: string;
+  role: UserRole;
+  role_label: string;
+  number: number | null;
+  display_name: string;
+  call_sign: string | null;
+  center_name: string | null;
+  rabea_user_id: number | null;
+  rabea_username: string | null;
+  center_ids: number[];
+  center_usernames: string[];
+  centers: CenterRef[];
+  // Parallel د linkage — centers may be linked to a د (district director)
+  // independent of their ربيع. د sees and registers only for these centers.
+  d_user_id: number | null;
+  d_username: string | null;
+  d_center_ids: number[];
+  d_centers: CenterRef[];
+}
+
+export interface AppUserCreate {
+  role: UserRole;
+  number?: number | null;
+  display_name: string;
+  password: string;
+  call_sign?: string | null;
+  center_name?: string | null;
+  rabea_user_id?: number | null;
+  center_ids?: number[];
+  d_user_id?: number | null;
+  d_center_ids?: number[];
+}
+
+export interface AppUserUpdate {
+  number?: number | null;
+  display_name?: string;
+  password?: string;
+  call_sign?: string | null;
+  center_name?: string | null;
+  rabea_user_id?: number | null;
+  center_ids?: number[];
+  d_user_id?: number | null;
+  d_center_ids?: number[];
+}
+
+// ---------- د (district director) ----------
+
+export interface WorkHours {
+  id: number;
+  start_time: string;       // "HH:MM"
+  end_time: string;         // "HH:MM"
+  updated_at: string;
+}
+
+export interface DReport {
+  id: number;
+  center_id: number;
+  center_call_sign: string | null;
+  center_name: string | null;
+  incident_type: IncidentType;
+  district: string | null;
+  description: string;
+  occurred_at: string;
+  report_date: string;
+  report_time: string;
+  movement_time: string | null;
+  arrival_time: string | null;
+  return_time: string | null;
+  team: string | null;
+  routed_to_role: string;       // "injaz" | "wajib"
+  routed_to_label: string;
+  status: string;               // "غير مكتمل" | "مكتمل"
+}
+
+export interface DReportInput {
+  // د-specific
+  center_id: number;
+  movement_time?: string | null;
+  arrival_time?: string | null;
+  return_time?: string | null;
+  // Section 1 — top grid
+  incident_type: IncidentType;
+  sub_type_code?: string | null;
+  receiving_entity?: string | null;
+  occurred_at?: string | null;        // ISO datetime
+  report_date_hijri?: string | null;
+  // Section 1 — location block
+  district: string;
+  city?: string | null;
+  governorate?: string | null;
+  location_center?: string | null;
+  main_street?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  // Section 1 — reporter info
+  reporter_name?: string | null;
+  reporter_nationality?: string | null;
+  reporter_age?: string | null;
+  reporter_id?: string | null;
+  reporter_workplace?: string | null;
+  contact_method?: string | null;
+  contact_phone?: string | null;
+  // Section 1 — مضمون البلاغ
+  description?: string;
+}
+
+export interface DCenter {
+  id: number;
+  username: string;
+  call_sign: string | null;
+  center_name: string | null;
+  number: number | null;
+}
+
+/** The currently logged-in identity (admin or an app user). */
+export interface CurrentUser {
+  kind: "admin" | "app";
+  role: string;
+  role_label: string;
+  number: number | null;
+  username: string;
+  display_name: string;
+  call_sign?: string | null;
+  center_name?: string | null;
+}
+
 // ---------- Drills (الزيارات والفرضيات) ----------
 
 export type DrillKind = "زيارة" | "فرضية" | "جولة ميدانية";
@@ -377,68 +643,254 @@ export interface DrillCreateInput {
   prep_stages?: PrepStage[];
 }
 
-// ---------- Leaves (الإجازات) ----------
+// ---------- Intelligence (Layers 2-3-4) ----------
 
-export type LeaveType =
-  | "اعتيادية"
-  | "مرضية"
-  | "عرضية"
-  | "أبوة"
-  | "وفاة";
+export type PatternDimension = "type" | "district" | "cause";
 
-export interface Leave {
+export interface IntelligenceSettings {
   id: number;
-  employee_id: number;
-  employee_name: string | null;
-  type: LeaveType;
-  start_date: string;
-  end_date: string;
-  days: number;
-  reason: string | null;
-  return_team_id: number | null;
-  return_team_name: string | null;
-  original_team_id: number | null;
-  original_team_name: string | null;
-  report_path: string | null;
+  cluster_threshold_count: number;
+  cluster_threshold_days: number;
+  pattern_dimensions: PatternDimension[];
+  observation_repeat_threshold: number;
+  updated_at: string;
 }
 
-export interface LeaveSummary {
-  annual_quota: number;
-  annual_used: number;
-  annual_remaining: number;
-  last_annual_leave: {
-    id: number;
-    start_date: string;
-    end_date: string;
-    days: number;
-  } | null;
-  sick_days_this_year: number;
-  total_leaves_this_year: number;
+export interface IntelligenceSettingsUpdate {
+  cluster_threshold_count: number;
+  cluster_threshold_days: number;
+  pattern_dimensions: PatternDimension[];
+  observation_repeat_threshold: number;
 }
 
-export interface LeavePriorityRow {
-  employee_id: number;
+export interface PatternSuggestion {
+  id: number;
+  incident_type: IncidentType;
+  sub_type_code: string | null;
+  district: string | null;
+  cause: string | null;
+  suggestion: string;
+  created_at: string;
+}
+
+export interface PatternSuggestionInput {
+  incident_type: IncidentType;
+  sub_type_code?: string | null;
+  district?: string | null;
+  cause?: string | null;
+  suggestion: string;
+}
+
+export interface AppliedSuggestion {
+  id: number;
+  pattern_suggestion_id: number;
+  applied_at: string;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface ClusterIncident {
+  id: number;
+  occurred_at: string;
+  description: string;
+}
+
+export interface DetectedCluster {
+  incident_type: IncidentType;
+  district: string | null;
+  cause: string | null;
+  count: number;
+  threshold: number;
+  window_days: number;
+  first_occurred_at: string;
+  last_occurred_at: string;
+  incidents: ClusterIncident[];
+  suggestion_id: number | null;
+  suggestion: string | null;
+}
+
+export interface TimeseriesPoint {
+  period: string;  // YYYY-MM-DD (Sunday-aligned week start)
+  count: number;
+}
+
+export interface ImpactReport {
+  applied_suggestion_id: number;
+  pattern_suggestion_id: number;
+  suggestion: string;
+  incident_type: IncidentType;
+  sub_type_code: string | null;
+  district: string | null;
+  cause: string | null;
+  applied_at: string;
+  window_days: number;
+  before_count: number;
+  after_count: number;
+  delta_pct: number | null;
+}
+
+// ---------- Simplified rule builder (4 domains) ----------
+
+export type IntelDomain = "incidents" | "readiness" | "inventory" | "training";
+
+export type IntelWindowUnit = "يوم" | "أسبوع" | "شهر";
+
+export type IntelTargetRole =
+  | "admin"
+  | "injaz"
+  | "kashef"
+  | "rabea"
+  | "sahr"
+  | "wajib"
+  | "daal"
+  | "enad"
+  | "ghazy"
+  | "tadrib";
+
+export interface IntelRule {
+  id: number;
+  domain: IntelDomain;
+  criterion: string;
+  trend: string;
+  threshold_value: number;
+  threshold_unit: string | null;
+  level: string;
+  alert_template: string;
+  suggestion_template: string;
+  active: boolean;
+  window_value: number;
+  window_unit: IntelWindowUnit;
+  target_role: IntelTargetRole;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IntelRuleInput {
+  domain: IntelDomain;
+  criterion: string;
+  trend: string;
+  threshold_value: number;
+  threshold_unit?: string | null;
+  level: string;
+  alert_template: string;
+  suggestion_template?: string;
+  active?: boolean;
+  window_value?: number;
+  window_unit?: IntelWindowUnit;
+  target_role?: IntelTargetRole;
+}
+
+// ---------- Engine-fired alerts ----------
+
+export type IntelAlertStatus = "new" | "applied" | "dismissed";
+
+export interface IntelAlert {
+  id: number;
+  rule_id: number;
+  domain: IntelDomain;
+  subject_kind: string;
+  subject_id: number | null;
+  subject_label: string;
+  alert_text: string;
+  suggestion_text: string;
+  baseline_value: number | null;
+  current_value: number | null;
+  status: IntelAlertStatus;
+  applied_at: string | null;
+  applied_notes: string | null;
+  created_at: string;
+}
+
+export interface IntelAlertImpact {
+  alert_id: number;
+  rule_id: number;
+  domain: IntelDomain;
+  subject_label: string;
+  alert_text: string;
+  suggestion_text: string;
+  applied_at: string;
+  baseline_value: number | null;
+  current_value_now: number | null;
+  delta_pct: number | null;
+  window_value: number;
+  window_unit: IntelWindowUnit;
+  data_days_available: number | null;
+}
+
+// ---------- Indicators (user-built measurements) ----------
+
+export type IndicatorKind = "simple" | "composite";
+export type IndicatorColor = "green" | "amber" | "red";
+export type IndicatorAggregation = "avg" | "sum" | "min" | "max";
+export type IndicatorPlacement = "kpi" | "comparison";
+
+export interface IndicatorSource {
+  source: string;
+  weight: number;
+}
+
+export interface IntelIndicator {
+  id: number;
+  domain: IntelDomain;
   name: string;
-  rank: string;
-  team_id: number | null;
-  team_name: string | null;
-  shift: string | null;
-  last_annual_leave_date: string | null;
-  days_since_last_leave: number | null;
-  annual_used: number;
-  annual_remaining: number;
+  metric_key: string;
+  aggregation: IndicatorAggregation;
+  kind: IndicatorKind;
+  sources: IndicatorSource[];
+  unit: string | null;
+  higher_is_better: boolean;
+  green_min: number;
+  amber_min: number;
+  level: string;
+  target_role: IntelTargetRole;
+  placement: IndicatorPlacement;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface SickReturnRow {
-  leave_id: number;
-  employee_id: number;
-  employee_name: string;
-  end_date: string;
-  return_date: string;
-  original_team_id: number | null;
-  original_team_name: string | null;
-  return_team_id: number | null;
-  return_team_name: string | null;
-  suggested_return_team_id: number | null;
-  suggested_return_team_name: string | null;
+export interface IntelIndicatorInput {
+  domain: IntelDomain;
+  name: string;
+  metric_key?: string;
+  aggregation: IndicatorAggregation;
+  kind: IndicatorKind;
+  sources: IndicatorSource[];
+  unit?: string | null;
+  higher_is_better: boolean;
+  green_min: number;
+  amber_min: number;
+  level: string;
+  target_role?: IntelTargetRole;
+  placement?: IndicatorPlacement;
+  active?: boolean;
+}
+
+export interface IndicatorSourceValue {
+  source: string;
+  weight: number;
+  value: number | null;
+  available: boolean;
+}
+
+export interface IndicatorSubjectValue {
+  subject_id: number | null;
+  subject_label: string;
+  value: number | null;
+  color: IndicatorColor | null;
+}
+
+export interface IndicatorValue {
+  indicator_id: number;
+  name: string;
+  kind: IndicatorKind;
+  aggregation: IndicatorAggregation;
+  placement: IndicatorPlacement;
+  unit: string | null;
+  level: string;
+  value: number | null;
+  color: IndicatorColor | null;
+  sources: IndicatorSourceValue[];
+  subjects: IndicatorSubjectValue[];
+  missing_sources: string[];
 }

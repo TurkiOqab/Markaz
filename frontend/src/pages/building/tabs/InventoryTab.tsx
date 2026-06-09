@@ -1,4 +1,5 @@
-import { Package } from "lucide-react";
+import { ArrowLeft, Box } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
@@ -101,65 +102,80 @@ export function InventoryTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-end gap-3">
-        <SortSelect
-          value={sort}
-          onChange={(v) => setSort(v as SortOption)}
-          options={SORT_OPTIONS}
-        />
-        <Button onClick={() => setCreating(true)}>إضافة صنف</Button>
+      <div className="flex items-center justify-between gap-3">
+        <h4 className="text-[11.5px] font-bold uppercase tracking-wider text-surface-500">
+          المخزون المرتبط بالمبنى
+        </h4>
+        <div className="flex items-center gap-2">
+          <SortSelect
+            value={sort}
+            onChange={(v) => setSort(v as SortOption)}
+            options={SORT_OPTIONS}
+          />
+          <Button onClick={() => setCreating(true)}>إضافة صنف</Button>
+        </div>
       </div>
 
       {loading ? (
         <Loader />
       ) : items.length === 0 ? (
         <EmptyState
-          icon={Package}
+          icon={Box}
           title="لا توجد أصناف"
           description="أضف صنفاً للبدء"
         />
       ) : (
-        <table className="w-full rounded-lg border border-surface-300 bg-white text-sm">
-          <thead className="border-b border-surface-300 bg-surface-100 text-surface-500">
-            <tr>
-              <th className="px-4 py-3 text-start font-medium">الصنف</th>
-              <th className="px-4 py-3 text-start font-medium">التصنيف</th>
-              <th className="px-4 py-3 text-start font-medium">الكمية</th>
-              <th className="px-4 py-3 text-start font-medium">الحد الأدنى</th>
-              <th className="px-4 py-3 text-start font-medium">الموقع</th>
-              <th className="px-4 py-3 text-end font-medium">الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((i) => {
-              const lowStock = i.quantity < i.min_threshold;
-              return (
-                <tr key={i.id} className="border-b border-surface-100 last:border-b-0">
-                  <td className="px-4 py-3 font-medium text-surface-900">{i.item_name}</td>
-                  <td className="px-4 py-3 text-surface-900">{i.category}</td>
-                  <td
-                    className={`px-4 py-3 ${lowStock ? "font-semibold text-red-600" : "text-surface-900"}`}
-                  >
-                    {i.quantity}
-                  </td>
-                  <td className="px-4 py-3 text-surface-500">{i.min_threshold}</td>
-                  <td className="px-4 py-3 text-surface-900">{i.location}</td>
-                  <td className="px-4 py-3 text-end">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="secondary" onClick={() => setEditing(i)}>
-                        تعديل
-                      </Button>
-                      <Button variant="danger" onClick={() => handleDelete(i.id)}>
-                        حذف
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="overflow-x-auto rounded-xl border border-surface-300 bg-white shadow-soft-green">
+          <table className="w-full min-w-[640px] text-right text-[13px]">
+            <thead className="bg-[#1B4332] text-white">
+              <tr>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">الصنف</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">التصنيف</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">الموقع</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">الكمية</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">الحد الأدنى</th>
+                <th className="px-4 py-2.5 text-end text-[11.5px] font-bold">الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-surface-200">
+              {visible.map((i, idx) => {
+                const lowStock = i.quantity < i.min_threshold;
+                return (
+                  <tr key={i.id} className={idx % 2 ? "bg-[#FAFCFB]" : "bg-white"}>
+                    <td className="px-4 py-2.5 font-display font-bold text-surface-900">
+                      {i.item_name}
+                    </td>
+                    <td className="px-4 py-2.5 text-surface-700">{i.category}</td>
+                    <td className="px-4 py-2.5 text-surface-700">{i.location}</td>
+                    <td className={`px-4 py-2.5 font-mono font-bold ${lowStock ? "text-red-700" : "text-surface-900"}`}>
+                      {i.quantity}
+                    </td>
+                    <td className="px-4 py-2.5 font-mono text-surface-500">{i.min_threshold}</td>
+                    <td className="px-4 py-2.5 text-end">
+                      <div className="flex justify-end gap-2">
+                        <Button variant="secondary" onClick={() => setEditing(i)}>
+                          تعديل
+                        </Button>
+                        <Button variant="danger" onClick={() => handleDelete(i.id)}>
+                          حذف
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
+
+      <Link
+        to="/inventory"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-brand-500 bg-brand-500 px-3.5 py-2 text-[12.5px] font-bold text-white shadow-soft-green transition-colors hover:bg-brand-700"
+      >
+        إدارة المخزون الكاملة
+        <ArrowLeft size={13} />
+      </Link>
 
       {creating ? (
         <InventoryFormModal

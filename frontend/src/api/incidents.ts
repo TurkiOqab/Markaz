@@ -1,9 +1,16 @@
 import { api } from "./client";
-import type { Incident, IncidentType, PagedResponse } from "../types/models";
+import type {
+  Incident,
+  IncidentsSummary,
+  IncidentType,
+  PagedResponse,
+} from "../types/models";
 
 export interface IncidentListParams {
   type?: IncidentType;
   status?: string;
+  /** ISO datetime — only incidents at/after this moment (date-range filter). */
+  since?: string;
   page?: number;
   page_size?: number;
 }
@@ -37,4 +44,14 @@ export function updateIncident(id: number, input: Partial<IncidentInput>) {
 }
 export function deleteIncident(id: number) {
   return api.del<void>(`/api/incidents/${id}`);
+}
+
+/** ربيع endorses a center's incident record (division view only). */
+export function approveIncident(id: number) {
+  return api.post<Incident>(`/api/incidents/${id}/approve`, {});
+}
+
+/** Hierarchical roll-up of the caller's accessible incidents. */
+export function getIncidentsSummary() {
+  return api.get<IncidentsSummary>("/api/incidents/summary");
 }

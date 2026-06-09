@@ -32,6 +32,10 @@ class Employee(Base, TimestampMixin):
     email: Mapped[str | None] = mapped_column(String(200))
     team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), nullable=False)
     shift: Mapped[str] = mapped_column(String(20), nullable=False)
+    # Owning إنجاز/كاشف center (NULL = admin/global). Used for per-center isolation.
+    center_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     team: Mapped[Team] = relationship(back_populates="employees")
     certifications: Mapped[list["Certification"]] = relationship(
@@ -56,7 +60,7 @@ class Certification(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     issuing_authority: Mapped[str] = mapped_column(String(200), nullable=False)
     issue_date: Mapped[date] = mapped_column(Date, nullable=False)
-    expiry_date: Mapped[date] = mapped_column(Date, nullable=False)
+    expiry_date: Mapped[date | None] = mapped_column(Date)
 
     employee: Mapped[Employee] = relationship(back_populates="certifications")
 
@@ -67,6 +71,13 @@ class Equipment(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True)
     employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"), nullable=False)
     item_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    # Optional link to the unified catalog. New (catalog-based) personal gear sets
+    # this; pre-existing free-text rows keep it NULL.
+    catalog_item_id: Mapped[int | None] = mapped_column(
+        ForeignKey("catalog_items.id"), nullable=True, index=True
+    )
+    # Size of the issued gear when applicable (e.g. خوذة / بدلة مقاس L).
+    size: Mapped[str | None] = mapped_column(String(50), nullable=True)
     serial_number: Mapped[str | None] = mapped_column(String(100))
     assigned_date: Mapped[date] = mapped_column(Date, nullable=False)
     condition: Mapped[str] = mapped_column(String(20), nullable=False)

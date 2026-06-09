@@ -73,16 +73,27 @@ export function NextDrillCard() {
   const daysLabel = days === 0 ? "اليوم" : days === 1 ? "غداً" : `${days} يوم`;
   const daysColor =
     days === 0
-      ? "text-red-700"
+      ? "text-[#A4373A]"
       : days <= 3
-        ? "text-amber-700"
-        : "text-brand-700";
+        ? "text-[#C77D2E]"
+        : "text-[#2D6A4F]";
   const stripe =
-    days === 0 ? "bg-red-600" : days <= 3 ? "bg-amber-500" : "bg-brand-600";
+    days === 0
+      ? "bg-[#A4373A]"
+      : days <= 3
+        ? "bg-[#C77D2E]"
+        : "bg-[#52B788]";
+  // أيقونة بدرجة الإلحاح (مطابقة لتنويعات .qc .ico): اليوم أحمر، ≤3 كهرماني، غير ذلك أخضر.
+  const iconCls =
+    days === 0
+      ? "bg-[#F7E3E4] text-[#A4373A]"
+      : days <= 3
+        ? "bg-[#F8E8D3] text-[#C77D2E]"
+        : "bg-[#EAF3EE] text-[#2D6A4F]";
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-surface-300 bg-white p-5 shadow-soft-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift-green hover:border-brand-300">
-      <div className={`absolute inset-x-0 top-0 h-[3px] ${stripe}`} />
+      <div className={`absolute inset-x-0 top-0 h-0.5 ${stripe}`} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-surface-500">أقرب فرضية / زيارة</p>
@@ -103,7 +114,7 @@ export function NextDrillCard() {
           </div>
           <p className="mt-1 text-[11px] text-surface-500">{formatDateAr(next.date)}</p>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconCls}`}>
           <CalendarClock size={20} />
         </div>
       </div>
@@ -122,7 +133,7 @@ function Shell({
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-surface-300 bg-white p-5 shadow-soft-green">
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-surface-300" />
+      <div className="absolute inset-x-0 top-0 h-0.5 bg-[#C2D1C8]" />
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-surface-500">{label}</p>

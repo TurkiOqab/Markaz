@@ -16,6 +16,9 @@ interface Props {
   /** Stacking order. Pass a negative value (with an `isolate` parent) to keep
    *  the shape strictly behind every other element in the parent context. */
   zIndex?: number;
+  /** Mask asset. Defaults to the brand silhouette; pass "/shape-ksa.webp" for
+   *  the Saudi-map identity watermark (نظام تصميم إنجاز · العنصر المميّز). */
+  mask?: string;
 }
 
 export function BackgroundShape({
@@ -23,14 +26,15 @@ export function BackgroundShape({
   color = "#1a7a3a",
   opacity = 0.15,
   zIndex,
+  mask = "/shape.webp",
 }: Props) {
   return (
     <div
       aria-hidden
       className={`pointer-events-none ${className}`}
       style={{
-        WebkitMaskImage: "url('/shape.webp')",
-        maskImage: "url('/shape.webp')",
+        WebkitMaskImage: `url('${mask}')`,
+        maskImage: `url('${mask}')`,
         WebkitMaskSize: "contain",
         maskSize: "contain",
         WebkitMaskRepeat: "no-repeat",

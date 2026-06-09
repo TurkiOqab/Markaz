@@ -79,7 +79,7 @@ export function CompletionPanel({
 
           {view.state === "complete" ? (
             <div className="mt-[18px] flex items-center justify-center gap-2 rounded-[14px] border border-[rgba(70,169,106,.28)] bg-[rgba(70,169,106,.16)] py-3 text-[13.5px] font-semibold text-[#46a96a]">
-              <span aria-hidden="true">✓</span> جميع المراكز أكملت اليوم
+              <span aria-hidden="true">✓</span> تم رفع تكميل المراكز
             </div>
           ) : null}
 

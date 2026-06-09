@@ -98,13 +98,18 @@ export function MaintenanceTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-end gap-3">
-        <SortSelect
-          value={sort}
-          onChange={(v) => setSort(v as SortOption)}
-          options={SORT_OPTIONS}
-        />
-        <Button onClick={() => setCreating(true)}>إضافة صيانة</Button>
+      <div className="flex items-center justify-between gap-3">
+        <h4 className="text-[11.5px] font-bold uppercase tracking-wider text-surface-500">
+          سجلات الصيانة الأخيرة
+        </h4>
+        <div className="flex items-center gap-2">
+          <SortSelect
+            value={sort}
+            onChange={(v) => setSort(v as SortOption)}
+            options={SORT_OPTIONS}
+          />
+          <Button onClick={() => setCreating(true)}>إضافة صيانة</Button>
+        </div>
       </div>
 
       {loading ? (
@@ -116,41 +121,47 @@ export function MaintenanceTab() {
           description="أضف سجل صيانة للبدء"
         />
       ) : (
-        <table className="w-full rounded-lg border border-surface-300 bg-white text-sm">
-          <thead className="border-b border-surface-300 bg-surface-100 text-surface-500">
-            <tr>
-              <th className="px-4 py-3 text-start font-medium">التاريخ</th>
-              <th className="px-4 py-3 text-start font-medium">الوصف</th>
-              <th className="px-4 py-3 text-start font-medium">التكلفة</th>
-              <th className="px-4 py-3 text-start font-medium">المقاول</th>
-              <th className="px-4 py-3 text-start font-medium">الحالة</th>
-              <th className="px-4 py-3 text-end font-medium">الإجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((m) => (
-              <tr key={m.id} className="border-b border-surface-100 last:border-b-0">
-                <td className="px-4 py-3 text-surface-900">{m.date}</td>
-                <td className="px-4 py-3 font-medium text-surface-900">{m.description}</td>
-                <td className="px-4 py-3 text-surface-900">{m.cost}</td>
-                <td className="px-4 py-3 text-surface-900">{m.contractor}</td>
-                <td className="px-4 py-3">
-                  <Badge tone={maintenanceStatusTone(m.status)}>{m.status}</Badge>
-                </td>
-                <td className="px-4 py-3 text-end">
-                  <div className="flex justify-end gap-2">
-                    <Button variant="secondary" onClick={() => setEditing(m)}>
-                      تعديل
-                    </Button>
-                    <Button variant="danger" onClick={() => handleDelete(m.id)}>
-                      حذف
-                    </Button>
-                  </div>
-                </td>
+        <div className="overflow-x-auto rounded-xl border border-surface-300 bg-white shadow-soft-green">
+          <table className="w-full min-w-[640px] text-right text-[13px]">
+            <thead className="bg-[#1B4332] text-white">
+              <tr>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">التاريخ</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">الوصف</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">المقاول</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">التكلفة</th>
+                <th className="px-4 py-2.5 text-[11.5px] font-bold">الحالة</th>
+                <th className="px-4 py-2.5 text-end text-[11.5px] font-bold">الإجراءات</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-surface-200">
+              {visible.map((m, idx) => (
+                <tr key={m.id} className={idx % 2 ? "bg-[#FAFCFB]" : "bg-white"}>
+                  <td className="px-4 py-2.5 font-mono text-surface-700">{m.date}</td>
+                  <td className="px-4 py-2.5 font-display font-bold text-surface-900">
+                    {m.description}
+                  </td>
+                  <td className="px-4 py-2.5 text-surface-700">{m.contractor}</td>
+                  <td className="px-4 py-2.5 font-mono text-surface-700">
+                    {Number(m.cost).toLocaleString("ar-EG")} ر.س
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <Badge tone={maintenanceStatusTone(m.status)}>{m.status}</Badge>
+                  </td>
+                  <td className="px-4 py-2.5 text-end">
+                    <div className="flex justify-end gap-2">
+                      <Button variant="secondary" onClick={() => setEditing(m)}>
+                        تعديل
+                      </Button>
+                      <Button variant="danger" onClick={() => handleDelete(m.id)}>
+                        حذف
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {creating ? (

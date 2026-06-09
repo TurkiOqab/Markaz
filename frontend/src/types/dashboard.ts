@@ -32,6 +32,18 @@ export interface MonthlyAverage {
   average: number;
 }
 
+export interface CylinderLowItem {
+  id: number;
+  identifier: string;
+  pressure_bar: number;
+}
+
+export interface PendingConsumptionItem {
+  id: number;
+  type: string;
+  location: string;
+}
+
 export interface DashboardStats {
   employees: { total: number; by_shift?: Record<string, number> };
   vehicles: { total: number; by_status: Record<string, number> };
@@ -43,5 +55,9 @@ export interface DashboardStats {
     vehicles_out: VehicleOutItem[];
     expiring_certs: ExpiringCert[];
     low_stock: LowStockItem[];
+    low_consumables?: LowStockItem[];
+    cylinders_low?: CylinderLowItem[];
+    cylinder_check_due?: boolean;
+    consumption_pending?: PendingConsumptionItem[];
   };
 }

@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>المركبات — كاشف ٣٧ · نظام إنجاز</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/center-base.css">
+<link rel="stylesheet" href="styles/vehicles.css">
+<link rel="stylesheet" href="styles/vehicle-form.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 7h11v9H2zM13 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM15 3v4h4M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 11a3 3 0 100-6M22 21v-2a4 4 0 00-3-4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 4a4 4 0 014 4 4 4 0 01-4 4l-7 7-3-3 7-7a4 4 0 014-5z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4M21 7v10l-9 4M12 11v10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 16V10a6 6 0 1112 0v6l2 2H4zM10 20a2 2 0 004 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 21l-4.3-4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 7l-5 5 5 5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 7V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1h8a1 1 0 001-1v-2M10 12h11M18 8l3 4-3 4"/></symbol>
+
+    <!-- Vehicle type icons -->
+    <symbol id="vt-fire" viewBox="0 0 32 32">
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 18h6V10h12v8h6v6H4z"/>
+      <circle cx="10" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="22" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M13 13h6v3h-6z" fill="currentColor" opacity=".25"/>
+      <path d="M24 14v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="vt-medic" viewBox="0 0 32 32">
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 10h18v12H4zM22 13h4l3 3v6h-7z"/>
+      <circle cx="10" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="24" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M11 14h4v2h2v-2h2v-2h-2v-2h-2v2h-2z" fill="currentColor"/>
+    </symbol>
+    <symbol id="vt-jeep" viewBox="0 0 32 32">
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 15l3-6h20l3 6v8H3zM7 15h18M11 9v6M21 9v6"/>
+      <circle cx="9" cy="24" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="23" cy="24" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="vt-tank" viewBox="0 0 32 32">
+      <ellipse cx="14" cy="15" rx="11" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 15v6c0 2 5 4 11 4s11-2 11-4v-6"/>
+      <path d="M25 14l4-3v8l-4-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="8" cy="25" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="20" cy="25" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="vt-rescue" viewBox="0 0 32 32">
+      <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 11h22v12H3zM25 14h4v9h-4z"/>
+      <circle cx="9" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="22" cy="25" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M8 15l4-2 4 2 4-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">إ</div>
+      <div class="tx">
+        <div class="nm">نظام إنجاز</div>
+        <div class="sb">كاشف ٣٧</div>
+      </div>
+    </div>
+    <a class="nav" href="center-dashboard.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-grid"/></svg></span>
+      <span>الرئيسية</span>
+    </a>
+    <a class="nav" href="incidents.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-fire"/></svg></span>
+      <span>سجل الحوادث</span>
+    </a>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span>
+      <span>الوكالات</span>
+      <span class="c">٣</span>
+    </div>
+    <a class="nav" href="employees.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-people"/></svg></span>
+      <span>الموظفون والفرق</span>
+    </a>
+    <div class="nav on">
+      <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span>
+      <span>المركبات</span>
+      <span class="c">٩</span>
+    </div>
+    <div class="grp">عمليات</div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-box"/></svg></span>
+      <span>المخزون</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-wrench"/></svg></span>
+      <span>الصيانة</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-shield"/></svg></span>
+      <span>المبنى</span>
+    </div>
+    <div class="spacer"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <header class="header">
+      <div class="h-page"><div class="nm">المركبات</div></div>
+      <div class="h-mid">
+        <span class="pill"><span class="dot"></span> الإنذار: <span class="v">عادي</span></span>
+      </div>
+      <div class="h-right">
+        <span class="h-badge"><span class="ki">ك</span>كاشف ٣٧</span>
+        <button class="ico-btn" title="إشعارات">
+          <svg width="16" height="16"><use href="#i-bell"/></svg>
+          <span class="nb">١٠</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <!-- HEAD + ADD -->
+      <div class="veh-head">
+        <div>
+          <h1>
+            <span class="ico"><svg width="20" height="20"><use href="#i-truck"/></svg></span>
+            المركبات
+          </h1>
+          <div class="sb">إدارة جاهزية المركبات · الصيانة · الفحوص الفنية · العهدة</div>
+        </div>
+        <button class="btn-add-veh" data-open-modal="veh-form-modal">
+          <svg width="14" height="14"><use href="#i-plus"/></svg>
+          إضافة مركبة
+        </button>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="veh-stats">
+        <div class="vs-card total">
+          <div class="ic"><svg width="22" height="22"><use href="#i-truck"/></svg></div>
+          <div class="stack">
+            <div class="lb">إجمالي المركبات</div>
+            <div class="v">٩</div>
+          </div>
+        </div>
+        <div class="vs-card ready">
+          <div class="ic"><svg width="22" height="22"><use href="#i-shield"/></svg></div>
+          <div class="stack">
+            <div class="lb">جاهزة للعمل</div>
+            <div class="v">٧</div>
+          </div>
+        </div>
+        <div class="vs-card broken">
+          <div class="ic"><svg width="22" height="22"><use href="#i-wrench"/></svg></div>
+          <div class="stack">
+            <div class="lb">عطلانة</div>
+            <div class="v">١</div>
+          </div>
+        </div>
+        <div class="vs-card maint">
+          <div class="ic"><svg width="22" height="22"><use href="#i-wrench"/></svg></div>
+          <div class="stack">
+            <div class="lb">في الصيانة</div>
+            <div class="v">١</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="veh-filters">
+        <div class="search-box">
+          <svg width="16" height="16"><use href="#i-search"/></svg>
+          <input type="text" placeholder="ابحث بالرقم أو اللوحة…" />
+        </div>
+        <div class="filter-group">
+          <span class="lbl">النوع:</span>
+          <select>
+            <option>كل الأنواع</option>
+            <option>إطفاء</option>
+            <option>إنقاذ</option>
+            <option>إسعاف</option>
+            <option>جيب</option>
+            <option>خزان مياه</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="lbl">الحالة:</span>
+          <select>
+            <option>الكل</option>
+            <option>جاهزة</option>
+            <option>عطلانة</option>
+            <option>في الصيانة</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="lbl">الخط:</span>
+          <select>
+            <option>كل الخطوط</option>
+            <option>الخط الأول</option>
+            <option>الخط الثاني</option>
+          </select>
+        </div>
+        <span class="results-count">عرض <b>٩</b> من <b>٩</b></span>
+      </div>
+
+      <!-- LINE 1 -->
+      <section class="line-section">
+        <div class="head">
+          <h3>الخط الأول · الاستجابة الأولى</h3>
+          <span class="meta"><b>٥</b> مركبات · <b>٤</b> جاهزة · <b>١</b> عطلانة</span>
+        </div>
+
+        <div class="veh-grid">
+
+          <!-- v-101 fire ready -->
+          <a class="veh-card s-ready" data-type="fire" href="vehicle-detail.html">
+            <span class="status-tag ready"><span class="d"></span>جاهزة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-fire"/></svg></div>
+              <div class="id">
+                <div class="num">إطفاء ١٠١</div>
+                <div class="type-meta"><span class="type-chip">إطفاء</span><span>رغوة ٤ آلاف</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">أ ب ج</div>
+                <div class="en">A B C</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٤٥٢١</div>
+                <div class="en">4521</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v">محمد الحربي</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٤/١٢</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>آخر صيانة <b>منذ ٢٢ يوماً</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+          <!-- v-102 rescue ready -->
+          <a class="veh-card s-ready" data-type="rescue" href="vehicle-detail.html">
+            <span class="status-tag ready"><span class="d"></span>جاهزة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-rescue"/></svg></div>
+              <div class="id">
+                <div class="num">إنقاذ ١٠٢</div>
+                <div class="type-meta"><span class="type-chip">إنقاذ</span><span>إنقاذ فني</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">أ د ع</div>
+                <div class="en">A D E</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٤٧٣٢</div>
+                <div class="en">4732</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v">سعد المالكي</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٤/٢٨</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>آخر صيانة <b>منذ ١٤ يوماً</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+          <!-- v-103 medic broken -->
+          <a class="veh-card s-broken" data-type="medic" href="vehicle-detail.html">
+            <span class="status-tag broken"><span class="d"></span>عطلانة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-medic"/></svg></div>
+              <div class="id">
+                <div class="num">إسعاف ١٠٣</div>
+                <div class="type-meta"><span class="type-chip">إسعاف</span><span>إسعاف خفيف</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">ب ر س</div>
+                <div class="en">B R S</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٢٢٢٤</div>
+                <div class="en">2224</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v muted">— لم يُسند</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٣/٠٤</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>عطل <b>مضخّة الرغوة · ٤ أيام</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+          <!-- v-104 fire ready -->
+          <a class="veh-card s-ready" data-type="fire" href="vehicle-detail.html">
+            <span class="status-tag ready"><span class="d"></span>جاهزة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-fire"/></svg></div>
+              <div class="id">
+                <div class="num">إطفاء ١٠٤</div>
+                <div class="type-meta"><span class="type-chip">إطفاء</span><span>رغوة ٢ آلاف</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">س ع ل</div>
+                <div class="en">S A L</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٨٠٤٤</div>
+                <div class="en">8044</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v">تركي العنزي</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٥/٠٢</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>آخر صيانة <b>منذ ٨ أيام</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+          <!-- v-105 jeep ready -->
+          <a class="veh-card s-ready" data-type="jeep" href="vehicle-detail.html">
+            <span class="status-tag ready"><span class="d"></span>جاهزة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-jeep"/></svg></div>
+              <div class="id">
+                <div class="num">جيب ١٠٥</div>
+                <div class="type-meta"><span class="type-chip">جيب</span><span>قيادة وإشراف</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">ج هـ و</div>
+                <div class="en">J H W</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">١٢١٢</div>
+                <div class="en">1212</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v">فيصل البقمي</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٥/١٠</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>آخر صيانة <b>منذ يوم</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+      <!-- LINE 2 -->
+      <section class="line-section">
+        <div class="head">
+          <h3>الخط الثاني · الإسناد</h3>
+          <span class="meta"><b>٤</b> مركبات · <b>٣</b> جاهزة · <b>١</b> في الصيانة</span>
+        </div>
+
+        <div class="veh-grid">
+
+          <!-- v-201 rescue ready -->
+          <a class="veh-card s-ready" data-type="rescue" href="vehicle-detail.html">
+            <span class="status-tag ready"><span class="d"></span>جاهزة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-rescue"/></svg></div>
+              <div class="id">
+                <div class="num">سلّم ٢٠١</div>
+                <div class="type-meta"><span class="type-chip">إنقاذ</span><span>سلّم ٣٠ متر</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">ل م ن</div>
+                <div class="en">L M N</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٣٠٠٢</div>
+                <div class="en">3002</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v">أحمد الحربي</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٣/٢٢</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>آخر صيانة <b>منذ ٦ أيام</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+          <!-- v-202 tank ready -->
+          <a class="veh-card s-ready" data-type="tank" href="vehicle-detail.html">
+            <span class="status-tag ready"><span class="d"></span>جاهزة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-tank"/></svg></div>
+              <div class="id">
+                <div class="num">صهريج ٢٠٢</div>
+                <div class="type-meta"><span class="type-chip">خزان مياه</span><span>سعة ١٠ آلاف</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">ص هـ ك</div>
+                <div class="en">S H K</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٧٧١٠</div>
+                <div class="en">7710</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v">ماجد البقمي</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٤/٠٧</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>آخر صيانة <b>منذ ١٢ يوماً</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+          <!-- v-203 jeep maint -->
+          <a class="veh-card s-maint" data-type="jeep" href="vehicle-detail.html">
+            <span class="status-tag maint"><span class="d"></span>في الصيانة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-jeep"/></svg></div>
+              <div class="id">
+                <div class="num">قيادة ٢٠٣</div>
+                <div class="type-meta"><span class="type-chip">جيب</span><span>مركبة إشراف</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">ق ر ت</div>
+                <div class="en">Q R T</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٢٠٣٠</div>
+                <div class="en">2030</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v muted">— لم يُسند</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٥/٢٠</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>صيانة دوريّة <b>منذ يومين</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+          <!-- v-204 medic ready -->
+          <a class="veh-card s-ready" data-type="medic" href="vehicle-detail.html">
+            <span class="status-tag ready"><span class="d"></span>جاهزة</span>
+            <div class="veh-top">
+              <div class="ico-wrap"><svg width="32" height="32"><use href="#vt-medic"/></svg></div>
+              <div class="id">
+                <div class="num">إسعاف ٢٠٤</div>
+                <div class="type-meta"><span class="type-chip">إسعاف</span><span>إسعاف متقدم</span></div>
+              </div>
+            </div>
+            <div class="veh-plate">
+              <div class="pl-row pl-letters">
+                <div class="ar">إ س ع</div>
+                <div class="en">I S A</div>
+              </div>
+              <div class="pl-row">
+                <div class="ar">٩٩٢٠</div>
+                <div class="en">9920</div>
+              </div>
+            </div>
+            <div class="veh-body">
+              <div class="veh-meta">
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-user"/></svg>السائق</span>
+                  <span class="v">بندر الزهراني</span>
+                </div>
+                <div class="m">
+                  <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>آخر فحص</span>
+                  <span class="v">٢٠٢٦/٠٥/١٥</span>
+                </div>
+              </div>
+              <div class="veh-foot">
+                <span class="last"><svg width="11" height="11"><use href="#i-wrench"/></svg>آخر صيانة <b>منذ ٤ أيام</b></span>
+                <span class="open">التفاصيل <svg width="12" height="12"><use href="#i-arrow-l"/></svg></span>
+              </div>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ VEHICLE FORM MODAL (add / edit) ============ -->
+<div class="modal-backdrop" id="veh-form-modal" role="dialog" aria-labelledby="veh-form-title">
+  <div class="modal" role="document">
+    <header class="modal-head">
+      <div class="ti">
+        <div class="ic"><svg width="18" height="18"><use href="#i-truck"/></svg></div>
+        <div>
+          <h3 id="veh-form-title">إضافة / تعديل مركبة</h3>
+          <div class="sb">عبّئ الحقول الأساسية وانقر "حفظ" لتسجيل المركبة</div>
+        </div>
+      </div>
+      <button class="modal-close" data-close-modal aria-label="إغلاق">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <!-- TYPE -->
+      <div class="form-section">
+        <h5>نوع المركبة</h5>
+        <div class="type-cards">
+          <label class="type-card on">
+            <input type="radio" name="veh-type" value="fire" checked>
+            <span class="ic"><svg width="28" height="28"><use href="#vt-fire"/></svg></span>
+            <span class="nm">إطفاء</span>
+          </label>
+          <label class="type-card">
+            <input type="radio" name="veh-type" value="rescue">
+            <span class="ic"><svg width="28" height="28"><use href="#vt-rescue"/></svg></span>
+            <span class="nm">إنقاذ</span>
+          </label>
+          <label class="type-card">
+            <input type="radio" name="veh-type" value="medic">
+            <span class="ic"><svg width="28" height="28"><use href="#vt-medic"/></svg></span>
+            <span class="nm">إسعاف</span>
+          </label>
+          <label class="type-card">
+            <input type="radio" name="veh-type" value="jeep">
+            <span class="ic"><svg width="28" height="28"><use href="#vt-jeep"/></svg></span>
+            <span class="nm">جيب</span>
+          </label>
+          <label class="type-card">
+            <input type="radio" name="veh-type" value="tank">
+            <span class="ic"><svg width="28" height="28"><use href="#vt-tank"/></svg></span>
+            <span class="nm">خزان</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- BASIC -->
+      <div class="form-section">
+        <h5>المعلومات الأساسية</h5>
+        <div class="form-grid">
+          <div class="field">
+            <label class="lbl">رقم المركبة <span class="req">*</span></label>
+            <input type="text" placeholder="مثال: إطفاء ١٠١" value="إطفاء ١٠١">
+          </div>
+          <div class="field">
+            <label class="lbl">الخط <span class="req">*</span></label>
+            <select>
+              <option>الخط الأول · الاستجابة الأولى</option>
+              <option>الخط الثاني · الإسناد</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">الشركة الصانعة</label>
+            <input type="text" placeholder="مثال: Rosenbauer" value="Rosenbauer">
+          </div>
+          <div class="field">
+            <label class="lbl">الموديل</label>
+            <input type="text" placeholder="مثال: Panther 6×6" value="Panther 6×6">
+          </div>
+          <div class="field">
+            <label class="lbl">سنة الصنع</label>
+            <input type="text" class="mono" placeholder="٢٠٢٥" value="٢٠٢٢">
+          </div>
+          <div class="field">
+            <label class="lbl">رقم الهيكل (VIN) <span class="hint">١٧ خانة</span></label>
+            <input type="text" class="mono" placeholder="VIN-KSA-..." value="VIN-KSA-2022-101456">
+          </div>
+          <div class="field">
+            <label class="lbl">سعة الخزان</label>
+            <input type="text" placeholder="٤٬٠٠٠ لتر رغوة" value="٤٬٠٠٠ لتر رغوة">
+          </div>
+          <div class="field">
+            <label class="lbl">القراءة الحالية</label>
+            <input type="text" class="mono" placeholder="كم" value="٤٢٬١٨٠">
+          </div>
+        </div>
+      </div>
+
+      <!-- PLATE -->
+      <div class="form-section">
+        <h5>لوحة المركبة</h5>
+        <div class="plate-composer">
+          <div class="field">
+            <label class="lbl">الحروف (٣)</label>
+            <div class="row">
+              <input type="text" maxlength="1" value="أ">
+              <input type="text" maxlength="1" value="ب">
+              <input type="text" maxlength="1" value="ج">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">الأرقام (٤)</label>
+            <input type="text" class="mono" maxlength="4" value="٤٥٢١" style="text-align: center; font-size: 16px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- STATUS & DRIVER -->
+      <div class="form-section">
+        <h5>الحالة والإسناد</h5>
+
+        <div class="field full" style="margin-bottom: 14px;">
+          <label class="lbl">حالة المركبة</label>
+          <div class="status-radios">
+            <label class="status-radio on" data-st="ready">
+              <input type="radio" name="veh-status" value="ready" checked>
+              <span class="d"></span>جاهزة للعمل
+            </label>
+            <label class="status-radio" data-st="broken">
+              <input type="radio" name="veh-status" value="broken">
+              <span class="d"></span>عطلانة
+            </label>
+            <label class="status-radio" data-st="maint">
+              <input type="radio" name="veh-status" value="maint">
+              <span class="d"></span>في الصيانة
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="lbl">السائق المعتمَد</label>
+            <select>
+              <option>— اختر السائق —</option>
+              <option selected>محمد الحربي</option>
+              <option>سعد المالكي</option>
+              <option>أحمد الحربي</option>
+              <option>تركي العنزي</option>
+              <option>ماجد البقمي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">تاريخ آخر فحص فنّي</label>
+            <input type="text" class="mono" placeholder="٢٠٢٦/٠٤/١٢" value="٢٠٢٦/٠٤/١٢">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="modal-foot">
+      <span class="hint">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01" stroke-linecap="round" stroke-width="2"/></svg>
+        الحقول المعلَّمة بـ <span style="color: var(--red); font-weight: 700;">*</span> إلزامية
+      </span>
+      <div class="actions">
+        <button class="btn-cancel" data-close-modal>إلغاء</button>
+        <button class="btn-save" data-close-modal>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          حفظ المركبة
+        </button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+
+<script src="scripts/modals.js"></script>
+</body>
+</html>

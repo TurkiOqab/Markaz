@@ -44,11 +44,16 @@ export function WelcomeGreeting({
   onPrimary,
   onPending,
   pendingTier,
+  displayName,
+  number,
 }: {
   summary: TakmeelSummary;
   onPrimary: () => void;
   onPending: () => void;
   pendingTier: LateTier | null;
+  // From the logged-in ربيع account (fall back to the demo "٩" when absent).
+  displayName?: string;
+  number?: number | null;
 }) {
   return (
     <section className="flex flex-col gap-[22px]">
@@ -60,7 +65,7 @@ export function WelcomeGreeting({
         مرحباً بعودتك،
         <br />
         <span className="bg-[linear-gradient(180deg,#e8d8aa,#d9c79a)] bg-clip-text text-transparent">
-          ربيع ٩.
+          ربيع {number != null ? ar(number) : "٩"}.
         </span>
       </h1>
 
@@ -69,6 +74,9 @@ export function WelcomeGreeting({
           <User size={13} aria-hidden="true" className="text-[#a9b8ad]" />
           مدير شعبة العمليات
         </span>
+        {displayName ? (
+          <span className="text-[13px] font-medium text-[#e6dfcc]">{displayName}</span>
+        ) : null}
       </div>
 
       <p className="m-0 mt-0.5 max-w-[540px] text-[15.5px] leading-[1.7] text-[#e6dfcc] [&_b]:font-semibold [&_b]:text-[#e8d8aa]">

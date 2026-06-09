@@ -1,54 +1,23 @@
-import {
-  Ambulance,
-  Anchor,
-  ArrowUpToLine,
-  Construction,
-  Crown,
-  Droplet,
-  Flame,
-  GripVertical,
-  LayoutGrid,
-  LifeBuoy,
-  Lightbulb,
-  Mountain,
-  Ship,
-  Siren,
-  Truck,
-  Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { GripVertical, Info, Truck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DragEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ApiRequestError } from "../api/client";
-import { listVehicles, updateVehicleYard } from "../api/vehicles";
-import type { VehicleLine, VehicleSummary, VehicleType } from "../types/models";
+import { listVehicles, updateVehicle, updateVehicleYard } from "../api/vehicles";
+import type { VehicleLine, VehicleSummary } from "../types/models";
 
-const TYPE_ICON: Record<VehicleType, LucideIcon> = {
-  "كوماندر(مزدوجة)": Truck,
-  "بروبلين": Flame,
-  "ونش": Anchor,
-  "عربة الانارة": Lightbulb,
-  "جيب التدخل السريع": Zap,
-  "اسعاف": Ambulance,
-  "شاص الاطفاء في المواقع الجبلية": Mountain,
-  "صهريج": Droplet,
-  "سيارة الأنذار": Siren,
-  "قارب": Ship,
-  "سيارة السلالم": ArrowUpToLine,
-  "عربة الشيول": Construction,
-  "إطفاء": Truck,
-  "إسعاف": Ambulance,
-  "سلم": Truck,
-  "قيادة": Crown,
-  "إنقاذ": LifeBuoy,
-};
+// كل الألوان بهيكس حرفي من ملف التصميم (نظام تصميم إنجاز · center-base/tables-karaj):
+// g-50 #EAF3EE · g-100 #D7E8DE · g-deep #1B4332 · g-mid #2D6A4F · g-success #52B788
+// gold #B08D57 · amber #C77D2E · red #A4373A · line #D7E2DB · line-2 #C2D1C8
+// muted #6A7A72 · muted-2 #95A39B · ink #1C2B25 · ink-2 #3C4D45 · paper-2 #FAFCFB · bg-2 #EDF1EE
 
+// نقطة حالة المركبة + هالة خفيفة (.veh-chip .st):
+// جاهزة (في الخدمة) أخضر · عطلانة (خارج الخدمة) كهرماني · في الصيانة أحمر.
 function statusDot(status: VehicleSummary["status"]): string {
-  if (status === "في الخدمة") return "bg-brand-500";
-  if (status === "صيانة") return "bg-amber-500";
-  return "bg-red-500";
+  if (status === "في الخدمة") return "bg-[#52B788] shadow-[0_0_0_2px_#EAF3EE]";
+  if (status === "صيانة") return "bg-[#A4373A] shadow-[0_0_0_2px_#F7E3E4]";
+  return "bg-[#C77D2E] shadow-[0_0_0_2px_#F8E8D3]"; // خارج الخدمة
 }
 
 /** Sort by saved yard_y rank, falling back to id so the order stays stable. */
@@ -88,50 +57,56 @@ export function YardLayoutCard() {
   );
 
   /**
-   * Drop `draggedId` immediately before `targetId` within the same line.
-   * Re-ranks every vehicle in that line to evenly-spaced values in [0, 1] so
-   * subsequent reorders compare cleanly. Fewer, larger PATCHes would be
-   * possible with fractional indexing, but for ~10-30 vehicles per line the
-   * full re-rank is simple and visibly correct.
+   * Drop a vehicle to reorder it within its line, OR move it to the other line.
+   * `targetId`/`position` locate the drop relative to a chip; a null target
+   * appends to the end of `targetLine`. Re-ranks the affected line to evenly
+   * spaced [0,1] yard_y values; a cross-line move also persists the new line.
    */
-  const reorder = useCallback(
-    (draggedId: number, targetId: number, position: "before" | "after") => {
-      if (draggedId === targetId) return;
+  const handleDrop = useCallback(
+    (
+      draggedId: number,
+      targetLine: VehicleLine,
+      targetId: number | null,
+      position: "before" | "after" | null,
+    ) => {
       const dragged = vehicles.find((v) => v.id === draggedId);
-      const target = vehicles.find((v) => v.id === targetId);
-      if (!dragged || !target || dragged.line !== target.line) return;
+      if (!dragged) return;
+      const sameLine = dragged.line === targetLine;
+      if (sameLine && (targetId == null || draggedId === targetId)) return;
 
-      const list = vehicles.filter((v) => v.line === dragged.line).sort(lineOrderCompare);
-      const without = list.filter((v) => v.id !== draggedId);
-      const targetIdx = without.findIndex((v) => v.id === targetId);
-      if (targetIdx < 0) return;
-      const insertAt = position === "before" ? targetIdx : targetIdx + 1;
-      const reordered = [
-        ...without.slice(0, insertAt),
-        dragged,
-        ...without.slice(insertAt),
-      ];
-
+      const base = vehicles
+        .filter((v) => v.line === targetLine && v.id !== draggedId)
+        .sort(lineOrderCompare);
+      let insertAt = base.length;
+      if (targetId != null) {
+        const idx = base.findIndex((v) => v.id === targetId);
+        if (idx >= 0) insertAt = position === "after" ? idx + 1 : idx;
+      }
+      const reordered = [...base.slice(0, insertAt), dragged, ...base.slice(insertAt)];
       const ranks = reordered.map((v, i) => ({
         id: v.id,
         rank: reordered.length === 1 ? 0.5 : i / (reordered.length - 1),
       }));
       const rankById = new Map(ranks.map((r) => [r.id, r.rank]));
 
-      // Optimistic update — paint the new order immediately.
+      // Optimistic update — move + re-rank immediately.
       setVehicles((arr) =>
-        arr.map((v) => (rankById.has(v.id) ? { ...v, yard_y: rankById.get(v.id)! } : v)),
+        arr.map((v) => {
+          if (v.id === draggedId) return { ...v, line: targetLine, yard_y: rankById.get(v.id)! };
+          if (rankById.has(v.id)) return { ...v, yard_y: rankById.get(v.id)! };
+          return v;
+        }),
       );
 
-      // Persist all affected vehicles in parallel; only roll back on failure.
-      Promise.all(
-        ranks.map((r) =>
-          updateVehicleYard(r.id, { yard_y: r.rank }).catch((err) => {
-            throw err;
-          }),
-        ),
-      ).catch((err) => {
-        toast.error(err instanceof ApiRequestError ? err.message : "تعذر حفظ الترتيب");
+      // Persist: re-rank everyone in the target line; a moved vehicle also gets
+      // its new line. (line + yard_y touch different columns, so parallel PATCH
+      // to the moved row is safe.)
+      const calls: Promise<unknown>[] = ranks.map((r) =>
+        updateVehicleYard(r.id, { yard_y: r.rank }),
+      );
+      if (!sameLine) calls.push(updateVehicle(draggedId, { line: targetLine }));
+      Promise.all(calls).catch((err) => {
+        toast.error(err instanceof ApiRequestError ? err.message : "تعذر حفظ التغيير");
         reload();
       });
     },
@@ -139,43 +114,52 @@ export function YardLayoutCard() {
   );
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-surface-300 bg-white shadow-soft-green">
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-brand-500 to-brand-700" />
-
-      <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
+    <div className="relative overflow-hidden rounded-2xl border border-[#D7E2DB] bg-white shadow-soft-green">
+      <header className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3.5 pt-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-            <LayoutGrid size={20} />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#EAF3EE] text-[#2D6A4F]">
+            <Truck size={18} />
+          </span>
           <div>
-            <h2 className="text-base font-extrabold text-surface-900">كراج المركز</h2>
-            <p className="text-xs text-surface-500">
-              اسحب أي مركبة لإعادة ترتيبها داخل خطها
+            <h2 className="text-[15px] font-semibold text-[#1C2B25]">كراج المركبات</h2>
+            <p className="text-[11.5px] text-[#6A7A72]">
+              اسحب المركبة لتغيير ترتيبها داخل الخط أو نقلها بين الخطوط
             </p>
           </div>
         </div>
-        <p className="text-[11px] font-bold text-surface-500">
-          المجموع: <span className="text-surface-900 tabular-nums">{vehicles.length}</span>
-        </p>
+        <div className="flex flex-wrap items-center gap-3.5 text-[11.5px] text-[#6A7A72]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#52B788]" />جاهزة
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#C77D2E]" />عطلانة
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#A4373A]" />في الصيانة
+          </span>
+        </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-px bg-surface-200">
+      <div className="flex flex-col gap-3 px-5 pb-1.5">
         <LineColumn
-          title="الخط الأول"
+          title="الخط الأول · الاستجابة الأولى"
           line="الأول"
-          accent="brand"
           vehicles={lineOne}
           loading={loading}
-          onReorder={reorder}
+          onDrop={handleDrop}
         />
         <LineColumn
-          title="الخط الثاني"
+          title="الخط الثاني · الإسناد"
           line="الثاني"
-          accent="brand"
           vehicles={lineTwo}
           loading={loading}
-          onReorder={reorder}
+          onDrop={handleDrop}
         />
+      </div>
+
+      <div className="flex items-center gap-1.5 px-5 pb-4 pt-2.5 text-[11.5px] text-[#6A7A72]">
+        <Info size={13} className="text-[#95A39B]" />
+        اسحب من المقبض في المركبة. التغييرات تُحفَظ تلقائياً.
       </div>
     </div>
   );
@@ -184,40 +168,36 @@ export function YardLayoutCard() {
 interface ColumnProps {
   title: string;
   line: VehicleLine;
-  accent: "brand" | "blue";
   vehicles: VehicleSummary[];
   loading: boolean;
-  onReorder: (draggedId: number, targetId: number, position: "before" | "after") => void;
+  onDrop: (
+    draggedId: number,
+    targetLine: VehicleLine,
+    targetId: number | null,
+    position: "before" | "after" | null,
+  ) => void;
 }
 
-function LineColumn({ title, accent, vehicles, loading, onReorder }: ColumnProps) {
+function LineColumn({ title, line, vehicles, loading, onDrop }: ColumnProps) {
   const [dragId, setDragId] = useState<number | null>(null);
   const [dropTarget, setDropTarget] = useState<{ id: number; pos: "before" | "after" } | null>(
     null,
   );
+  const [colOver, setColOver] = useState(false);
   const navigate = useNavigate();
-
-  const headerCls =
-    accent === "brand"
-      ? "bg-brand-50 text-brand-700 border-b-brand-200"
-      : "bg-blue-50 text-blue-700 border-b-blue-200";
-  const stripe = accent === "brand" ? "bg-brand-600" : "bg-blue-600";
-  const iconTone = accent === "brand" ? "text-brand-700" : "text-blue-700";
 
   function handleDragStart(e: DragEvent<HTMLLIElement>, id: number) {
     setDragId(id);
     e.dataTransfer.effectAllowed = "move";
-    // Required for Firefox: setData must be called or dragstart is cancelled.
+    // Required for Firefox; also lets the OTHER line read the dragged id on drop.
     e.dataTransfer.setData("text/plain", String(id));
   }
 
   function handleDragOver(e: DragEvent<HTMLLIElement>, id: number) {
-    if (dragId == null || dragId === id) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
-    // Horizontal layout: split decision on the *inline* axis. In RTL the
-    // visual "before" slot is to the right of the chip, so we compare against
-    // the right half rather than the left.
+    if (dragId === id) return; // don't mark the chip being dragged itself
+    // Horizontal layout: split decision on the inline axis (RTL-aware).
     const rect = e.currentTarget.getBoundingClientRect();
     const isRtl = getComputedStyle(e.currentTarget).direction === "rtl";
     const fromStart = isRtl ? rect.right - e.clientX : e.clientX - rect.left;
@@ -227,97 +207,115 @@ function LineColumn({ title, accent, vehicles, loading, onReorder }: ColumnProps
     }
   }
 
-  function handleDrop(e: DragEvent<HTMLLIElement>, id: number) {
+  function handleChipDrop(e: DragEvent<HTMLLIElement>, id: number) {
     e.preventDefault();
-    if (dragId != null && dropTarget) {
-      onReorder(dragId, id, dropTarget.pos);
-    }
+    e.stopPropagation(); // don't also fire the column-level (append) drop
+    const draggedId = Number(e.dataTransfer.getData("text/plain"));
+    const pos = dropTarget?.id === id ? dropTarget.pos : "before";
+    if (draggedId) onDrop(draggedId, line, id, pos);
     setDragId(null);
     setDropTarget(null);
+    setColOver(false);
+  }
+
+  function handleColumnDragOver(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (!colOver) setColOver(true);
+  }
+
+  function handleColumnDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    const draggedId = Number(e.dataTransfer.getData("text/plain"));
+    if (draggedId) onDrop(draggedId, line, null, null); // append to this line
+    setDragId(null);
+    setDropTarget(null);
+    setColOver(false);
   }
 
   function handleDragEnd() {
     setDragId(null);
     setDropTarget(null);
+    setColOver(false);
   }
 
   return (
-    <div className="bg-white">
-      <header
-        className={`flex items-center justify-between gap-2 border-b px-4 py-2.5 ${headerCls}`}
-      >
-        <div className="flex items-center gap-2">
-          <span className={`h-5 w-1 rounded-full ${stripe}`} aria-hidden />
-          <h3 className="text-sm font-extrabold">{title}</h3>
-        </div>
-        <span className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-bold tabular-nums">
-          {vehicles.length} مركبة
+    <div
+      onDragOver={handleColumnDragOver}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setColOver(false);
+      }}
+      onDrop={handleColumnDrop}
+      className={`overflow-hidden rounded-xl border bg-[#FAFCFB] transition-colors ${colOver ? "border-[#2D6A4F]" : "border-[#D7E2DB]"}`}
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-[#D7E8DE] bg-[#EAF3EE] px-4 py-2.5">
+        <span className="flex items-center gap-2.5 text-[12.5px] font-bold text-[#1B4332]">
+          <span className="h-3.5 w-[3px] rounded-sm bg-[#B08D57]" aria-hidden />
+          {title}
         </span>
-      </header>
+        <span className="text-[11px] text-[#6A7A72]">
+          المركبات: <b className="font-bold tabular-nums text-[#3C4D45]">{vehicles.length}</b>
+        </span>
+      </div>
 
       {loading ? (
-        <p className="px-4 py-6 text-center text-xs text-surface-500">جارٍ التحميل…</p>
-      ) : vehicles.length === 0 ? (
-        <p className="px-4 py-8 text-center text-xs text-surface-500">
-          لا توجد مركبات في هذا الخط
-        </p>
+        <p className="px-4 py-6 text-center text-xs text-[#6A7A72]">جارٍ التحميل…</p>
       ) : (
-        // Horizontal chip layout: vehicles flow inline with wrap, so the
-        // column uses its full width before stacking onto a new row.
-        <ul className="flex flex-wrap gap-2 p-3">
-          {vehicles.map((v) => {
-            const Icon = TYPE_ICON[v.type] ?? Truck;
-            const isDragging = dragId === v.id;
-            const showStartMarker = dropTarget?.id === v.id && dropTarget.pos === "before";
-            const showEndMarker = dropTarget?.id === v.id && dropTarget.pos === "after";
-            return (
-              <li
-                key={v.id}
-                draggable
-                onDragStart={(e) => handleDragStart(e, v.id)}
-                onDragOver={(e) => handleDragOver(e, v.id)}
-                onDrop={(e) => handleDrop(e, v.id)}
-                onDragEnd={handleDragEnd}
-                onClick={() => navigate(`/vehicles/${v.id}`)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    navigate(`/vehicles/${v.id}`);
-                  }
-                }}
-                tabIndex={0}
-                title={`${v.type} — ${v.plate_number}`}
-                className={`group relative inline-flex max-w-full cursor-pointer items-center gap-2 rounded-xl border border-surface-200 bg-white px-2.5 py-1.5 text-xs transition-colors hover:border-brand-300 hover:bg-brand-50 ${isDragging ? "opacity-40" : ""}`}
-              >
-                {showStartMarker ? (
-                  <span
-                    className="absolute -start-1 top-1/2 h-8 w-[2px] -translate-y-1/2 rounded-full bg-brand-600"
-                    aria-hidden
-                  />
-                ) : null}
-                {showEndMarker ? (
-                  <span
-                    className="absolute -end-1 top-1/2 h-8 w-[2px] -translate-y-1/2 rounded-full bg-brand-600"
-                    aria-hidden
-                  />
-                ) : null}
-                <span
-                  className="cursor-grab text-surface-400 group-hover:text-surface-700 active:cursor-grabbing"
-                  aria-hidden
+        <ul
+          className={`flex min-h-[72px] flex-wrap gap-2 p-3 transition-colors ${colOver ? "bg-[#EAF3EE] outline-2 -outline-offset-8 outline-dashed outline-[#2D6A4F]" : ""}`}
+        >
+          {vehicles.length === 0 ? (
+            <li className="w-full py-4 text-center text-xs text-[#6A7A72]">
+              لا توجد مركبات — اسحب مركبة هنا لنقلها
+            </li>
+          ) : (
+            vehicles.map((v) => {
+              const isDragging = dragId === v.id;
+              const showStartMarker = dropTarget?.id === v.id && dropTarget.pos === "before";
+              const showEndMarker = dropTarget?.id === v.id && dropTarget.pos === "after";
+              return (
+                <li
+                  key={v.id}
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, v.id)}
+                  onDragOver={(e) => handleDragOver(e, v.id)}
+                  onDrop={(e) => handleChipDrop(e, v.id)}
+                  onDragEnd={handleDragEnd}
+                  onClick={() => navigate(`/vehicles/${v.id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      navigate(`/vehicles/${v.id}`);
+                    }
+                  }}
+                  tabIndex={0}
+                  title={`${v.type} — ${v.plate_number}`}
+                  className={`group relative inline-flex max-w-full cursor-grab items-center gap-2 rounded-lg border border-[#D7E2DB] bg-white py-1.5 pe-3 ps-2.5 text-[12.5px] text-[#1C2B25] transition-all hover:-translate-y-px hover:border-[#C2D1C8] hover:shadow-sm active:cursor-grabbing ${isDragging ? "scale-[.96] opacity-35" : ""}`}
                 >
-                  <GripVertical size={12} />
-                </span>
-                <div className={`shrink-0 ${iconTone}`}>
-                  <Icon size={16} />
-                </div>
-                <span className="max-w-[12ch] truncate font-bold text-surface-900">{v.type}</span>
-                <span
-                  className={`h-2 w-2 shrink-0 rounded-full ${statusDot(v.status)}`}
-                  title={v.status}
-                />
-              </li>
-            );
-          })}
+                  {showStartMarker ? (
+                    <span
+                      className="absolute -start-1 top-1/2 h-8 w-[2px] -translate-y-1/2 rounded-full bg-[#2D6A4F]"
+                      aria-hidden
+                    />
+                  ) : null}
+                  {showEndMarker ? (
+                    <span
+                      className="absolute -end-1 top-1/2 h-8 w-[2px] -translate-y-1/2 rounded-full bg-[#2D6A4F]"
+                      aria-hidden
+                    />
+                  ) : null}
+                  <span className="text-[#95A39B] group-hover:text-[#6A7A72]" aria-hidden>
+                    <GripVertical size={14} />
+                  </span>
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${statusDot(v.status)}`} title={v.status} />
+                  <span className="font-semibold text-[#1C2B25]">{v.type}</span>
+                  <span className="rounded-full bg-[#EDF1EE] px-1.5 py-0.5 text-[10.5px] tabular-nums text-[#6A7A72]">
+                    {v.plate_number}
+                  </span>
+                </li>
+              );
+            })
+          )}
         </ul>
       )}
     </div>

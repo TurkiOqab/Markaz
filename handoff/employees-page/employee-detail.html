@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>فيصل البقمي — كاشف ٣٧ · نظام إنجاز</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/center-base.css">
+<link rel="stylesheet" href="styles/employees.css">
+<link rel="stylesheet" href="styles/employee-detail.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gradTotal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#52B788"/>
+      <stop offset="50%" stop-color="#2D6A4F"/>
+      <stop offset="100%" stop-color="#B08D57"/>
+    </linearGradient>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 7h11v9H2zM13 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM15 3v4h4M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 11a3 3 0 100-6M22 21v-2a4 4 0 00-3-4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 4a4 4 0 014 4 4 4 0 01-4 4l-7 7-3-3 7-7a4 4 0 014-5z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4M21 7v10l-9 4M12 11v10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 16V10a6 6 0 1112 0v6l2 2H4zM10 20a2 2 0 004 0"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 7l-5 5 5 5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20h4l11-11-4-4L4 16zM14 5l4 4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7h4l2-3h6l2 3h4v13H3zM12 16a4 4 0 100-8 4 4 0 000 8z"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 6h18v12H3zM7 10a2 2 0 104 0 2 2 0 00-4 0zM15 10h3M15 14h3M5 16c0-1.7 1.3-3 3-3s3 1.3 3 3"/></symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 14l-2 8 6-4 6 4-2-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 4h14v13H5zM5 17l-2 3h18l-2-3M9 9h6M9 13h4"/></symbol>
+    <symbol id="i-eval" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20V8M10 20V4M16 20v-8M22 20v-6M2 20h22"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 11V8a6 6 0 1112 0v3M5 11h14v10H5zM12 15v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-vest" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 4l5 3 5-3v16h-4l-1-4-1 4H7z"/></symbol>
+    <symbol id="i-helmet" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 15a7 7 0 0114 0v3H5zM5 18h14"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 9h14v11H5zM5 9l9-3M8 13h5M8 16h3M16 13v3"/></symbol>
+    <symbol id="i-fire-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 4h6v4l3 2v10H6V10l3-2zM10 4V3h4v1M12 13v6"/></symbol>
+    <symbol id="i-mask" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 9c2-3 5-5 7-5s5 2 7 5v5l-3 5H8l-3-5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">إ</div>
+      <div class="tx">
+        <div class="nm">نظام إنجاز</div>
+        <div class="sb">كاشف ٣٧</div>
+      </div>
+    </div>
+
+    <a class="nav" href="center-dashboard.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-grid"/></svg></span>
+      <span>الرئيسية</span>
+    </a>
+    <a class="nav" href="incidents.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-fire"/></svg></span>
+      <span>سجل الحوادث</span>
+    </a>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span>
+      <span>الوكالات</span>
+      <span class="c">٣</span>
+    </div>
+    <a class="nav on" href="employees.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-people"/></svg></span>
+      <span>الموظفون والفرق</span>
+    </a>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span>
+      <span>المركبات</span>
+    </div>
+
+    <div class="grp">عمليات</div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-box"/></svg></span>
+      <span>المخزون</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-wrench"/></svg></span>
+      <span>الصيانة</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-shield"/></svg></span>
+      <span>المبنى</span>
+    </div>
+
+    <div class="spacer"></div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <header class="header">
+      <div class="h-page">
+        <div class="nm">فيصل البقمي</div>
+      </div>
+
+      <div class="h-mid">
+        <span class="pill">
+          <span class="dot"></span> الإنذار: <span class="v">عادي</span>
+        </span>
+      </div>
+
+      <div class="h-right">
+        <span class="h-badge">
+          <span class="ki">ك</span>
+          كاشف ٣٧
+        </span>
+        <button class="ico-btn" title="إشعارات">
+          <svg width="16" height="16"><use href="#i-bell"/></svg>
+          <span class="nb">١٠</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <a class="detail-back" href="employees.html">
+        <svg width="14" height="14"><use href="#i-arrow-l"/></svg>
+        الرجوع إلى القائمة
+      </a>
+
+      <!-- PROFILE HERO -->
+      <header class="profile-hero">
+        <div class="profile-avatar s-ok">
+          <svg class="ring" viewBox="0 0 90 90">
+            <circle class="ring-bg" cx="45" cy="45" r="42" fill="none" stroke-width="4"/>
+            <circle class="ring-fg" cx="45" cy="45" r="42" fill="none" stroke-width="4" data-pct="80"/>
+          </svg>
+          <div class="initials">فا</div>
+          <button class="upload-btn" title="رفع صورة">
+            <svg width="13" height="13"><use href="#i-camera"/></svg>
+          </button>
+        </div>
+
+        <div class="profile-meta">
+          <h1>فيصل البقمي</h1>
+          <div class="role">
+            <span class="rank">جندي</span>
+            <span class="sep"></span>
+            <span class="spec civdef">دفاع مدني · مسعف</span>
+            <span class="sep"></span>
+            <span class="team-tag">الفرقة أ</span>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div class="profile-score">
+            <div class="v">٨٠٫٠<span class="of"> / ١٠٠</span></div>
+            <div class="lbl">المتوسط الكلي</div>
+          </div>
+          <button class="btn-edit-profile">
+            <svg width="14" height="14"><use href="#i-edit"/></svg>
+            تعديل
+          </button>
+        </div>
+      </header>
+
+      <!-- TABS -->
+      <nav class="profile-tabs" id="profileTabs">
+        <button class="on" data-pane="basic">
+          <svg width="14" height="14"><use href="#i-id"/></svg>
+          المعلومات الأساسية
+        </button>
+        <button data-pane="certs">
+          <svg width="14" height="14"><use href="#i-cert"/></svg>
+          الشهادات والدورات
+          <span class="count">٠</span>
+        </button>
+        <button data-pane="pledge">
+          <svg width="14" height="14"><use href="#i-medal"/></svg>
+          العهد الشخصية
+          <span class="count">٢</span>
+        </button>
+        <button data-pane="monthly">
+          <svg width="14" height="14"><use href="#i-eval"/></svg>
+          التقييمات الشهرية
+          <span class="count">١</span>
+        </button>
+      </nav>
+
+      <!-- ====== PANE: BASIC INFO ====== -->
+      <section class="pane" data-pane="basic">
+        <div class="info-grid">
+          <div class="info-field">
+            <span class="lbl">الرقم الوطني</span>
+            <span class="val mono">١٠٠٣٠٠٠٠٠٠</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">تاريخ الميلاد</span>
+            <span class="val mono">١٩٨٥-١٠-١٥</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">الهاتف</span>
+            <span class="val mono">٠٥٣٩٣٣٠٥٠٨</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">البريد الإلكتروني</span>
+            <span class="val muted">— غير مسجّل</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">الحالة الاجتماعية</span>
+            <span class="val">متزوّج</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">الحالة البدنية</span>
+            <span class="val fit">لائق</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">الفرقة</span>
+            <span class="val">أ</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">الرتبة</span>
+            <span class="val">جندي</span>
+          </div>
+          <div class="info-field">
+            <span class="lbl">التخصص</span>
+            <span class="val">دفاع مدني · مسعف</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== PANE: CERTIFICATIONS ====== -->
+      <section class="pane" data-pane="certs" hidden>
+        <div class="cert-grid">
+          <div class="cert empty-state">
+            <div class="ic"><svg width="20" height="20"><use href="#i-cert"/></svg></div>
+            <div class="info">
+              <div class="nm">لا توجد شهادات أو دورات مسجَّلة</div>
+              <div class="meta">أضِف الشهادات والدورات التدريبية من زر التعديل أعلى الصفحة</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== PANE: PERSONAL PLEDGE ====== -->
+      <section class="pane" data-pane="pledge" hidden>
+        <div class="pledge-grid">
+          <div class="pledge-item">
+            <div class="ic"><svg width="18" height="18"><use href="#i-helmet"/></svg></div>
+            <div class="info">
+              <div class="nm">خوذة دفاع مدني</div>
+              <div class="meta">رقم العهدة: <b>EQ-2026-014</b> · تسلَّم في ٢٠٢٦/٠١/١٢</div>
+            </div>
+            <div class="qty">
+              <div class="v">١</div>
+              <div class="lbl">قطعة</div>
+            </div>
+          </div>
+          <div class="pledge-item">
+            <div class="ic"><svg width="18" height="18"><use href="#i-vest"/></svg></div>
+            <div class="info">
+              <div class="nm">سترة إنقاذ + حزام أدوات</div>
+              <div class="meta">رقم العهدة: <b>EQ-2026-022</b> · تسلَّم في ٢٠٢٦/٠٢/٠٤</div>
+            </div>
+            <div class="qty">
+              <div class="v">١</div>
+              <div class="lbl">قطعة</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== PANE: MONTHLY EVAL ====== -->
+      <section class="pane" data-pane="monthly" hidden>
+
+        <!-- Summary cards + total -->
+        <div class="eval-summary">
+          <div class="eval-card training">
+            <div class="head">
+              <span class="nm">التدريب</span>
+              <span class="ic"><svg width="13" height="13"><use href="#i-medal"/></svg></span>
+            </div>
+            <div class="v">٢٠٫٠<span class="of">/ ٢٥</span></div>
+            <div class="bar"><div class="fill" style="width: 80%"></div></div>
+            <div class="spark">
+              <span class="b" style="height: 50%"></span>
+              <span class="b" style="height: 65%"></span>
+              <span class="b" style="height: 60%"></span>
+              <span class="b" style="height: 75%"></span>
+              <span class="b cur" style="height: 80%"></span>
+            </div>
+          </div>
+
+          <div class="eval-card fitness">
+            <div class="head">
+              <span class="nm">اللياقة</span>
+              <span class="ic"><svg width="13" height="13"><use href="#i-shield"/></svg></span>
+            </div>
+            <div class="v">٢٠٫٠<span class="of">/ ٢٥</span></div>
+            <div class="bar"><div class="fill" style="width: 80%"></div></div>
+            <div class="spark">
+              <span class="b" style="height: 55%"></span>
+              <span class="b" style="height: 70%"></span>
+              <span class="b" style="height: 70%"></span>
+              <span class="b" style="height: 72%"></span>
+              <span class="b cur" style="height: 80%"></span>
+            </div>
+          </div>
+
+          <div class="eval-card discipline">
+            <div class="head">
+              <span class="nm">الانضباط</span>
+              <span class="ic"><svg width="13" height="13"><use href="#i-shield"/></svg></span>
+            </div>
+            <div class="v">٢٠٫٠<span class="of">/ ٢٥</span></div>
+            <div class="bar"><div class="fill" style="width: 80%"></div></div>
+            <div class="spark">
+              <span class="b" style="height: 60%"></span>
+              <span class="b" style="height: 60%"></span>
+              <span class="b" style="height: 72%"></span>
+              <span class="b" style="height: 76%"></span>
+              <span class="b cur" style="height: 80%"></span>
+            </div>
+          </div>
+
+          <div class="eval-card specialty">
+            <div class="head">
+              <span class="nm">التخصص</span>
+              <span class="ic"><svg width="13" height="13"><use href="#i-target"/></svg></span>
+            </div>
+            <div class="v">٢٠٫٠<span class="of">/ ٢٥</span></div>
+            <div class="bar"><div class="fill" style="width: 80%"></div></div>
+            <div class="spark">
+              <span class="b" style="height: 50%"></span>
+              <span class="b" style="height: 64%"></span>
+              <span class="b" style="height: 68%"></span>
+              <span class="b" style="height: 72%"></span>
+              <span class="b cur" style="height: 80%"></span>
+            </div>
+          </div>
+
+          <div class="eval-total">
+            <div class="lbl">المتوسط الكلي</div>
+            <div class="ring">
+              <svg viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="35" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="40" cy="40" r="35" fill="none" stroke-width="6" data-pct="80"/>
+              </svg>
+              <div class="center">
+                <div>
+                  <div class="v">٨٠٫٠</div>
+                  <div class="of">من ١٠٠</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action row -->
+        <div class="eval-actions">
+          <button class="btn-add-eval">
+            <svg width="13" height="13"><use href="#i-plus"/></svg>
+            إضافة تقييم
+          </button>
+          <button class="btn-notes">
+            <svg width="13" height="13"><use href="#i-lock"/></svg>
+            ملاحظات مدير المركز
+          </button>
+        </div>
+
+        <!-- History table -->
+        <div class="eval-table-wrap">
+          <table class="eval-table">
+            <thead>
+              <tr>
+                <th>السنة</th>
+                <th>الشهر</th>
+                <th>التخصص</th>
+                <th>الانضباط</th>
+                <th>اللياقة</th>
+                <th>التدريب</th>
+                <th>المجموع</th>
+                <th>ملاحظات</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>٢٠٢٦</td>
+                <td>٥</td>
+                <td>٢٠</td>
+                <td>٢٠</td>
+                <td>٢٠</td>
+                <td>٢٠</td>
+                <td>
+                  <span class="total-cell">
+                    ٨٠ <span class="muted" style="color:var(--muted-2); font-weight:500;">/ ١٠٠</span>
+                    <span class="mini-bar"><span class="fill" style="width: 80%"></span></span>
+                  </span>
+                </td>
+                <td style="color:var(--muted-2)">—</td>
+                <td>
+                  <span class="btn-row">
+                    <button class="edit">تعديل</button>
+                    <button class="delete">حذف</button>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Tab switcher */
+  document.querySelectorAll('#profileTabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#profileTabs button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      const target = btn.dataset.pane;
+      document.querySelectorAll('.pane[data-pane]').forEach(p => {
+        p.hidden = (p.dataset.pane !== target);
+      });
+    });
+  });
+
+  /* Animate rings */
+  (function(){
+    const animate = (circle) => {
+      const r = +circle.getAttribute('r');
+      const C = 2 * Math.PI * r;
+      const pct = Math.max(0, Math.min(100, +circle.dataset.pct || 0));
+      const off = C * (1 - pct/100);
+      circle.style.strokeDasharray = C;
+      circle.style.strokeDashoffset = C;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        circle.style.strokeDashoffset = off;
+      }));
+    };
+    document.querySelectorAll('.ring-fg[data-pct]').forEach(animate);
+  })();
+</script>
+
+</body>
+</html>

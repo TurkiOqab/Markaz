@@ -1,6 +1,8 @@
+import re
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import AfterValidator, BaseModel, Field, computed_field
 
 from app.schemas.common import (
     EquipmentCondition,
@@ -10,6 +12,27 @@ from app.schemas.common import (
     Shift,
 )
 
+# Arabic letters (hamza ء .. yaa ي) plus spaces — no digits or Latin.
+_ARABIC_NAME_RE = re.compile(r"^[ء-ي\s]+$")
+# Exactly 10 digits, Western (0-9) or Arabic-Indic (٠-٩), mixing allowed.
+_TEN_DIGITS_RE = re.compile(r"^[0-9٠-٩]{10}$")
+
+
+def _validate_arabic_name(value: str) -> str:
+    if not value.strip() or not _ARABIC_NAME_RE.fullmatch(value):
+        raise ValueError("الاسم يجب أن يكون بالعربية فقط")
+    return value
+
+
+def _validate_ten_digits(value: str) -> str:
+    if not _TEN_DIGITS_RE.fullmatch(value):
+        raise ValueError("يجب أن يتكون من 10 أرقام (عربية أو إنجليزية)")
+    return value
+
+
+ArabicName = Annotated[str, AfterValidator(_validate_arabic_name)]
+TenDigits = Annotated[str, AfterValidator(_validate_ten_digits)]
+
 # ---------- Certifications ----------
 
 
@@ -17,7 +40,7 @@ class CertificationBase(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     issuing_authority: str = Field(min_length=1, max_length=200)
     issue_date: date
-    expiry_date: date
+    expiry_date: date | None = None
 
 
 class CertificationCreate(CertificationBase):
@@ -36,25 +59,27 @@ class CertificationOut(OrmBase):
     name: str
     issuing_authority: str
     issue_date: date
-    expiry_date: date
+    expiry_date: date | None = None
 
 
 # ---------- Equipment (assigned to employee) ----------
 
 
-class EquipmentBase(BaseModel):
-    item_name: str = Field(min_length=1, max_length=200)
+class EquipmentCreate(BaseModel):
+    # item_name is resolved from the catalog when catalog_item_id is supplied;
+    # free-text item_name is still accepted for backward compatibility.
+    item_name: str | None = Field(default=None, max_length=200)
+    catalog_item_id: int | None = None
+    size: str | None = Field(default=None, max_length=50)
     serial_number: str | None = Field(default=None, max_length=100)
     assigned_date: date
     condition: EquipmentCondition
 
 
-class EquipmentCreate(EquipmentBase):
-    pass
-
-
 class EquipmentUpdate(BaseModel):
     item_name: str | None = Field(default=None, min_length=1, max_length=200)
+    catalog_item_id: int | None = None
+    size: str | None = Field(default=None, max_length=50)
     serial_number: str | None = Field(default=None, max_length=100)
     assigned_date: date | None = None
     condition: EquipmentCondition | None = None
@@ -63,6 +88,8 @@ class EquipmentUpdate(BaseModel):
 class EquipmentOut(OrmBase):
     id: int
     item_name: str
+    catalog_item_id: int | None = None
+    size: str | None = None
     serial_number: str | None = None
     assigned_date: date
     condition: EquipmentCondition
@@ -118,14 +145,14 @@ class MonthlyRatingOut(OrmBase):
 
 
 class EmployeeBase(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: ArabicName = Field(min_length=1, max_length=200)
     rank: str = Field(min_length=1, max_length=50)
     specialty: str = Field(min_length=1, max_length=100)
     date_of_birth: date
     marital_status: MaritalStatus
     physical_ability: PhysicalAbility
-    national_id: str = Field(min_length=5, max_length=20)
-    phone: str = Field(min_length=5, max_length=20)
+    national_id: TenDigits
+    phone: TenDigits
     email: str | None = Field(default=None, max_length=200)
     team_id: int
     shift: Shift
@@ -136,14 +163,14 @@ class EmployeeCreate(EmployeeBase):
 
 
 class EmployeeUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=200)
+    name: ArabicName | None = Field(default=None, min_length=1, max_length=200)
     rank: str | None = Field(default=None, min_length=1, max_length=50)
     specialty: str | None = Field(default=None, min_length=1, max_length=100)
     date_of_birth: date | None = None
     marital_status: MaritalStatus | None = None
     physical_ability: PhysicalAbility | None = None
-    national_id: str | None = Field(default=None, min_length=5, max_length=20)
-    phone: str | None = Field(default=None, min_length=5, max_length=20)
+    national_id: TenDigits | None = None
+    phone: TenDigits | None = None
     email: str | None = Field(default=None, max_length=200)
     team_id: int | None = None
     shift: Shift | None = None

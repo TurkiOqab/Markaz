@@ -13,7 +13,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.dependencies import get_current_chief
+from app.dependencies import (
+    actor_can_access_center,
+    get_center_scope,
+    get_current_actor as get_current_chief,
+)
 from app.models import (
     Chief,
     Employee,
@@ -38,6 +42,7 @@ from app.schemas.vehicles import (
     VehicleSummary,
     VehicleUpdate,
 )
+from app.routes.inventory import resolve_item_name
 from app.services.uploads import save_vehicle_photo
 
 router = APIRouter(prefix="/api/vehicles", tags=["vehicles"])
@@ -65,13 +70,21 @@ def list_vehicles(
     q: str | None = Query(default=None, description="Search by plate number"),
     type: VehicleType | None = None,
     status_: VehicleStatus | None = Query(default=None, alias="status"),
+    center_id: int | None = Query(default=None, description="View a specific center (admin/rabea)"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=200),
     db: Session = Depends(get_db),
-    _chief: Chief = Depends(get_current_chief),
+    actor: Chief = Depends(get_current_chief),
+    scope: int | None = Depends(get_center_scope),
 ) -> dict:
     stmt = select(Vehicle)
     filters = []
+    if center_id is not None:
+        if not actor_can_access_center(db, actor, center_id):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="غير مصرح بهذا المركز")
+        filters.append(Vehicle.center_id == center_id)
+    elif scope is not None:
+        filters.append(Vehicle.center_id == scope)
     if q:
         filters.append(or_(Vehicle.plate_number.like(f"%{q}%")))
     if type is not None:
@@ -156,8 +169,11 @@ def get_vehicle(
     vehicle_id: int,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
     veh = _get_vehicle_or_404(db, vehicle_id)
+    if center is not None and veh.center_id != center:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="المركبة غير موجودة")
     return {"data": VehicleRead.model_validate(veh).model_dump(mode="json")}
 
 
@@ -166,9 +182,10 @@ def create_vehicle(
     payload: VehicleCreate,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
     _validate_driver(db, payload.driver_id)
-    veh = Vehicle(**payload.model_dump())
+    veh = Vehicle(**payload.model_dump(), center_id=center)
     db.add(veh)
     try:
         db.commit()
@@ -188,8 +205,11 @@ def update_vehicle(
     payload: VehicleUpdate,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
     veh = _get_vehicle_or_404(db, vehicle_id)
+    if center is not None and veh.center_id != center:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="المركبة غير موجودة")
     data = payload.model_dump(exclude_unset=True)
     if "driver_id" in data:
         _validate_driver(db, data["driver_id"])
@@ -212,8 +232,11 @@ def delete_vehicle(
     vehicle_id: int,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> Response:
     veh = _get_vehicle_or_404(db, vehicle_id)
+    if center is not None and veh.center_id != center:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="المركبة غير موجودة")
     db.delete(veh)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -344,7 +367,9 @@ def create_vehicle_equipment(
     _chief: Chief = Depends(get_current_chief),
 ) -> dict:
     _get_vehicle_or_404(db, vehicle_id)
-    e = VehicleEquipment(vehicle_id=vehicle_id, **payload.model_dump())
+    data = payload.model_dump()
+    data["item_name"] = resolve_item_name(db, data.get("catalog_item_id"), data.get("item_name"))
+    e = VehicleEquipment(vehicle_id=vehicle_id, **data)
     db.add(e)
     db.commit()
     db.refresh(e)

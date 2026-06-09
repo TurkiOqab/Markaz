@@ -182,7 +182,7 @@ export function RollCallCard() {
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-surface-300 bg-white shadow-soft-green">
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-brand-500 to-brand-700" />
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-brand-700" />
 
       <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
         <div className="flex items-center gap-3">
@@ -208,7 +208,7 @@ export function RollCallCard() {
                   }}
                   className={`rounded-lg px-3 py-1 text-xs font-extrabold transition-colors ${
                     team === t.name
-                      ? "bg-gradient-to-l from-brand-500 to-brand-700 text-white shadow-soft-green"
+                      ? "bg-brand-700 text-white shadow-soft-green"
                       : "text-surface-700 hover:bg-brand-50"
                   }`}
                 >
@@ -279,10 +279,6 @@ export function RollCallCard() {
                   <span className="text-2xl font-black tabular-nums leading-none text-brand-700">
                     {present}
                   </span>
-                  <span className="text-[9px] font-medium text-surface-500">
-                    {toNum(values.firefighters)}+{toNum(values.drivers)}+{toNum(values.divers)}+
-                    {toNum(values.trainers)}
-                  </span>
                 </div>
               </td>
             </tr>
@@ -291,10 +287,7 @@ export function RollCallCard() {
       </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-200 bg-surface-50 px-5 py-2 text-[11px] text-surface-500">
-        <span>
-          Tab أو Enter للانتقال بين الحقول • الموجود = إطفاء و إنقاذ + قائد ومشغل آليات + غواص +
-          تدريب
-        </span>
+        <span>Tab أو Enter للانتقال بين الحقول</span>
         <button
           type="button"
           onClick={() => setDetailsOpen(true)}

@@ -1,93 +1,33 @@
-import { AlertTriangle, LayoutDashboard, Package, Truck, Wrench } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { Gauge, Package, Shield, Truck, Wrench } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
 import { Link } from "react-router-dom";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { toast } from "sonner";
 import { ApiRequestError } from "../api/client";
 import { fetchDashboardStats } from "../api/dashboard";
-import { Badge, vehicleStatusTone } from "../components/Badge";
-import { DashboardSettings } from "../components/DashboardSettings";
-import type { WidgetGroup } from "../components/DashboardSettings";
+import { useAuth } from "../auth/useAuth";
 import { DrillsCard } from "../components/DrillsCard";
 import { NextDrillCard } from "../components/NextDrillCard";
 import { YardLayoutCard } from "../components/YardLayoutCard";
-import { PageHeader } from "../components/PageHeader";
-import { RollCallCard } from "../components/RollCallCard";
+import { DailyTakmeelCard } from "../components/DailyTakmeelCard";
 import { StatCard } from "../components/StatCard";
+import { TrainingWeekCard } from "../components/TrainingWeekCard";
 import type { DashboardStats } from "../types/dashboard";
 
-const STATUS_COLORS: Record<string, string> = {
-  "في الخدمة": "#10b981",
-  "صيانة": "#f59e0b",
-  "خارج الخدمة": "#dc2626",
-};
-
-const WIDGET_GROUPS: WidgetGroup[] = [
-  {
-    title: "بطاقات الإحصاءات",
-    widgets: [
-      { key: "stat.employees", label: "أقرب فرضية / زيارة" },
-      { key: "stat.vehicles", label: "المركبات في الخدمة" },
-      { key: "stat.maintenance", label: "صيانة مفتوحة" },
-      { key: "stat.inventory", label: "أصناف منخفضة" },
-    ],
-  },
-  {
-    title: "الرسوم البيانية",
-    widgets: [
-      { key: "chart.vehicles", label: "حالة المركبات" },
-      { key: "chart.ratings", label: "متوسط التقييمات" },
-      { key: "chart.costs", label: "تكاليف الصيانة" },
-    ],
-  },
-  {
-    title: "التنبيهات",
-    widgets: [
-      { key: "attn.vehicles", label: "مركبات خارج الخدمة" },
-      { key: "attn.stock", label: "مخزون منخفض" },
-    ],
-  },
-];
-
-const ALL_KEYS = WIDGET_GROUPS.flatMap((g) => g.widgets.map((w) => w.key));
-const DEFAULT_VISIBLE: Record<string, boolean> = Object.fromEntries(
-  ALL_KEYS.map((k) => [k, true]),
-);
-const STORAGE_KEY = "markaz:dashboard-visibility";
-
-function loadVisibility(): Record<string, boolean> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_VISIBLE;
-    const parsed = JSON.parse(raw) as Record<string, boolean>;
-    return { ...DEFAULT_VISIBLE, ...parsed };
-  } catch {
-    return DEFAULT_VISIBLE;
-  }
-}
-
 export function DashboardPage() {
+  const { user } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [visible, setVisible] = useState<Record<string, boolean>>(loadVisibility);
+  const [updatedAt, setUpdatedAt] = useState("");
+
+  const isCenter = user?.role === "injaz" || user?.role === "kashef";
+  const centerName = user?.center_name || (isCenter ? `مركز م${user?.number ?? ""}` : "المركز");
 
   useEffect(() => {
     fetchDashboardStats()
       .then((s) => {
         setStats(s);
+        setUpdatedAt(new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }));
         setLoading(false);
       })
       .catch((err) => {
@@ -96,53 +36,13 @@ export function DashboardPage() {
       });
   }, []);
 
-  function toggle(key: string, value: boolean) {
-    setVisible((prev) => {
-      const next = { ...prev, [key]: value };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
-  }
-
-  function reset() {
-    setVisible(DEFAULT_VISIBLE);
-    localStorage.removeItem(STORAGE_KEY);
-  }
-
-  const statVisible = useMemo(
-    () =>
-      ["stat.employees", "stat.vehicles", "stat.maintenance", "stat.inventory"].some(
-        (k) => visible[k],
-      ),
-    [visible],
-  );
-  const chartsVisible = useMemo(
-    () =>
-      ["chart.vehicles", "chart.ratings", "chart.costs"].some((k) => visible[k]),
-    [visible],
-  );
-  const attnVisible = useMemo(
-    () => ["attn.vehicles", "attn.stock"].some((k) => visible[k]),
-    [visible],
-  );
-
   if (loading) {
     return (
       <div className="space-y-5">
-        <PageHeader
-          title="الرئيسية"
-          subtitle="نظرة شاملة على المركز والإحصائيات"
-          icon={LayoutDashboard}
-          iconTone="brand"
-        />
+        <OverviewHeading center={centerName} subtitle="جارٍ تحميل بيانات المركز…" />
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <StatSkeleton key={i} />
-          ))}
-        </section>
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {[0, 1, 2, 3].map((i) => (
-            <ChartSkeleton key={i} />
           ))}
         </section>
       </div>
@@ -152,249 +52,92 @@ export function DashboardPage() {
 
   const inServiceCount = stats.vehicles.by_status["في الخدمة"] ?? 0;
 
-  const vehicleData = Object.entries(stats.vehicles.by_status).map(([name, value]) => ({
-    name,
-    value,
-  }));
-
-  const monthlyAvg = stats.ratings.monthly_average.slice(-6).map((r) => ({
-    period: `${r.year}/${String(r.month).padStart(2, "0")}`,
-    average: r.average,
-  }));
-
-  const monthlyCosts = stats.maintenance.monthly_costs.slice(-6).map((c) => ({
-    period: `${c.year}/${String(c.month).padStart(2, "0")}`,
-    "مركبات": c.vehicle,
-    "مبنى": c.building,
-  }));
-
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="لوحة التحكم"
-        subtitle="نظرة شاملة على المركز والإحصائيات"
-        icon={LayoutDashboard}
-        iconTone="brand"
-        actions={
-          <DashboardSettings
-            groups={WIDGET_GROUPS}
-            visible={visible}
-            onToggle={toggle}
-            onReset={reset}
-          />
-        }
+      <OverviewHeading
+        center={centerName}
+        subtitle={`${updatedAt ? `آخر تحديث ${updatedAt} · ` : ""}جاهزية المركز اليومية`}
       />
 
-      <RollCallCard />
+      {/* التكميل (أعرض) + التدريب جنباً إلى جنب — نسبة 1.35/1 كما في التصميم */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <DailyTakmeelCard />
+        <TrainingWeekCard />
+      </section>
 
       <DrillsCard />
 
       <YardLayoutCard />
 
-      {statVisible ? (
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {visible["stat.employees"] ? <NextDrillCard /> : null}
-          {visible["stat.vehicles"] ? (
-            <StatCard
-              label="المركبات في الخدمة"
-              value={`${inServiceCount} / ${stats.vehicles.total}`}
-              sublabel="جاهزة للاستخدام"
-              icon={Truck}
-              tone="brand"
-            />
-          ) : null}
-          {visible["stat.maintenance"] ? (
-            <StatCard
-              label="صيانة مفتوحة"
-              value={stats.maintenance.open_count}
-              sublabel="قيد التنفيذ أو مجدولة"
-              icon={Wrench}
-              tone={stats.maintenance.open_count > 0 ? "warning" : "neutral"}
-            />
-          ) : null}
-          {visible["stat.inventory"] ? (
-            <StatCard
-              label="أصناف منخفضة المخزون"
-              value={stats.inventory.low_stock.length}
-              sublabel={`من أصل ${stats.inventory.total} صنفاً`}
-              icon={Package}
-              tone={stats.inventory.low_stock.length > 0 ? "danger" : "neutral"}
-            />
-          ) : null}
-        </section>
-      ) : null}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <NextDrillCard />
+        <StatCard
+          label="المركبات في الخدمة"
+          value={`${inServiceCount} / ${stats.vehicles.total}`}
+          sublabel="جاهزة للاستخدام"
+          icon={Truck}
+          tone="brand"
+        />
+        <StatCard
+          label="صيانة مفتوحة"
+          value={stats.maintenance.open_count}
+          sublabel="قيد التنفيذ أو مجدولة"
+          icon={Wrench}
+          tone={stats.maintenance.open_count > 0 ? "warning" : "neutral"}
+        />
+        <StatCard
+          label="أصناف منخفضة المخزون"
+          value={stats.inventory.low_stock.length}
+          sublabel={`من أصل ${stats.inventory.total} صنفاً`}
+          icon={Package}
+          tone={stats.inventory.low_stock.length > 0 ? "danger" : "neutral"}
+        />
+      </section>
 
-      {attnVisible ? (
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {visible["attn.vehicles"] ? (
-            <AttentionCard
-              title="مركبات خارج الخدمة"
-              empty="كل المركبات في الخدمة"
-              items={stats.attention.vehicles_out.map((v) => (
-                <li key={v.id} className="flex items-center justify-between py-2">
-                  <Link
-                    to={`/vehicles/${v.id}`}
-                    className="font-medium text-surface-900 hover:underline"
-                  >
-                    {v.plate_number}
-                  </Link>
-                  <Badge tone={vehicleStatusTone(v.status)}>{v.status}</Badge>
-                </li>
-              ))}
-            />
-          ) : null}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <AttentionCard
+          title="مركبات خارج الخدمة"
+          icon={Truck}
+          emptyDesc="كل المركبات في الخدمة وجاهزة."
+          items={stats.attention.vehicles_out.map((v) => ({
+            id: v.id,
+            name: v.plate_number,
+            detail: v.status,
+            tone: v.status === "صيانة" ? "red" : "amber",
+            to: `/vehicles/${v.id}`,
+          }))}
+        />
 
-          {visible["attn.stock"] ? (
-            <AttentionCard
-              title="مخزون منخفض"
-              empty="كل الأصناف فوق الحد الأدنى"
-              items={stats.attention.low_stock.slice(0, 5).map((i) => (
-                <li key={i.id} className="flex items-center justify-between py-2">
-                  <span className="truncate text-sm text-surface-900">{i.item_name}</span>
-                  <span className="text-xs text-surface-500">
-                    <span className="font-semibold text-red-600">{i.quantity}</span>
-                    {" / "}
-                    {i.min_threshold}
-                  </span>
-                </li>
-              ))}
-            />
-          ) : null}
-        </section>
-      ) : null}
-
-      {chartsVisible ? (
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {visible["chart.vehicles"] ? (
-            <ChartCard title="حالة المركبات">
-              <div className="relative">
-                <ResponsiveContainer width="100%" height={200}>
-                  <PieChart>
-                    <Pie
-                      data={vehicleData}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={55}
-                      outerRadius={85}
-                      paddingAngle={2}
-                    >
-                      {vehicleData.map((entry) => (
-                        <Cell key={entry.name} fill={STATUS_COLORS[entry.name] ?? "#94a3b8"} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                    <Legend verticalAlign="bottom" height={24} />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center -mt-3">
-                  <div className="text-2xl font-bold text-surface-900">{stats.vehicles.total}</div>
-                  <div className="text-xs text-surface-500">مركبة</div>
-                </div>
-              </div>
-            </ChartCard>
-          ) : null}
-
-          {visible["chart.ratings"] ? (
-            <ChartCard title="متوسط التقييمات الشهري">
-              {monthlyAvg.length === 0 ? (
-                <EmptyChart message="لا توجد تقييمات بعد" />
-              ) : (
-                <ResponsiveContainer width="100%" height={200}>
-                  <AreaChart
-                    data={monthlyAvg}
-                    margin={{ top: 10, right: 24, left: 8, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient id="areaRatings" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#1a7a3a" stopOpacity={0.25} />
-                        <stop offset="100%" stopColor="#1a7a3a" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="period" />
-                    <YAxis
-                      domain={[0, 100]}
-                      allowDecimals
-                      width={36}
-                      tickFormatter={(v: number) => v.toFixed(0)}
-                    />
-                    <Tooltip formatter={(v: number) => [`${v} / 100`, "المتوسط"]} />
-                    <Area
-                      type="monotone"
-                      dataKey="average"
-                      stroke="#1a7a3a"
-                      strokeWidth={2}
-                      fill="url(#areaRatings)"
-                      dot={{ r: 3, fill: "#1a7a3a" }}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
-            </ChartCard>
-          ) : null}
-
-          {visible["chart.costs"] ? (
-            <ChartCard title="تكاليف الصيانة (6 أشهر)">
-              {monthlyCosts.length === 0 ? (
-                <EmptyChart message="لا توجد بيانات صيانة" />
-              ) : (
-                <ResponsiveContainer width="100%" height={200}>
-                  <AreaChart data={monthlyCosts}>
-                    <defs>
-                      <linearGradient id="areaVehicles" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#1a7a3a" stopOpacity={0.55} />
-                        <stop offset="100%" stopColor="#1a7a3a" stopOpacity={0.05} />
-                      </linearGradient>
-                      <linearGradient id="areaBuilding" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.55} />
-                        <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.05} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="period" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Area
-                      type="monotone"
-                      dataKey="مركبات"
-                      stackId="1"
-                      stroke="#1a7a3a"
-                      strokeWidth={2}
-                      fill="url(#areaVehicles)"
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="مبنى"
-                      stackId="1"
-                      stroke="#f59e0b"
-                      strokeWidth={2}
-                      fill="url(#areaBuilding)"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              )}
-            </ChartCard>
-          ) : null}
-        </section>
-      ) : null}
+        <AttentionCard
+          title="اسطوانات منخفضة الضغط"
+          icon={Gauge}
+          emptyDesc="كل الاسطوانات ضمن الضغط الآمن."
+          items={(stats.attention.cylinders_low ?? []).slice(0, 5).map((c) => ({
+            id: c.id,
+            name: c.identifier,
+            detail: `${c.pressure_bar} بار`,
+            sub: `${Math.round((c.pressure_bar / 300) * 100)}٪`,
+            tone: c.pressure_bar < 60 ? "red" : "amber",
+          }))}
+        />
+      </section>
     </div>
   );
 }
 
-function ChartCard({ title, children }: { title: string; children: ReactNode }) {
+// عنوان الصفحة (نظام تصميم إنجاز · .page-head): أيقونة درع بمربّع أخضر + عنوان «نظرة عامّة».
+function OverviewHeading({ center, subtitle }: { center: string; subtitle: string }) {
   return (
-    <div className="rounded-2xl border border-surface-300 bg-white p-5 shadow-soft-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift-green hover:border-brand-300">
-      <h3 className="mb-3 text-sm font-semibold text-surface-900">{title}</h3>
-      {children}
-    </div>
-  );
-}
-
-function EmptyChart({ message }: { message: string }) {
-  return (
-    <div className="flex h-[200px] items-center justify-center text-sm text-surface-500">
-      {message}
+    <div className="mb-1 flex items-end justify-between gap-6">
+      <div className="min-w-0">
+        <h1 className="flex items-center gap-2.5 text-[22px] font-bold tracking-tight text-surface-900">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-[#2D6A4F]">
+            <Shield size={20} />
+          </span>
+          <span className="truncate">نظرة عامّة — {center}</span>
+        </h1>
+        <p className="mt-1 truncate text-[12.5px] text-surface-500">{subtitle}</p>
+      </div>
     </div>
   );
 }
@@ -402,7 +145,7 @@ function EmptyChart({ message }: { message: string }) {
 function StatSkeleton() {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-surface-300 bg-white p-5 shadow-soft-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift-green hover:border-brand-300">
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-surface-300" />
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-surface-300 to-surface-500" />
       <div className="animate-pulse space-y-3">
         <div className="h-3 w-20 rounded bg-surface-300" />
         <div className="h-10 w-24 rounded bg-surface-300" />
@@ -412,36 +155,78 @@ function StatSkeleton() {
   );
 }
 
-function ChartSkeleton() {
-  return (
-    <div className="rounded-2xl border border-surface-300 bg-white p-5 shadow-soft-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift-green hover:border-brand-300">
-      <div className="animate-pulse space-y-4">
-        <div className="h-3 w-40 rounded bg-surface-300" />
-        <div className="h-[200px] w-full rounded bg-surface-100" />
-      </div>
-    </div>
-  );
+interface AttnItem {
+  id: number | string;
+  name: string;
+  detail?: string;
+  sub?: string;
+  tone?: "amber" | "red";
+  to?: string;
 }
 
+// لوحة تنبيه (نظام تصميم إنجاز · .alert): شريط علوي حسب الشدّة + أيقونة + عدّاد +
+// قائمة عناصر (نقطة + اسم + تفصيل + ملاحظة)، وحالة خضراء «empty-good» عند الخلوّ.
 function AttentionCard({
   title,
-  empty,
+  icon: Icon,
   items,
+  emptyDesc,
 }: {
   title: string;
-  empty: string;
-  items: ReactNode[];
+  icon: ComponentType<{ size?: number }>;
+  items: AttnItem[];
+  emptyDesc: string;
 }) {
+  const isEmpty = items.length === 0;
   return (
-    <div className="rounded-2xl border border-surface-300 bg-white p-5 shadow-soft-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift-green hover:border-brand-300">
-      <header className="mb-2 flex items-center gap-2">
-        <AlertTriangle size={16} className="text-amber-500" />
-        <h3 className="text-sm font-semibold text-surface-900">{title}</h3>
-      </header>
-      {items.length === 0 ? (
-        <p className="py-3 text-sm text-surface-500">{empty}</p>
+    <div
+      className={`relative overflow-hidden rounded-xl border bg-white p-4 shadow-soft-green ${
+        isEmpty ? "border-[#D7E8DE] bg-gradient-to-b from-[#EAF3EE] to-white" : "border-[#D7E2DB]"
+      }`}
+    >
+      <div className={`absolute inset-x-0 top-0 h-0.5 ${isEmpty ? "bg-[#52B788]" : "bg-[#C77D2E]"}`} />
+      <div className="mb-2.5 flex items-center gap-2.5">
+        <span
+          className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg ${
+            isEmpty ? "bg-[#2D6A4F] text-white" : "bg-[#F8E8D3] text-[#C77D2E]"
+          }`}
+        >
+          <Icon size={16} />
+        </span>
+        <h4 className="text-[13.5px] font-bold text-[#1C2B25]">{title}</h4>
+        {!isEmpty ? (
+          <span className="ms-auto text-[22px] font-bold leading-none tabular-nums text-[#C77D2E]">
+            {items.length.toLocaleString("ar-EG")}
+          </span>
+        ) : null}
+      </div>
+
+      {isEmpty ? (
+        <p className="text-[12.5px] leading-relaxed text-[#1B4332]">{emptyDesc}</p>
       ) : (
-        <ul className="divide-y divide-surface-100">{items}</ul>
+        <ul className="flex flex-col gap-1.5">
+          {items.map((it) => (
+            <li
+              key={it.id}
+              className="flex items-center gap-2 rounded-md border border-[#D7E2DB] bg-[#FAFCFB] px-3 py-1.5 text-[12.5px] text-[#3C4D45]"
+            >
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${it.tone === "red" ? "bg-[#A4373A]" : "bg-[#C77D2E]"}`}
+              />
+              <span className="min-w-0 flex-1 truncate">
+                {it.to ? (
+                  <Link to={it.to} className="font-semibold text-[#1C2B25] hover:underline">
+                    {it.name}
+                  </Link>
+                ) : (
+                  <b className="font-semibold text-[#1C2B25]">{it.name}</b>
+                )}
+                {it.detail ? <span> — {it.detail}</span> : null}
+              </span>
+              {it.sub ? <span className="shrink-0 text-[11.5px] text-[#6A7A72]">{it.sub}</span> : null}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

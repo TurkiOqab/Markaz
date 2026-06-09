@@ -34,7 +34,7 @@ describe("CompletionPanel", () => {
       at(10, 0),
     );
     render(<CompletionPanel view={v} dateLabel="الأحد ١٧ مايو" />);
-    expect(screen.getByText("جميع المراكز أكملت اليوم")).toBeInTheDocument();
+    expect(screen.getByText("تم رفع تكميل المراكز")).toBeInTheDocument();
   });
 
   it("renders the empty message when no centers", () => {

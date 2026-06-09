@@ -1,130 +1,55 @@
 import {
   AlertTriangle,
-  Ambulance,
-  Anchor,
-  ArrowUpToLine,
+  ArrowLeft,
   Calendar,
-  CheckCircle2,
-  ClipboardCheck,
-  Construction,
-  Crown,
-  Droplet,
-  Flame,
-  LifeBuoy,
-  Lightbulb,
-  Mountain,
-  Package,
-  Ship,
-  Siren,
+  Plus,
+  Search,
+  ShieldCheck,
   Truck,
-  User,
+  User as UserIcon,
   Wrench,
-  Zap,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { ApiRequestError } from "../../api/client";
 import { fetchDashboardStats } from "../../api/dashboard";
 import { listVehicles } from "../../api/vehicles";
 import { Button } from "../../components/Button";
-import { EmptyState } from "../../components/EmptyState";
 import { Loader } from "../../components/Loader";
-import { PageHeader } from "../../components/PageHeader";
-import { SelectField } from "../../components/SelectField";
-import { StatCard } from "../../components/StatCard";
-import { TextField } from "../../components/TextField";
-import { VEHICLE_STATUSES, VEHICLE_TYPES } from "../../constants/enums";
+import {
+  VEHICLE_STATUS_OPTIONS,
+  VehicleIcon,
+  saudiPlateParts,
+  statusKey,
+  statusLabel,
+  typeCategory,
+  typeChipLabel,
+} from "./vehicleVisuals";
+import { VEHICLE_TYPES } from "../../constants/enums";
 import type { DashboardStats } from "../../types/dashboard";
-import type {
-  InspectionResult,
-  VehicleStatus,
-  VehicleSummary,
-  VehicleType,
-} from "../../types/models";
+import type { VehicleSummary } from "../../types/models";
 
-const PAGE_SIZE = 12;
-
-const TYPE_ICON: Record<VehicleType, LucideIcon> = {
-  "كوماندر(مزدوجة)": Truck,
-  "بروبلين": Flame,
-  "ونش": Anchor,
-  "عربة الانارة": Lightbulb,
-  "جيب التدخل السريع": Zap,
-  "اسعاف": Ambulance,
-  "شاص الاطفاء في المواقع الجبلية": Mountain,
-  "صهريج": Droplet,
-  "سيارة الأنذار": Siren,
-  "قارب": Ship,
-  "سيارة السلالم": ArrowUpToLine,
-  "عربة الشيول": Construction,
-  // Legacy types — kept so existing DB rows still render with a sensible icon.
-  "إطفاء": Truck,
-  "إسعاف": Ambulance,
-  "سلم": Truck,
-  "قيادة": Crown,
-  "إنقاذ": LifeBuoy,
-};
-
-function statusTone(s: VehicleStatus): {
-  stripe: string;
-  badgeBg: string;
-  badgeText: string;
-  ring: string;
-} {
-  if (s === "في الخدمة")
-    return {
-      stripe: "bg-brand-600",
-      badgeBg: "bg-brand-50",
-      badgeText: "text-brand-700",
-      ring: "ring-brand-200",
-    };
-  if (s === "صيانة")
-    return {
-      stripe: "bg-amber-500",
-      badgeBg: "bg-amber-50",
-      badgeText: "text-amber-700",
-      ring: "ring-amber-200",
-    };
-  return {
-    stripe: "bg-red-600",
-    badgeBg: "bg-red-50",
-    badgeText: "text-red-700",
-    ring: "ring-red-200",
-  };
-}
-
-function inspectionTone(r: InspectionResult): { text: string; bg: string } {
-  if (r === "ناجح") return { text: "text-brand-700", bg: "bg-brand-50" };
-  if (r === "يحتاج صيانة") return { text: "text-amber-700", bg: "bg-amber-50" };
-  return { text: "text-red-700", bg: "bg-red-50" };
-}
+const PAGE_SIZE = 24;
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("ar-EG", {
     year: "numeric",
-    month: "short",
+    month: "2-digit",
     day: "2-digit",
   });
 }
 
-function daysAgo(iso: string): number {
-  const ms = Date.now() - new Date(iso).getTime();
-  return Math.max(0, Math.floor(ms / (1000 * 60 * 60 * 24)));
-}
-
 export function VehiclesListPage() {
   const [vehicles, setVehicles] = useState<VehicleSummary[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
   const [stats, setStats] = useState<DashboardStats["vehicles"] | null>(null);
+  const [loading, setLoading] = useState(true);
 
+  // Filters (client-side once page is loaded)
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
-
-  const [loading, setLoading] = useState(true);
+  const [line, setLine] = useState("");
 
   useEffect(() => {
     fetchDashboardStats()
@@ -135,365 +60,383 @@ export function VehiclesListPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await listVehicles({
-        q: q || undefined,
-        type: (type || undefined) as VehicleSummary["type"] | undefined,
-        status: (status || undefined) as VehicleSummary["status"] | undefined,
-        page,
-        page_size: PAGE_SIZE,
-      });
+      const res = await listVehicles({ page: 1, page_size: PAGE_SIZE });
       setVehicles(res.items);
-      setTotal(res.total);
     } catch (err) {
       toast.error(err instanceof ApiRequestError ? err.message : "تعذر تحميل المركبات");
     } finally {
       setLoading(false);
     }
-  }, [q, type, status, page]);
+  }, []);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return vehicles.filter((v) => {
+      if (type && v.type !== type) return false;
+      if (status && v.status !== status) return false;
+      if (line && v.line !== line) return false;
+      if (needle) {
+        if (
+          !v.plate_number.toLowerCase().includes(needle) &&
+          !v.type.toLowerCase().includes(needle) &&
+          !(v.driver_name ?? "").toLowerCase().includes(needle)
+        )
+          return false;
+      }
+      return true;
+    });
+  }, [vehicles, q, type, status, line]);
 
+  // Group filtered by line for the two sections (الأول + الثاني)
+  const groupedByLine = useMemo(() => {
+    const first = filtered.filter((v) => v.line === "الأول");
+    const second = filtered.filter((v) => v.line === "الثاني");
+    return { first, second };
+  }, [filtered]);
+
+  const total = stats?.total ?? 0;
   const inService = stats?.by_status?.["في الخدمة"] ?? 0;
   const maintenance = stats?.by_status?.["صيانة"] ?? 0;
   const outOfService = stats?.by_status?.["خارج الخدمة"] ?? 0;
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="المركبات"
-        subtitle="إدارة المركبات والصيانة والفحوصات"
-        icon={Truck}
-        iconTone="amber"
-        actions={
-          <Link to="/vehicles/new">
-            <Button>إضافة مركبة</Button>
-          </Link>
-        }
-      />
+    <div className="space-y-5">
+      {/* Page heading */}
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-3 text-[22px] font-extrabold tracking-tight text-surface-900">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-50 text-brand-500">
+              <Truck size={20} />
+            </span>
+            المركبات
+          </h1>
+          <p className="mt-1 text-[12.5px] text-surface-500">
+            إدارة جاهزية المركبات · الصيانة · الفحوص الفنية · العهدة
+          </p>
+        </div>
+        <Link to="/vehicles/new">
+          <Button>
+            <Plus size={14} /> إضافة مركبة
+          </Button>
+        </Link>
+      </header>
 
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="إجمالي المركبات" value={stats?.total ?? "—"} icon={Truck} tone="brand" />
-        <StatCard label="في الخدمة" value={inService} icon={CheckCircle2} tone="neutral" />
-        <StatCard label="في الصيانة" value={maintenance} icon={Wrench} tone="warning" />
-        <StatCard label="خارج الخدمة" value={outOfService} icon={AlertTriangle} tone="danger" />
+      {/* Stat cards (4) — total / ready / broken / maint with colored top stripe */}
+      <section className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <StatTile tone="total"  label="إجمالي المركبات" value={total}         icon={Truck} />
+        <StatTile tone="ready"  label="جاهزة للعمل"     value={inService}     icon={ShieldCheck} />
+        <StatTile tone="broken" label="عطلانة"          value={outOfService}  icon={AlertTriangle} />
+        <StatTile tone="maint"  label="في الصيانة"      value={maintenance}   icon={Wrench} />
       </section>
 
-      <section className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <TextField
-          label="بحث برقم اللوحة"
-          value={q}
-          onChange={(e) => {
-            setPage(1);
-            setQ(e.target.value);
-          }}
-          placeholder="..."
-        />
-        <SelectField
+      {/* Filter bar */}
+      <section className="flex flex-wrap items-center gap-2.5">
+        <div className="flex h-10 min-w-[240px] max-w-sm flex-1 items-center gap-2 rounded-lg border border-surface-300 bg-white px-3">
+          <Search size={14} className="text-surface-500" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="ابحث بالرقم أو اللوحة أو السائق…"
+            className="w-full border-0 bg-transparent text-sm text-surface-900 placeholder:text-surface-400 focus:outline-none"
+          />
+        </div>
+        <FilterSelect
           label="النوع"
           value={type}
-          onChange={(e) => {
-            setPage(1);
-            setType(e.target.value);
-          }}
-          placeholder="كل الأنواع"
-          options={VEHICLE_TYPES.map((t) => ({ value: t, label: t }))}
+          onChange={setType}
+          options={[{ value: "", label: "كل الأنواع" }, ...VEHICLE_TYPES.map((t) => ({ value: t, label: t }))]}
         />
-        <SelectField
+        <FilterSelect
           label="الحالة"
           value={status}
-          onChange={(e) => {
-            setPage(1);
-            setStatus(e.target.value);
-          }}
-          placeholder="كل الحالات"
-          options={VEHICLE_STATUSES.map((s) => ({ value: s, label: s }))}
+          onChange={setStatus}
+          options={[{ value: "", label: "كل الحالات" }, ...VEHICLE_STATUS_OPTIONS]}
         />
+        <FilterSelect
+          label="الخط"
+          value={line}
+          onChange={setLine}
+          options={[
+            { value: "", label: "كل الخطوط" },
+            { value: "الأول", label: "الخط الأول" },
+            { value: "الثاني", label: "الخط الثاني" },
+          ]}
+        />
+        <span className="ms-auto text-xs text-surface-500">
+          عرض <b className="text-surface-900">{filtered.length}</b> من{" "}
+          <b className="text-surface-900">{vehicles.length}</b>
+        </span>
       </section>
 
       {loading ? (
         <Loader />
-      ) : vehicles.length === 0 ? (
-        <div className="rounded-2xl border border-surface-300 bg-white">
-          <EmptyState
-            icon={Truck}
-            title="لا توجد مركبات"
-            description="لم يتم العثور على نتائج، أو لم يتم إضافة مركبة بعد."
-            action={
-              <Link to="/vehicles/new">
-                <Button>إضافة أول مركبة</Button>
-              </Link>
-            }
-          />
+      ) : filtered.length === 0 ? (
+        <div className="rounded-xl border border-surface-300 bg-white px-6 py-14 text-center shadow-soft-green">
+          <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-500">
+            <Truck size={28} />
+          </div>
+          <h3 className="text-base font-bold text-surface-900">لا توجد مركبات مطابقة</h3>
+          <p className="mt-1 text-sm text-surface-500">جرّب تخفيف الفلاتر، أو أضف مركبة جديدة.</p>
+          <div className="mt-4">
+            <Link to="/vehicles/new">
+              <Button>
+                <Plus size={14} /> إضافة مركبة
+              </Button>
+            </Link>
+          </div>
         </div>
       ) : (
-        <>
+        <div className="space-y-5">
           <LineSection
-            title="الخط الأول"
-            subtitle="مركبات الاستجابة الأولى"
-            vehicles={vehicles.filter((v) => v.line === "الأول")}
-            stripe="bg-brand-600"
-            badgeBg="bg-brand-50"
-            badgeText="text-brand-700"
+            title="الخط الأول · الاستجابة الأولى"
+            vehicles={groupedByLine.first}
           />
           <LineSection
-            title="الخط الثاني"
-            subtitle="مركبات الإسناد والاحتياط"
-            vehicles={vehicles.filter((v) => v.line === "الثاني")}
-            stripe="bg-blue-600"
-            badgeBg="bg-blue-50"
-            badgeText="text-blue-700"
+            title="الخط الثاني · الإسناد"
+            vehicles={groupedByLine.second}
           />
-        </>
+        </div>
       )}
-
-      {total > PAGE_SIZE ? (
-        <footer className="flex items-center justify-between">
-          <p className="text-sm text-surface-500">
-            صفحة {page} من {totalPages} — إجمالي {total}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="secondary"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              السابق
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            >
-              التالي
-            </Button>
-          </div>
-        </footer>
-      ) : null}
     </div>
   );
 }
 
+// ─────────────────────────────────────────────────────────────
+// Components
+// ─────────────────────────────────────────────────────────────
+
+function StatTile({
+  tone,
+  label,
+  value,
+  icon: Icon,
+}: {
+  tone: "total" | "ready" | "broken" | "maint";
+  label: string;
+  value: number | string;
+  icon: typeof Truck;
+}) {
+  const iconCls =
+    tone === "broken"
+      ? "bg-amber-50 text-amber-500"
+      : tone === "maint"
+        ? "bg-red-50 text-red-500"
+        : tone === "ready"
+          ? "bg-brand-50 text-brand-400"
+          : "bg-brand-50 text-brand-500";
+  const valueCls =
+    tone === "broken" ? "text-amber-500" : tone === "maint" ? "text-red-500" : "text-surface-900";
+  return (
+    <article className="relative flex items-center gap-3.5 overflow-hidden rounded-xl border border-surface-300 bg-white px-5 py-4 shadow-soft-green transition-all hover:-translate-y-0.5 hover:shadow-lift-green">
+      <span className={`veh-stat-strip ${tone}`} aria-hidden />
+      <div className={`grid h-[46px] w-[46px] flex-none place-items-center rounded-[11px] ${iconCls}`}>
+        <Icon size={22} />
+      </div>
+      <div className="min-w-0">
+        <div className="mb-1 text-xs font-medium text-surface-500">{label}</div>
+        <div className={`font-display text-[30px] font-extrabold leading-none tabular-nums tracking-tight ${valueCls}`}>
+          {value}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <div className="flex h-10 items-center gap-1.5 rounded-lg border border-surface-300 bg-white px-3">
+      <span className="text-[11px] font-medium text-surface-500">{label}:</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="cursor-pointer border-0 bg-transparent text-sm font-medium text-surface-900 focus:outline-none"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function LineSection({ title, vehicles }: { title: string; vehicles: VehicleSummary[] }) {
+  if (vehicles.length === 0) return null;
+  const ready = vehicles.filter((v) => v.status === "في الخدمة").length;
+  const broken = vehicles.filter((v) => v.status === "خارج الخدمة").length;
+  const maint = vehicles.filter((v) => v.status === "صيانة").length;
+  return (
+    <section className="space-y-3">
+      <header className="flex items-center justify-between px-0.5">
+        <h2 className="font-display flex items-center gap-2.5 text-[14px] font-bold text-surface-700">
+          <span className="h-[18px] w-1 rounded-sm bg-[#B08D57]" aria-hidden />
+          {title}
+        </h2>
+        <span className="text-[11.5px] text-surface-500">
+          <b className="text-surface-700 font-bold">{vehicles.length}</b> مركبات
+          {" · "}
+          <b className="text-surface-700 font-bold">{ready}</b> جاهزة
+          {broken > 0 ? (
+            <>
+              {" · "}
+              <b className="text-surface-700 font-bold">{broken}</b> عطلانة
+            </>
+          ) : null}
+          {maint > 0 ? (
+            <>
+              {" · "}
+              <b className="text-surface-700 font-bold">{maint}</b> في الصيانة
+            </>
+          ) : null}
+        </span>
+      </header>
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        {vehicles.map((v) => (
+          <VehicleCard key={v.id} v={v} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function VehicleCard({ v }: { v: VehicleSummary }) {
-  const tone = statusTone(v.status);
-  const Icon = TYPE_ICON[v.type] ?? Truck;
-  const photoUrl = v.photo_path ? `/uploads/${v.photo_path}` : null;
+  const sk = statusKey(v.status);
+  const cat = typeCategory(v.type);
   return (
     <Link
       to={`/vehicles/${v.id}`}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-surface-300 bg-white shadow-soft-green ring-1 ring-inset transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift-green ${tone.ring}`}
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-surface-300 bg-white shadow-soft-green transition-all hover:-translate-y-0.5 hover:border-surface-300 hover:shadow-lift-green"
     >
-      {/* status stripe */}
-      <div className={`h-[3px] ${tone.stripe}`} />
+      {/* Status stripe (3px) */}
+      <span className={`absolute inset-x-0 top-0 z-10 h-[3px] veh-card-strip ${sk}`} aria-hidden />
+      {/* Status tag (top-end corner) */}
+      <span className={`veh-status-tag ${sk} absolute end-4 top-3.5 z-10`}>
+        <span className="d" /> {statusLabel(v.status)}
+      </span>
 
-      {/* banner photo */}
-      <div className="relative h-40 w-full overflow-hidden bg-surface-100">
-        {photoUrl ? (
-          <img
-            src={photoUrl}
-            alt=""
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-surface-400">
-            <Icon size={56} />
+      {/* Top — icon + identity */}
+      <div className="relative flex items-stretch gap-3 border-b border-dashed border-surface-300 px-4 pb-3 pt-3.5">
+        <div className={`veh-icon-box size-md ${sk} flex-none`}>
+          <VehicleIcon type={v.type} size={32} />
+        </div>
+        <div className="min-w-0 flex-1 ps-2 pe-20">
+          <div className="font-display truncate text-[18px] font-bold leading-tight text-surface-900">
+            {v.type}
           </div>
-        )}
-        {/* status badge */}
-        <div
-          className={`absolute left-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${tone.badgeBg} ${tone.badgeText} ${tone.ring}`}
-        >
-          {v.status}
+          <div className="mt-1 inline-flex items-center gap-1.5 text-[12px] text-surface-500">
+            <span className={`veh-type-chip ${cat}`}>{typeChipLabel(cat)}</span>
+            <span className="truncate">الخط {v.line}</span>
+          </div>
         </div>
       </div>
 
-      {/* identity */}
-      <div className="p-4">
-        <div className="flex items-center gap-2">
-          <Icon size={16} className="shrink-0 text-surface-700" />
-          <h3 className="truncate text-sm font-black text-surface-900 group-hover:text-brand-700">
-            {v.type}
-          </h3>
+      {/* Saudi plate */}
+      <div className="px-4 pb-1 pt-3.5">
+        <SaudiPlate plate={v.plate_number} size="sm" />
+      </div>
+
+      {/* Body — meta + footer */}
+      <div className="flex flex-col gap-2.5 px-4 pb-3.5 pt-3">
+        <div className="grid grid-cols-2 gap-2 rounded-lg border border-surface-300 bg-[#FAFCFB] px-3 py-2.5">
+          <Meta
+            icon={<UserIcon size={11} />}
+            label="السائق"
+            value={v.driver_name ?? "— لم يُسند"}
+            muted={!v.driver_name}
+          />
+          <Meta
+            icon={<Calendar size={11} />}
+            label="آخر فحص"
+            value={v.last_inspection_date ? formatDate(v.last_inspection_date) : "—"}
+            muted={!v.last_inspection_date}
+          />
         </div>
-
-        <PlateBoxes plate={v.plate_number} className="mt-2" />
-
-        <div className="mt-3 flex items-center gap-2 text-xs text-surface-700">
-          <User size={12} className="shrink-0 text-surface-500" />
-          <span className="truncate">
-            {v.driver_name ? v.driver_name : <span className="text-surface-500">بدون سائق</span>}
+        <div className="flex items-center justify-between gap-2 text-[11.5px] text-surface-500">
+          <span className="inline-flex items-center gap-1.5">
+            <Wrench size={11} className="text-surface-500" />
+            {v.open_maintenance_count > 0 ? (
+              <>
+                صيانة مفتوحة{" "}
+                <b className="text-surface-700 font-semibold">{v.open_maintenance_count}</b>
+              </>
+            ) : (
+              <>لا صيانة مفتوحة</>
+            )}
+          </span>
+          <span className="inline-flex items-center gap-1 font-semibold text-brand-500">
+            التفاصيل
+            <ArrowLeft
+              size={12}
+              className="transition-transform group-hover:-translate-x-0.5"
+            />
           </span>
         </div>
-
-        {/* stats strip */}
-        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-surface-200 pt-3 text-center">
-          <Stat
-            icon={Package}
-            label="تجهيزات"
-            value={v.equipment_count}
-            tone="neutral"
-          />
-          <Stat
-            icon={Wrench}
-            label="صيانة مفتوحة"
-            value={v.open_maintenance_count}
-            tone={v.open_maintenance_count > 0 ? "amber" : "neutral"}
-          />
-          <Stat
-            icon={ClipboardCheck}
-            label="آخر فحص"
-            value={
-              v.last_inspection_date ? `${daysAgo(v.last_inspection_date)} يوم` : "—"
-            }
-            tone={
-              v.last_inspection_result
-                ? v.last_inspection_result === "ناجح"
-                  ? "brand"
-                  : v.last_inspection_result === "يحتاج صيانة"
-                    ? "amber"
-                    : "danger"
-                : "neutral"
-            }
-          />
-        </div>
-
-        {/* last inspection detail row */}
-        {v.last_inspection_date ? (
-          <div className="mt-3 flex items-center justify-between rounded-xl border border-surface-200 bg-surface-50 px-3 py-2 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 text-surface-700">
-              <Calendar size={11} />
-              {formatDate(v.last_inspection_date)}
-            </span>
-            {v.last_inspection_result ? (
-              <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 font-bold ${inspectionTone(v.last_inspection_result).bg} ${inspectionTone(v.last_inspection_result).text}`}
-              >
-                {v.last_inspection_result}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
       </div>
     </Link>
   );
 }
 
-function Stat({
-  icon: Icon,
+function Meta({
+  icon,
   label,
   value,
-  tone,
+  muted = false,
 }: {
-  icon: LucideIcon;
+  icon: React.ReactNode;
   label: string;
-  value: number | string;
-  tone: "neutral" | "brand" | "amber" | "danger";
+  value: string;
+  muted?: boolean;
 }) {
-  const toneCls =
-    tone === "brand"
-      ? "text-brand-700"
-      : tone === "amber"
-        ? "text-amber-700"
-        : tone === "danger"
-          ? "text-red-700"
-          : "text-surface-900";
   return (
-    <div>
-      <div className={`flex items-center justify-center gap-1 ${toneCls}`}>
-        <Icon size={12} />
-        <span className="text-base font-black tabular-nums leading-none">{value}</span>
-      </div>
-      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-surface-500">
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="inline-flex items-center gap-1.5 text-[10.5px] text-surface-500">
+        <span className="text-surface-500">{icon}</span>
         {label}
-      </p>
+      </span>
+      <span
+        className={`font-display truncate text-[13px] font-semibold ${
+          muted ? "text-surface-500" : "text-surface-700"
+        }`}
+      >
+        {value}
+      </span>
     </div>
   );
 }
 
-/**
- * Renders the plate number as separate character boxes — 3 letter slots and
- * 4 digit slots, matching the standard Saudi plate format. Letters pull from
- * Arabic + Latin ranges; missing characters render as empty slots so the
- * layout stays stable.
- */
-function PlateBoxes({
-  plate,
-  className = "",
-}: {
-  plate: string;
-  className?: string;
-}) {
-  const chars = Array.from(plate);
-  const letters = chars.filter((c) => /[\p{L}]/u.test(c)).slice(0, 3);
-  const digits = chars.filter((c) => /\d/.test(c)).slice(0, 4);
-  while (letters.length < 3) letters.push("");
-  while (digits.length < 4) digits.push("");
-  return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <PlateGroup chars={letters} />
-      <PlateGroup chars={digits} mono />
-    </div>
-  );
-}
+// ─────────────────────────────────────────────────────────────
+// Saudi plate component (3 letters + 4 digits, ar + en rows)
+// ─────────────────────────────────────────────────────────────
 
-function PlateGroup({ chars, mono = false }: { chars: string[]; mono?: boolean }) {
+export function SaudiPlate({ plate, size = "sm" }: { plate: string; size?: "sm" | "lg" }) {
+  const { lettersAr, lettersEn, digitsAr, digitsEn } = saudiPlateParts(plate);
   return (
-    <div className="flex gap-0.5">
-      {chars.map((c, i) => (
-        <span
-          key={i}
-          className={`flex h-6 w-6 items-center justify-center rounded-md border border-surface-300 bg-white text-[12px] font-black text-surface-900 shadow-[inset_0_-1px_0_rgba(0,0,0,0.04)] ${mono ? "tabular-nums" : ""}`}
-        >
-          {c || " "}
-        </span>
-      ))}
+    <div className={`saudi-plate size-${size}`}>
+      {/* DOM order: letters row, then digits row. In RTL grid columns: first col = end-side (right). */}
+      <div className="pl-row">
+        <div className="pl-ar">{lettersAr}</div>
+        <div className="pl-en">{lettersEn}</div>
+      </div>
+      <div className="pl-row">
+        <div className="pl-ar">{digitsAr}</div>
+        <div className="pl-en">{digitsEn}</div>
+      </div>
     </div>
-  );
-}
-
-function LineSection({
-  title,
-  subtitle,
-  vehicles,
-  stripe,
-  badgeBg,
-  badgeText,
-}: {
-  title: string;
-  subtitle: string;
-  vehicles: VehicleSummary[];
-  stripe: string;
-  badgeBg: string;
-  badgeText: string;
-}) {
-  return (
-    <section className="space-y-4">
-      <header className="flex items-center gap-3">
-        <span className={`h-7 w-1 rounded-full ${stripe}`} aria-hidden />
-        <div className="flex flex-1 items-baseline gap-3">
-          <h2 className="text-lg font-extrabold text-surface-900">{title}</h2>
-          <span
-            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${badgeBg} ${badgeText}`}
-          >
-            {vehicles.length} مركبة
-          </span>
-          <span className="hidden text-xs text-surface-500 md:inline">{subtitle}</span>
-        </div>
-      </header>
-      {vehicles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-surface-300 bg-white px-4 py-8 text-center text-xs text-surface-500">
-          لا توجد مركبات في هذا الخط ضمن المرشحات الحالية
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {vehicles.map((v) => (
-            <VehicleCard key={v.id} v={v} />
-          ))}
-        </div>
-      )}
-    </section>
   );
 }

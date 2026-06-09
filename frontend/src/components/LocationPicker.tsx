@@ -1,5 +1,5 @@
 import L from "../lib/leaflet";
-import { MapPin } from "lucide-react";
+import { Crosshair, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "./Button";
@@ -97,6 +97,37 @@ export function LocationPicker({ open, onClose, initialLat, initialLng, onConfir
     };
   }, [open, initialLat, initialLng]);
 
+  function useGeolocation() {
+    if (!navigator.geolocation) {
+      toast.error("المتصفح لا يدعم تحديد الموقع");
+      return;
+    }
+    toast.info("جارِ تحديد الموقع...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setLat(latitude.toFixed(6));
+        setLng(longitude.toFixed(6));
+        if (mapRef.current) {
+          mapRef.current.setView([latitude, longitude], 16);
+          if (markerRef.current) {
+            markerRef.current.setLatLng([latitude, longitude]);
+          } else {
+            markerRef.current = L.marker([latitude, longitude], {
+              icon: markerIcon,
+              draggable: true,
+            }).addTo(mapRef.current);
+          }
+        }
+        toast.success("تم تحديد الموقع الحالي");
+      },
+      (err) => {
+        toast.error(`تعذر الحصول على الموقع: ${err.message}`);
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  }
+
   function applyManualCoords() {
     const ln = Number(lng);
     const lt = Number(lat);
@@ -146,8 +177,12 @@ export function LocationPicker({ open, onClose, initialLat, initialLng, onConfir
     >
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" onClick={useGeolocation}>
+            <Crosshair size={16} />
+            استخدام موقعي الحالي
+          </Button>
           <span className="text-xs text-surface-500">
-            اضغط على الخريطة لتحديد الموقع، أو اسحب العلامة لضبطها بدقة
+            أو اضغط على الخريطة لتحديد الموقع، أو اسحب العلامة لضبطها بدقة
           </span>
         </div>
 

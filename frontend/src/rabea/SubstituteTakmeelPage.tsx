@@ -1,12 +1,25 @@
-import { ArrowRight, ClipboardList } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, CheckCircle2, ClipboardList, Plus, UserPlus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { today } from "../lib/clock";
+import { toast } from "sonner";
+import { listEmployees } from "../api/employees";
+import { createProxy, listProxies, notifyProxiesChanged } from "../api/proxies";
+import { getRabeaCenters, submitSubstituteTakmeel } from "../api/rabea";
+import type { RabeaCenter } from "../api/rabea";
+import { listTeams } from "../api/teams";
+import { listVehicles } from "../api/vehicles";
+import { useAuth } from "../auth/useAuth";
+import { ApiRequestError } from "../api/client";
+import { TakmeelWizard } from "../components/DailyTakmeelCard";
+import type { TakmeelResult } from "../components/DailyTakmeelCard";
 import { InjazAuraBackdrop } from "../components/InjazAuraBackdrop";
-import type { CenterTakmeel } from "./takmeelMock";
+import { Modal } from "../components/Modal";
+import { SelectField } from "../components/SelectField";
+import { TextField } from "../components/TextField";
+import { todayIso, today } from "../lib/clock";
+import type { EmployeeSummary, Proxy, Team, VehicleSummary } from "../types/models";
 import { isRabeaMode } from "./rabeaSession";
-import { getPendingCenters, saveSubstituteTakmeel } from "./rabeaTakmeelStore";
-import type { SubstituteFields } from "./rabeaTakmeelStore";
+import { OperationsStickyHeader } from "./welcome/OperationsStickyHeader";
 
 const AR = "٠١٢٣٤٥٦٧٨٩";
 const ar = (s: string | number) => String(s).replace(/\d/g, (d) => AR[Number(d)]);
@@ -15,91 +28,122 @@ const MONTHS = [
   "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
   "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
 ];
-const pad = (n: number) => String(n).padStart(2, "0");
 function longDate(d: Date) {
   return `${DAYS[d.getDay()]} ${ar(d.getDate())} ${MONTHS[d.getMonth()]} ${ar(d.getFullYear())}`;
 }
-function clock(d: Date) {
-  const h = d.getHours() % 12 || 12;
-  const s = d.getHours() >= 12 ? "م" : "ص";
-  return `${ar(pad(h))}:${ar(pad(d.getMinutes()))} ${s}`;
-}
-
-const TEAMS = ["أ", "ب", "ج"] as const;
-const NUMERIC: { key: keyof SubstituteFields; label: string }[] = [
-  { key: "totalForce", label: "القوة الكاملة" },
-  { key: "firefighters", label: "الإطفاء" },
-  { key: "drivers", label: "السائقين" },
-  { key: "rescue", label: "الإنقاذ" },
-  { key: "divers", label: "الغواصين" },
-  { key: "trainers", label: "المدربين" },
-  { key: "onMission", label: "المهمة" },
-  { key: "absent", label: "الغياب" },
-  { key: "suspended", label: "الموقوفين" },
-  { key: "catering", label: "الإعاشة" },
-];
-
-type Values = Record<keyof SubstituteFields, string>;
-const EMPTY_VALUES = Object.fromEntries(
-  NUMERIC.map((f) => [f.key, ""]),
-) as Values;
 
 const PANEL =
   "rounded-[22px] border border-[rgba(245,241,230,.16)] bg-[linear-gradient(180deg,rgba(245,241,230,.04),rgba(245,241,230,.02)),rgba(6,26,16,.55)] p-[22px] shadow-[0_30px_80px_-30px_rgba(0,0,0,.55),inset_0_1px_0_rgba(245,241,230,.06)] backdrop-blur-[8px]";
 const GOLD_BTN =
-  "group inline-flex items-center gap-2.5 rounded-full bg-injaz-gold-soft px-8 py-[16px] text-[15px] font-semibold tracking-wide text-[#0d3a24] shadow-[0_12px_32px_rgba(232,217,184,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_18px_44px_rgba(232,217,184,0.28)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-injaz-gold-soft disabled:hover:shadow-[0_12px_32px_rgba(232,217,184,0.18)]";
+  "group inline-flex items-center gap-2.5 rounded-full bg-injaz-gold-soft px-7 py-[14px] text-[15px] font-semibold tracking-wide text-[#0d3a24] shadow-[0_12px_32px_rgba(232,217,184,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50";
 const GHOST_BTN =
-  "inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-6 py-[16px] text-[14px] font-semibold text-white/85 transition-colors hover:bg-white/10";
+  "inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-6 py-[14px] text-[14px] font-semibold text-white/85 transition-colors hover:bg-white/10";
+
+function centerLabel(c: RabeaCenter): string {
+  const call = c.call_sign || (c.number != null ? `إنجاز ${c.number}` : c.username);
+  return c.center_name ? `${c.center_name} (${call})` : call;
+}
 
 export function SubstituteTakmeelPage() {
   const navigate = useNavigate();
-  const [selected, setSelected] = useState<CenterTakmeel | null>(null);
-  const [team, setTeam] = useState("");
-  const [values, setValues] = useState<Values>({ ...EMPTY_VALUES });
-  const [note, setNote] = useState("");
-  const [c1, setC1] = useState(false);
-  const [c2, setC2] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const { user } = useAuth();
+  const [pending, setPending] = useState<RabeaCenter[] | null>(null);
+  const [selected, setSelected] = useState<RabeaCenter | null>(null);
+  // selected center's real data for the wizard
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [employees, setEmployees] = useState<EmployeeSummary[]>([]);
+  const [vehicles, setVehicles] = useState<VehicleSummary[]>([]);
+  const [proxies, setProxies] = useState<Proxy[]>([]);
+  const [loadingData, setLoadingData] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [proxyOpen, setProxyOpen] = useState(false);
+  const [pendingResult, setPendingResult] = useState<TakmeelResult | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  if (!isRabeaMode()) {
-    return <Navigate to="/login" replace />;
+  const isRealRabea = user?.role === "rabea";
+  const rabeaLabel = user?.call_sign || (user?.number != null ? `ربيع ${user.number}` : "ربيع");
+
+  useEffect(() => {
+    getRabeaCenters()
+      .then((r) => setPending(r.items.filter((c) => !c.submitted)))
+      .catch(() => setPending([]));
+  }, []);
+
+  async function selectCenter(c: RabeaCenter) {
+    setSelected(c);
+    setLoadingData(true);
+    try {
+      const [t, e, v, p] = await Promise.all([
+        listTeams(),
+        listEmployees({ center_id: c.id, page_size: 200 }),
+        listVehicles({ center_id: c.id, page_size: 100 }),
+        listProxies(),
+      ]);
+      const empIds = new Set(e.items.map((x) => x.id));
+      setTeams(t.items);
+      setEmployees(e.items);
+      setVehicles(v.items);
+      setProxies(p.items.filter((x) => empIds.has(x.delegator_id)));
+    } catch {
+      toast.error("تعذّر تحميل بيانات المركز");
+    } finally {
+      setLoadingData(false);
+    }
+  }
+
+  async function refreshProxies() {
+    const empIds = new Set(employees.map((x) => x.id));
+    const p = await listProxies();
+    setProxies(p.items.filter((x) => empIds.has(x.delegator_id)));
+  }
+
+  async function confirmSubmit() {
+    if (!selected || !pendingResult) return;
+    setSubmitting(true);
+    try {
+      await submitSubstituteTakmeel(selected.id, {
+        team: pendingResult.team,
+        status: "sent",
+        payload: { ...pendingResult, is_substitute: true, submitted_by: rabeaLabel },
+      });
+      setSaved(true);
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? err.message : "تعذّر رفع التكميل");
+      setSubmitting(false);
+    }
   }
 
   const now = today();
-  const pending = getPendingCenters();
 
-  function resetForm() {
-    setTeam("");
-    setValues({ ...EMPTY_VALUES });
-    setNote("");
-    setC1(false);
-    setC2(false);
-    setShowModal(false);
+  if (!isRabeaMode() && !isRealRabea) {
+    return <Navigate to="/login" replace />;
   }
 
-  // ---- Success screen ----
+  // ---- success ----
   if (saved && selected) {
     return (
       <Shell now={now} navigate={navigate}>
-        <div className={`mx-auto max-w-[560px] text-center ${PANEL}`}>
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-[rgba(70,169,106,.3)] bg-[rgba(70,169,106,.14)] text-[26px] text-[#46a96a]">
-            ✅
+        <div className={`mx-auto max-w-[540px] ${PANEL}`}>
+          <div className="flex items-center gap-3 border-b border-[rgba(245,241,230,.12)] pb-4">
+            <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-[rgba(70,169,106,.16)] text-[#46a96a]">
+              <CheckCircle2 size={22} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="m-0 text-[17px] font-bold text-[#f5f1e6]">تم رفع التكميل البديل</h2>
+              <p className="m-0 mt-0.5 text-[12px] text-[#a9b8ad]">
+                سُجّل كتكميل بديل ولا يمكن لمدير المركز تعديله
+              </p>
+            </div>
           </div>
-          <h2 className="m-0 mb-3 text-[20px] font-bold text-[#46a96a]">
-            ✅ تم رفع التكميل بنجاح
-          </h2>
-          <p className="m-0 mb-1 text-[14px] leading-relaxed text-[#e6dfcc]">
-            تم رفع تكميل مركز {selected.id} - {selected.region} باسمك بالنيابة عن{" "}
-            {selected.responsible}.
-          </p>
-          <p className="m-0 mb-6 text-[12.5px] text-[#a9b8ad]">
-            تم تسجيل العملية. (الإشعار الفعلي لمدير المركز ضمن لوحة لاحقة)
-          </p>
+          <div className="mt-4 rounded-[12px] border border-[rgba(245,241,230,.10)] bg-[rgba(245,241,230,.03)] px-4 py-3 text-[13.5px] leading-relaxed text-[#e6dfcc]">
+            تم رفع تكميل <b className="text-[#e8d9b8]">{centerLabel(selected)}</b> باسمك ({rabeaLabel}){" "}
+            بالنيابة عن {selected.manager_name}.
+          </div>
           <button
             type="button"
             onClick={() => navigate("/operations-welcome")}
-            className={GOLD_BTN}
+            className={`mt-5 ${GOLD_BTN}`}
           >
             العودة للصفحة الترحيبية
           </button>
@@ -108,322 +152,289 @@ export function SubstituteTakmeelPage() {
     );
   }
 
-  // ---- Center list ----
-  if (!selected) {
+  // ---- center pre-step (proxy + start wizard) ----
+  if (selected) {
     return (
       <Shell now={now} navigate={navigate}>
-        <PageHead
-          title="تكميل المراكز المعلّقة"
-          subtitle="تكميل بالنيابة عن المراكز التي لم ترفع التكميل"
-        />
-        <div
-          className="mb-6 flex items-start gap-2.5 rounded-[14px] border border-[rgba(225,160,74,.3)] bg-[rgba(225,160,74,.08)] p-3.5 text-[12.5px] leading-relaxed text-[#e6dfcc]"
+        <button
+          type="button"
+          onClick={() => setSelected(null)}
+          className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] text-[#a9b8ad] transition-colors hover:text-[#e6dfcc]"
         >
+          <ArrowRight size={14} aria-hidden="true" /> رجوع لقائمة المراكز
+        </button>
+
+        <h2 className="m-0 mb-1 flex items-center gap-2.5 font-display text-[24px] font-extrabold tracking-tight text-[#f5f1e6]">
+          <ClipboardList size={20} aria-hidden="true" className="text-[#e8d9b8]" />
+          تكميل بديل — {centerLabel(selected)}
+        </h2>
+        <p className="m-0 mb-5 text-[13px] text-[#a9b8ad]">المسؤول: {selected.manager_name}</p>
+
+        <div className="mb-5 flex items-start gap-2.5 rounded-[14px] border border-[rgba(225,160,74,.3)] bg-[rgba(225,160,74,.08)] p-3.5 text-[12.5px] leading-relaxed text-[#e6dfcc]">
           <span aria-hidden="true">⚠️</span>
           <span>
-            هذا التكميل سيُسجّل باسمك (ربيع - مدير شعبة العمليات) كتكميل بديل، ولا يمكن
-            لمدير المركز تعديله بعد رفعه.
+            سيُسجّل هذا التكميل باسمك ({rabeaLabel}) كتكميل بديل، ولا يمكن لمدير المركز تعديله بعد رفعه.
           </span>
         </div>
 
-        {pending.length === 0 ? (
-          <div className={`mx-auto max-w-[560px] text-center ${PANEL}`}>
-            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-[rgba(70,169,106,.3)] bg-[rgba(70,169,106,.14)] text-[26px] text-[#46a96a]">
-              ✅
-            </div>
-            <p className="m-0 mb-1 text-[16px] font-semibold text-[#46a96a]">
-              ✅ كل المراكز رفعت التكميل اليوم
-            </p>
-            <p className="m-0 mb-6 text-[12.5px] text-[#a9b8ad]">
-              لا توجد مراكز معلّقة حالياً
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate("/operations-welcome")}
-              className={GHOST_BTN}
-            >
-              العودة للصفحة الترحيبية
-            </button>
-          </div>
+        {loadingData ? (
+          <div className={`${PANEL} text-center text-[#a9b8ad]`}>جارٍ تحميل بيانات المركز…</div>
         ) : (
-          <div className="flex flex-col gap-3">
-            <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#a9b8ad]">
-              اختر المركز لرفع تكميله:
-            </p>
-            {pending.map((c) => (
-              <div
-                key={c.id}
-                className={`flex flex-wrap items-center justify-between gap-4 ${PANEL}`}
-              >
-                <div>
-                  <div className="mb-1 flex items-center gap-2 text-[15px] font-semibold text-[#f5f1e6]">
-                    <span
-                      className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[rgba(225,160,74,.16)] text-[#e1a04a]"
-                      aria-hidden="true"
-                    >
-                      ⏳
-                    </span>
-                    مركز {c.id} - {c.region}
-                  </div>
-                  <div className="text-[12px] leading-relaxed text-[#a9b8ad]">
-                    المسؤول: {c.responsible} · آخر تواصل: لا يوجد
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetForm();
-                    setSelected(c);
-                  }}
-                  className={GOLD_BTN}
-                >
-                  اختيار هذا المركز
-                  <ArrowRight
-                    size={16}
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:-translate-x-1"
-                  />
-                </button>
+          <div className={`${PANEL} flex flex-col gap-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="text-[13px] text-[#a9b8ad]">
+                أفراد المركز: <b className="text-[#e6dfcc]">{ar(employees.length)}</b> · الآليات:{" "}
+                <b className="text-[#e6dfcc]">{ar(vehicles.length)}</b> · الوكالات:{" "}
+                <b className="text-[#e6dfcc]">{ar(proxies.length)}</b>
               </div>
-            ))}
+              <button type="button" onClick={() => setProxyOpen(true)} className={GHOST_BTN}>
+                <UserPlus size={16} aria-hidden="true" /> إضافة وكالة
+              </button>
+            </div>
+
+            {proxies.length > 0 ? (
+              <ul className="flex flex-col gap-1.5 text-[12.5px] text-[#e6dfcc]">
+                {proxies.map((p) => (
+                  <li
+                    key={p.id}
+                    className="rounded-[10px] border border-[rgba(245,241,230,.10)] bg-[rgba(245,241,230,.03)] px-3 py-2"
+                  >
+                    {p.substitute_name} ينوب عن {p.delegator_name}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            <div>
+              <button
+                type="button"
+                disabled={employees.length === 0}
+                onClick={() => setWizardOpen(true)}
+                className={GOLD_BTN}
+              >
+                بدء التكميل البديل
+                <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-x-1" />
+              </button>
+              {employees.length === 0 ? (
+                <p className="mt-2 text-[12px] text-[#ff8a7a]">لا يوجد أفراد مسجّلون لهذا المركز.</p>
+              ) : null}
+            </div>
           </div>
         )}
+
+        {wizardOpen ? (
+          <TakmeelWizard
+            teams={teams}
+            employees={employees}
+            vehicles={vehicles}
+            proxies={proxies}
+            initialTeam=""
+            dark
+            onClose={() => setWizardOpen(false)}
+            onSubmit={(r) => {
+              setPendingResult(r);
+              setWizardOpen(false);
+            }}
+          />
+        ) : null}
+
+        {proxyOpen ? (
+          <ProxyModal
+            employees={employees}
+            onClose={() => setProxyOpen(false)}
+            onCreated={async () => {
+              setProxyOpen(false);
+              await refreshProxies();
+              notifyProxiesChanged();
+              toast.success("تم تسجيل الوكالة");
+            }}
+          />
+        ) : null}
+
+        {pendingResult ? (
+          <Modal
+            open
+            onClose={() => setPendingResult(null)}
+            title="تأكيد رفع التكميل البديل"
+            size="sm"
+            dark
+            footer={
+              <>
+                <button type="button" className={GHOST_BTN} onClick={() => setPendingResult(null)}>
+                  إلغاء
+                </button>
+                <button type="button" className={GOLD_BTN} disabled={submitting} onClick={confirmSubmit}>
+                  {submitting ? "جارٍ الرفع..." : "نعم، تأكيد الرفع"}
+                </button>
+              </>
+            }
+          >
+            <div className="takmeel-dark space-y-2 text-sm text-surface-700">
+              <p>
+                سترفع التكميل لـ <span className="font-bold text-surface-900">{centerLabel(selected)}</span>{" "}
+                بالنيابة عن {selected.manager_name}.
+              </p>
+              <p className="font-bold text-red-600">
+                لا يمكن التراجع، ولا يمكن لمدير المركز تعديله بعد الرفع.
+              </p>
+            </div>
+          </Modal>
+        ) : null}
       </Shell>
     );
   }
 
-  // ---- Form ----
-  const nums = NUMERIC.reduce(
-    (acc, f) => {
-      acc[f.key] = Number(values[f.key]);
-      return acc;
-    },
-    {} as Record<keyof SubstituteFields, number>,
-  );
-  const allFilled = NUMERIC.every(
-    (f) =>
-      values[f.key] !== "" &&
-      Number.isFinite(nums[f.key]) &&
-      nums[f.key] >= 0,
-  );
-  const total = nums.totalForce;
-  const specialties =
-    nums.firefighters + nums.drivers + nums.rescue + nums.divers + nums.trainers;
-  const statusSum = nums.onMission + nums.absent + nums.suspended + nums.catering;
-  const present = allFilled ? total - statusSum : null;
-
-  const errors: string[] = [];
-  if (!allFilled) errors.push("يرجى ملء جميع الحقول الإلزامية");
-  else {
-    if (total <= 0) errors.push("القوة الكاملة يجب أن تكون أكبر من 0");
-    if (specialties > total || statusSum > total)
-      errors.push("العدد الكلي للتخصصات أكبر من القوة الكاملة");
-  }
-  if (!team) errors.push("يرجى اختيار الفرقة المستلمة");
-  if (!c1 || !c2) errors.push("يرجى تأكيد كلا المربعين قبل الحفظ");
-
-  const isValid =
-    allFilled &&
-    total > 0 &&
-    specialties <= total &&
-    statusSum <= total &&
-    !!team;
-  const saveDisabled = !isValid || !c1 || !c2;
-
-  function doSave() {
-    if (!selected || saveDisabled) return;
-    const d = today();
-    saveSubstituteTakmeel({
-      centerId: selected.id,
-      team,
-      fields: { ...nums },
-      presentCount: present as number,
-      note: note.trim(),
-      submittedBy: "ربيع",
-      isSubstitute: true,
-      originalResponsible: selected.responsible,
-      locked: true,
-      submittedAt: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-      createdAtIso: d.toISOString(),
-    });
-    setSaved(true);
-  }
-
+  // ---- pending centers list ----
   return (
     <Shell now={now} navigate={navigate}>
-      <button
-        type="button"
-        onClick={() => setSelected(null)}
-        className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] text-[#a9b8ad] transition-colors hover:text-[#e6dfcc]"
-      >
-        <ArrowRight size={14} aria-hidden="true" /> رجوع لقائمة المراكز
-      </button>
-
-      <h2 className="m-0 mb-1 flex items-center gap-2.5 font-display text-[26px] font-extrabold tracking-tight text-[#f5f1e6]">
-        <ClipboardList size={22} aria-hidden="true" className="text-[#e8d9b8]" />
-        تكميل مركز {selected.id} - {selected.region}
-      </h2>
-      <p className="m-0 mb-5 text-[13px] text-[#a9b8ad]">
-        المسؤول: {selected.responsible}
-      </p>
-
-      <div className={`${PANEL} flex flex-col gap-6`}>
-        <div>
-          <div className="mb-2 text-[13px] font-semibold text-[#e6dfcc]">
-            الفرقة المستلمة اليوم:
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {TEAMS.map((t) => (
-              <label
-                key={t}
-                className={`cursor-pointer rounded-full border px-5 py-2 text-[13px] font-semibold transition-colors ${
-                  team === t
-                    ? "border-injaz-gold-soft bg-[rgba(232,217,184,.14)] text-[#e8d9b8]"
-                    : "border-white/15 bg-white/5 text-white/80 hover:bg-white/10"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="team"
-                  className="sr-only"
-                  checked={team === t}
-                  onChange={() => setTeam(t)}
-                />
-                الفرقة {t}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {NUMERIC.map((f) => (
-            <label
-              key={f.key}
-              className="flex items-center justify-between gap-3 rounded-[12px] border border-[rgba(245,241,230,.10)] bg-[rgba(245,241,230,.025)] px-3.5 py-2.5"
-            >
-              <span className="text-[13px] text-[#e6dfcc]">{f.label}</span>
-              <input
-                type="number"
-                min={0}
-                aria-label={f.label}
-                value={values[f.key]}
-                onChange={(e) =>
-                  setValues((v) => ({ ...v, [f.key]: e.target.value }))
-                }
-                className="w-24 rounded-[10px] border border-[rgba(245,241,230,.14)] bg-[rgba(6,26,16,.55)] px-2.5 py-1.5 text-center text-[15px] font-bold tabular-nums text-white outline-none transition-colors focus:border-injaz-gold-soft"
-              />
-            </label>
-          ))}
-          <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[rgba(232,217,184,.28)] bg-[rgba(232,217,184,.07)] px-3.5 py-2.5 sm:col-span-2">
-            <span className="text-[13px] font-semibold text-[#e8d9b8]">
-              العدد الموجود (محسوب تلقائياً)
-            </span>
-            <span className="w-24 text-center text-[16px] font-bold tabular-nums text-[#e8d9b8]">
-              {present === null ? "—" : ar(present)}
-            </span>
-          </div>
-        </div>
-
-        <label className="block">
-          <span className="mb-1.5 block text-[13px] font-semibold text-[#e6dfcc]">
-            ملاحظات (اختيارية)
-          </span>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={2}
-            placeholder="مثال: مدير المركز في إجازة طارئة، تم رفع التكميل نيابة عنه"
-            className="w-full rounded-[12px] border border-[rgba(245,241,230,.14)] bg-[rgba(6,26,16,.55)] px-3.5 py-2.5 text-[13px] text-white outline-none transition-colors placeholder:text-[#5b6b62] focus:border-injaz-gold-soft"
-          />
-        </label>
-
-        <div className="flex flex-col gap-2.5">
-          <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#e6dfcc]">
-            <input
-              type="checkbox"
-              checked={c1}
-              onChange={(e) => setC1(e.target.checked)}
-              className="h-4 w-4 accent-[#e8d9b8]"
-            />
-            أؤكد أن البيانات المُدخلة صحيحة ومطابقة للواقع
-          </label>
-          <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#e6dfcc]">
-            <input
-              type="checkbox"
-              checked={c2}
-              onChange={(e) => setC2(e.target.checked)}
-              className="h-4 w-4 accent-[#e8d9b8]"
-            />
-            أؤكد أنني تواصلت مع المركز للحصول على البيانات
-          </label>
-        </div>
-
-        {errors.length > 0 ? (
-          <ul className="m-0 list-disc space-y-0.5 pr-5 text-[12px] text-[#ff8a7a]">
-            {errors.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
-        ) : null}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={saveDisabled}
-            onClick={() => setShowModal(true)}
-            className={GOLD_BTN}
-          >
-            حفظ التكميل
-            <ArrowRight
-              size={16}
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover:-translate-x-1"
-            />
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelected(null)}
-            className={GHOST_BTN}
-          >
-            إلغاء
-          </button>
-        </div>
+      <PageHead
+        title="تكميل المراكز المعلّقة"
+        subtitle="تكميل بالنيابة عن المراكز التي لم ترفع التكميل"
+      />
+      <div className="mb-6 flex items-start gap-2.5 rounded-[14px] border border-[rgba(225,160,74,.3)] bg-[rgba(225,160,74,.08)] p-3.5 text-[12.5px] leading-relaxed text-[#e6dfcc]">
+        <span aria-hidden="true">⚠️</span>
+        <span>
+          هذا التكميل سيُسجّل باسمك ({rabeaLabel}) كتكميل بديل، ولا يمكن لمدير المركز تعديله بعد رفعه.
+        </span>
       </div>
 
-      {showModal ? (
-        <div className="fixed inset-0 z-[120] grid place-items-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className={`w-full max-w-[440px] text-center ${PANEL}`}>
-            <h3 className="m-0 mb-3 flex items-center justify-center gap-2 text-[17px] font-bold text-[#f5f1e6]">
-              <ClipboardList size={18} aria-hidden="true" className="text-[#e8d9b8]" />
-              تأكيد رفع التكميل
-            </h3>
-            <p className="m-0 mb-2 text-[13px] leading-relaxed text-[#e6dfcc]">
-              ستقوم برفع التكميل لمركز {selected.id} - {selected.region} بالنيابة عن{" "}
-              {selected.responsible}.
-            </p>
-            <p className="m-0 mb-6 text-[12px] text-[#ff8a7a]">
-              ⚠️ هذا الإجراء لا يمكن التراجع عنه ولا يمكن لمدير المركز تعديله لاحقاً
-            </p>
-            <div className="flex justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => setShowModal(false)}
-                className={GHOST_BTN}
-              >
-                إلغاء
-              </button>
-              <button type="button" onClick={doSave} className={GOLD_BTN}>
-                نعم، تأكيد
+      {pending === null ? (
+        <div className={`${PANEL} text-center text-[#a9b8ad]`}>جارٍ التحميل…</div>
+      ) : pending.length === 0 ? (
+        <div className={`mx-auto max-w-[540px] text-center ${PANEL}`}>
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-[rgba(70,169,106,.16)] text-[#46a96a]">
+            <CheckCircle2 size={24} aria-hidden="true" />
+          </div>
+          <p className="m-0 mb-1 text-[16px] font-semibold text-[#f5f1e6]">كل المراكز رفعت التكميل اليوم</p>
+          <p className="m-0 mb-6 text-[12.5px] text-[#a9b8ad]">لا توجد مراكز معلّقة حالياً</p>
+          <button type="button" onClick={() => navigate("/operations-welcome")} className={GHOST_BTN}>
+            العودة للصفحة الترحيبية
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#a9b8ad]">
+            اختر المركز لرفع تكميله:
+          </p>
+          {pending.map((c) => (
+            <div key={c.id} className={`flex flex-wrap items-center justify-between gap-4 ${PANEL}`}>
+              <div>
+                <div className="mb-1 flex items-center gap-2 text-[15px] font-semibold text-[#f5f1e6]">
+                  <span
+                    className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[rgba(225,160,74,.16)] text-[#e1a04a]"
+                    aria-hidden="true"
+                  >
+                    ⏳
+                  </span>
+                  {centerLabel(c)}
+                </div>
+                <div className="text-[12px] leading-relaxed text-[#a9b8ad]">
+                  المسؤول: {c.manager_name}
+                </div>
+              </div>
+              <button type="button" onClick={() => void selectCenter(c)} className={GOLD_BTN}>
+                اختيار هذا المركز
+                <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-x-1" />
               </button>
             </div>
-          </div>
+          ))}
         </div>
-      ) : null}
+      )}
     </Shell>
   );
 }
 
-// ---------- Shared identity shell (matches OperationsWelcomePage) ----------
+// ---------- add-proxy modal (within the substitute flow) ----------
+
+function ProxyModal({
+  employees,
+  onClose,
+  onCreated,
+}: {
+  employees: EmployeeSummary[];
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [delegator, setDelegator] = useState<number | "">("");
+  const [substitute, setSubstitute] = useState<number | "">("");
+  const [reason, setReason] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const delEmp = employees.find((e) => e.id === delegator);
+  // Substitute must be from a different team than the delegator.
+  const subOptions = employees.filter(
+    (e) => e.id !== delegator && (!delEmp || e.team_id !== delEmp.team_id),
+  );
+
+  async function save() {
+    if (delegator === "" || substitute === "") {
+      toast.error("اختر الموظف والبديل");
+      return;
+    }
+    setSaving(true);
+    try {
+      await createProxy({
+        delegator_id: Number(delegator),
+        substitute_id: Number(substitute),
+        shift_date: todayIso(),
+        reason: reason.trim() || null,
+      });
+      onCreated();
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? err.message : "تعذّر تسجيل الوكالة");
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="إضافة وكالة"
+      size="sm"
+      dark
+      footer={
+        <>
+          <button type="button" className={GHOST_BTN} onClick={onClose}>
+            إلغاء
+          </button>
+          <button type="button" className={GOLD_BTN} disabled={saving} onClick={save}>
+            <Plus size={16} /> {saving ? "جارٍ الحفظ..." : "تسجيل الوكالة"}
+          </button>
+        </>
+      }
+    >
+      <div className="takmeel-dark space-y-4">
+        <SelectField
+          label="الموظف (الموكِّل)"
+          value={delegator === "" ? "" : String(delegator)}
+          onChange={(e) => {
+            setDelegator(e.target.value === "" ? "" : Number(e.target.value));
+            setSubstitute("");
+          }}
+          placeholder="اختر الموظف"
+          options={employees.map((e) => ({ value: e.id, label: `${e.name} (${e.specialty})` }))}
+        />
+        <SelectField
+          label="البديل (من فرقة أخرى)"
+          value={substitute === "" ? "" : String(substitute)}
+          onChange={(e) => setSubstitute(e.target.value === "" ? "" : Number(e.target.value))}
+          placeholder={delegator === "" ? "اختر الموظف أولاً" : "اختر البديل"}
+          disabled={delegator === ""}
+          options={subOptions.map((e) => ({ value: e.id, label: `${e.name} (${e.specialty})` }))}
+        />
+        <TextField
+          label="السبب (اختياري)"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="سبب الوكالة"
+        />
+      </div>
+    </Modal>
+  );
+}
+
+// ---------- shared shell ----------
 
 function Shell({
   children,
@@ -435,38 +446,10 @@ function Shell({
   navigate: ReturnType<typeof useNavigate>;
 }) {
   return (
-    <main
-      dir="rtl"
-      className="relative min-h-screen overflow-hidden px-7 py-[22px] text-[#f5f1e6] max-[560px]:px-4"
-    >
+    <main dir="rtl" className="relative min-h-screen text-[#f5f1e6]">
       <InjazAuraBackdrop />
-      <div className="relative z-10 mx-auto w-full max-w-[1000px]">
-        <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt="إنجاز"
-              className="h-11 w-11 flex-none rounded-xl object-contain"
-            />
-            <div>
-              <div className="text-[14.5px] font-bold tracking-tight text-[#f5f1e6]">
-                نظام إنجاز
-              </div>
-              <div className="mt-px text-[11.5px] text-[#a9b8ad]">
-                لوحة شعبة العمليات
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5 text-[12.5px] text-[#a9b8ad]">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(245,241,230,.10)] bg-[rgba(245,241,230,.04)] px-[11px] py-1.5">
-              📅 {longDate(now)}
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[rgba(245,241,230,.10)] bg-[rgba(245,241,230,.04)] px-[11px] py-1.5 tabular-nums">
-              ⏰ {clock(now)}
-            </span>
-          </div>
-        </header>
-
+      <OperationsStickyHeader dateLabel={longDate(now)} />
+      <div className="relative z-10 mx-auto w-full max-w-[1000px] px-7 py-[22px] max-[560px]:px-4">
         <button
           type="button"
           onClick={() => navigate("/operations-welcome")}
@@ -474,7 +457,6 @@ function Shell({
         >
           <ArrowRight size={14} aria-hidden="true" /> رجوع للصفحة الترحيبية
         </button>
-
         {children}
       </div>
     </main>
@@ -494,5 +476,3 @@ function PageHead({ title, subtitle }: { title: string; subtitle: string }) {
     </div>
   );
 }
-
-// Ambient backdrop is shared via <InjazAuraBackdrop /> (see Shell above).

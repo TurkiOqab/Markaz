@@ -7,7 +7,6 @@ import {
   FileText,
   MapPin,
   Play,
-  Plus,
   Printer,
   Square,
   Target,
@@ -16,11 +15,12 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import { useAuth } from "../auth/useAuth";
 import { today } from "../lib/clock";
 import { deriveShift } from "./dutyShift";
 import { getDutyMock } from "./dutyMock";
 import type { AlertLevel } from "./dutyMock";
-import { isWajebMode } from "./wajebSession";
+import { isWajebMode, setWajebMode } from "./wajebSession";
 import { InjazAuraBackdrop } from "../components/InjazAuraBackdrop";
 
 const AR = "٠١٢٣٤٥٦٧٨٩";
@@ -124,20 +124,31 @@ function SectionHead({
 }
 
 export function DutyWelcomePage() {
+  const { user } = useAuth();
   const [now, setNow] = useState(() => today());
+  // A real logged-in واجب user reaches this page too (not only the demo gate).
+  const isRealWajeb = user?.role === "wajib";
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(today()), 60000);
     return () => window.clearInterval(id);
   }, []);
 
-  if (!isWajebMode()) {
+  useEffect(() => {
+    if (isRealWajeb && !isWajebMode()) setWajebMode(true);
+  }, [isRealWajeb]);
+
+  if (!isWajebMode() && !isRealWajeb) {
     return <Navigate to="/login" replace />;
   }
 
   const d = getDutyMock();
   const shift = deriveShift(d.shiftStart, d.shiftEnd, now);
   const alert = ALERT[d.alertLevel];
+  // For a real واجب account, the greeting number + officer name come from the
+  // logged-in user; otherwise fall back to the demo values.
+  const dutyNumber = isRealWajeb && user?.number != null ? user.number : d.dutyNumber;
+  const officerName = isRealWajeb ? (user?.display_name ?? d.officerName) : d.officerName;
 
   return (
     <main
@@ -150,11 +161,15 @@ export function DutyWelcomePage() {
         {/* ---- Top bar ---- */}
         <header className="flex min-h-[44px] items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt="إنجاز"
-              className="h-11 w-11 flex-none rounded-xl object-contain"
-            />
+            <div className="relative grid h-11 w-11 flex-none place-items-center rounded-full border-[1.5px] border-[#d9c79a] shadow-[inset_0_0_0_4px_rgba(217,199,154,.10)]">
+              <span
+                aria-hidden="true"
+                className="absolute inset-[6px] rounded-full border border-dashed border-[rgba(217,199,154,.55)]"
+              />
+              <span className="font-display text-[18px] font-extrabold leading-none text-[#d9c79a]">
+                إ
+              </span>
+            </div>
             <div>
               <div className="text-[14.5px] font-bold tracking-[-.01em] text-[#f5f1e6]">
                 نظام إنجاز
@@ -209,14 +224,14 @@ export function DutyWelcomePage() {
               مرحباً بعودتك،
               <br />
               <span className="bg-[linear-gradient(180deg,#e8d8aa,#d9c79a)] bg-clip-text text-transparent">
-                واجب {ar(d.dutyNumber)}
+                واجب {ar(dutyNumber)}
               </span>
             </h1>
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[rgba(245,241,230,.10)] bg-[rgba(245,241,230,.04)] px-[11px] py-[5px] text-[12.5px] font-medium text-[#e6dfcc]">
                 <UserCheck size={13} aria-hidden="true" className="text-[#a9b8ad]" />
-                {d.officerName}
+                {officerName}
               </span>
               {!shift.ended ? (
                 <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[rgba(70,169,106,.28)] bg-[rgba(70,169,106,.16)] px-[11px] py-[5px] text-[12.5px] font-semibold text-[#f5f1e6]">
@@ -334,15 +349,6 @@ export function DutyWelcomePage() {
                     />
                   ))}
                 </div>
-              </div>
-              <div className="mt-3.5 flex gap-2.5">
-                <button
-                  type="button"
-                  className={`${GOLD_BTN} px-3.5 py-2 text-[13px]`}
-                >
-                  <Plus size={13} aria-hidden="true" />
-                  تسجيل حادث
-                </button>
               </div>
             </div>
 

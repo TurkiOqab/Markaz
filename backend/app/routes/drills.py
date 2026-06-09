@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.dependencies import get_current_chief
+from app.dependencies import get_center_scope, get_current_actor as get_current_chief
 from app.models import Chief, Drill
 from app.schemas.drills import DrillCreate, DrillOut, DrillUpdate
 
@@ -16,12 +16,12 @@ router = APIRouter(prefix="/api/drills", tags=["drills"])
 def list_drills(
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
-    rows = (
-        db.execute(select(Drill).order_by(Drill.scheduled_at.desc(), Drill.id.desc()))
-        .scalars()
-        .all()
-    )
+    stmt = select(Drill).order_by(Drill.scheduled_at.desc(), Drill.id.desc())
+    if center is not None:
+        stmt = stmt.where(Drill.center_id == center)
+    rows = db.execute(stmt).scalars().all()
     items = [DrillOut.model_validate(d).model_dump(mode="json") for d in rows]
     return {"data": {"items": items, "total": len(items)}}
 
@@ -31,8 +31,9 @@ def create_drill(
     payload: DrillCreate,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
-    drill = Drill(**payload.model_dump(), completed=False)
+    drill = Drill(**payload.model_dump(), completed=False, center_id=center)
     db.add(drill)
     db.commit()
     db.refresh(drill)
@@ -45,9 +46,10 @@ def update_drill(
     payload: DrillUpdate,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
     drill = db.get(Drill, drill_id)
-    if drill is None:
+    if drill is None or (center is not None and drill.center_id != center):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="غير موجود")
     data = payload.model_dump(exclude_unset=True)
     if "completed" in data:
@@ -67,9 +69,10 @@ def delete_drill(
     drill_id: int,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> Response:
     drill = db.get(Drill, drill_id)
-    if drill is None:
+    if drill is None or (center is not None and drill.center_id != center):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="غير موجود")
     db.delete(drill)
     db.commit()

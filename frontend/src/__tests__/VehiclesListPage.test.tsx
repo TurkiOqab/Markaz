@@ -57,8 +57,14 @@ describe("Vehicles list page", () => {
                   type: "إطفاء",
                   plate_number: "أ ب ج 1234",
                   status: "في الخدمة",
+                  line: "الأول",
                   driver_id: null,
+                  driver_name: null,
                   photo_path: null,
+                  equipment_count: 0,
+                  open_maintenance_count: 0,
+                  last_inspection_date: null,
+                  last_inspection_result: null,
                 },
               ],
               total: 1,
@@ -77,12 +83,15 @@ describe("Vehicles list page", () => {
       expect(screen.getByRole("heading", { name: "المركبات" })).toBeInTheDocument();
     });
 
+    // The card surfaces type ("إطفاء") as the primary heading, and the new
+    // design shows the human status label ("جاهزة") in the corner badge.
     await waitFor(() => {
-      expect(screen.getByRole("link", { name: /أ ب ج 1234/ })).toBeInTheDocument();
+      expect(screen.getAllByText("إطفاء").length).toBeGreaterThan(0);
     });
-    // Type + status appear in both filter dropdowns and cards; scope to the card.
-    const card = screen.getByRole("link", { name: /أ ب ج 1234/ });
+    const card = screen.getByRole("link", { name: /إطفاء/ });
     expect(card).toHaveTextContent("إطفاء");
-    expect(card).toHaveTextContent("في الخدمة");
+    expect(card).toHaveTextContent("جاهزة");
+    // Saudi plate digits are echoed in both Arabic-Indic (١٢٣٤) and Western (1234).
+    expect(card).toHaveTextContent("1234");
   });
 });

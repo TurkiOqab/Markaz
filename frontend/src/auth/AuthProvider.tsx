@@ -9,6 +9,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading: true,
     setupComplete: false,
     authenticated: false,
+    user: null,
   });
 
   const refresh = useCallback(async () => {
@@ -18,9 +19,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading: false,
         setupComplete: status.setup_complete,
         authenticated: status.authenticated,
+        user: status.user,
       });
     } catch {
-      setState({ loading: false, setupComplete: false, authenticated: false });
+      setState({ loading: false, setupComplete: false, authenticated: false, user: null });
     }
   }, []);
 
@@ -32,8 +34,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ...state,
     refresh,
     login: async (username, password) => {
-      await apiLogin(username, password);
+      const res = await apiLogin(username, password);
       await refresh();
+      return res.user;
     },
     logout: async () => {
       await apiLogout();

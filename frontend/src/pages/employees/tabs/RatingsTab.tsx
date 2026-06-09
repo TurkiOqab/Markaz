@@ -51,13 +51,6 @@ function totalTone(total: number): { text: string; bg: string; bar: string } {
   return { text: "text-red-700", bg: "bg-red-50", bar: "bg-red-600" };
 }
 
-function axisTone(score: number): { text: string; bar: string } {
-  const pct = (score / RATING_AXIS_MAX) * 100;
-  if (pct >= 90) return { text: "text-brand-700", bar: "bg-brand-600" };
-  if (pct >= 75) return { text: "text-blue-700", bar: "bg-blue-600" };
-  if (pct >= 60) return { text: "text-amber-700", bar: "bg-amber-500" };
-  return { text: "text-red-700", bar: "bg-red-600" };
-}
 
 export function RatingsTab({ employeeId }: { employeeId: number }) {
   const [items, setItems] = useState<MonthlyRating[]>([]);
@@ -100,25 +93,50 @@ export function RatingsTab({ employeeId }: { employeeId: number }) {
     const avgAxis = (key: RatingAxisKey) => sum(key) / items.length;
     const overall =
       items.reduce((acc, r) => acc + r.total, 0) / items.length;
+    // Per-axis chronological history (last 5) for the sparkline mini-chart.
+    const sortedAsc = items
+      .slice()
+      .sort((a, b) =>
+        a.year !== b.year ? a.year - b.year : a.month - b.month,
+      )
+      .slice(-5);
+    const historyByAxis: Record<RatingAxisKey, number[]> = {
+      specialty_score: sortedAsc.map((r) => r.specialty_score),
+      discipline_score: sortedAsc.map((r) => r.discipline_score),
+      fitness_score: sortedAsc.map((r) => r.fitness_score),
+      appearance_score: sortedAsc.map((r) => r.appearance_score),
+    };
     return {
       overall,
       axes: RATING_AXES.map((a) => ({ ...a, value: avgAxis(a.key) })),
+      historyByAxis,
     };
   }, [items]);
 
   return (
     <div className="space-y-5">
       {summary ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
+        // ترتيب التصميم (handoff) — في الـvisual RTL view نريد:
+        // التدريب (يمين) ← اللياقة ← الانضباط ← التخصص ← المتوسط الكلي (يسار).
+        //
+        // ملاحظة مهمة: شبكة CSS مع `direction:rtl` على هذه الصفحة ترتّب الـDOM
+        // من اليسار لليمين عملياً (Overall ينتهي يساراً والمعايير تتصاعد يميناً
+        // بحسب ترتيب DOM)، ولذلك لكي يظهر التدريب أقصى اليمين يجب أن يكون
+        // ʆآخر معيار في DOM (وOverall أيضاً لكنه في عمود `auto` فينضمّ يساراً).
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+          {(["specialty_score", "discipline_score", "fitness_score", "appearance_score"] as RatingAxisKey[]).map((k) => {
+            const ax = summary.axes.find((a) => a.key === k)!;
+            return (
+              <AxisSummaryCard
+                key={k}
+                axisKey={k}
+                label={ax.label}
+                value={ax.value}
+                history={summary.historyByAxis[k]}
+              />
+            );
+          })}
           <OverallSummaryCard total={summary.overall} />
-          {summary.axes.map((a) => (
-            <AxisSummaryCard
-              key={a.key}
-              axisKey={a.key}
-              label={a.label}
-              value={a.value}
-            />
-          ))}
         </div>
       ) : null}
 
@@ -160,20 +178,20 @@ export function RatingsTab({ employeeId }: { employeeId: number }) {
                   <tr key={r.id} className="border-b border-surface-100 last:border-b-0">
                     <td className="px-3 py-3 text-surface-900 tabular-nums">{r.year}</td>
                     <td className="px-3 py-3 text-surface-900 tabular-nums">{r.month}</td>
+                    {/* أرقام المعايير تبقى سوداء (surface-900) مطابقاً للوثيقة. */}
                     {RATING_AXES.map((a) => (
                       <td
                         key={a.key}
-                        className={`px-3 py-3 text-center font-bold tabular-nums ${axisTone(r[a.key]).text}`}
+                        className="px-3 py-3 text-center font-bold tabular-nums text-surface-900"
                       >
                         {r[a.key]}
                       </td>
                     ))}
                     <td className="px-3 py-3 text-center">
                       <div className="flex flex-col items-center gap-1">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-black tabular-nums ${tone.bg} ${tone.text}`}
-                        >
-                          {r.total}/{RATING_TOTAL_MAX}
+                        <span className="text-xs font-bold tabular-nums text-surface-900">
+                          {r.total}
+                          <span className="font-medium text-surface-400">/{RATING_TOTAL_MAX}</span>
                         </span>
                         <div className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-200">
                           <div
@@ -250,84 +268,108 @@ export function RatingsTab({ employeeId }: { employeeId: number }) {
 }
 
 function OverallSummaryCard({ total }: { total: number }) {
-  const tone = totalTone(total);
   const size = 96;
   const stroke = 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const dash = (total / RATING_TOTAL_MAX) * circumference;
-  const colorMap: Record<string, string> = {
-    "text-brand-700": "#1a7a3a",
-    "text-blue-700": "#2563eb",
-    "text-amber-700": "#d97706",
-    "text-red-700": "#dc2626",
-  };
-  const stroke_color = colorMap[tone.text] ?? "#1a7a3a";
+  // Stroke is now a gradient (defined inline in the SVG) — no per-tone color needed.
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-surface-300 bg-white p-4 shadow-soft-green md:col-span-1">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-surface-500">
-        المتوسط الكلي
-      </p>
+    <div className="relative flex min-w-[140px] flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-surface-300 bg-[#FAFCFB] px-5 py-3.5 shadow-soft-green">
+      <span className="absolute inset-x-0 top-0 h-[2px] profile-hero-strip" />
+      <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500">المتوسط الكلي</p>
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90">
+          <defs>
+            <linearGradient id="gradTotal" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%"   stopColor="#52B788" />
+              <stop offset="60%"  stopColor="#2D6A4F" />
+              <stop offset="100%" stopColor="#B08D57" />
+            </linearGradient>
+          </defs>
+          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#D7E2DB" strokeWidth={stroke} />
           <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke="#eaf2ea"
-            strokeWidth={stroke}
-          />
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke={stroke_color}
-            strokeWidth={stroke}
+            cx={size / 2} cy={size / 2} r={radius}
+            fill="none" stroke="url(#gradTotal)" strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={`${dash} ${circumference - dash}`}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`text-2xl font-black tabular-nums leading-none ${tone.text}`}>
+          {/* الرقم داخل الدائرة بلون أخضر داكن ثابت (مطابق للوثيقة: g-deep #1B4332). */}
+          <span className="text-[22px] font-extrabold tabular-nums leading-none text-brand-700">
             {total.toFixed(1)}
           </span>
-          <span className="text-[9px] font-bold text-surface-500">/ {RATING_TOTAL_MAX}</span>
+          <span className="mt-0.5 text-[10px] text-surface-400">من {RATING_TOTAL_MAX}</span>
         </div>
       </div>
     </div>
   );
 }
 
+// Axis → design-system color slot (matches handoff CSS classes in index.css).
+const AXIS_THEME: Record<RatingAxisKey, { slot: string; iconBg: string; iconColor: string; fill: string }> = {
+  appearance_score: { slot: "training",   iconBg: "bg-[#F4ECDC]", iconColor: "text-[#B08D57]", fill: "bg-[#B08D57]" },
+  fitness_score:    { slot: "fitness",    iconBg: "bg-[#e8f0fb]", iconColor: "text-[#2761c9]", fill: "bg-[#2761c9]" },
+  discipline_score: { slot: "discipline", iconBg: "bg-brand-50",  iconColor: "text-brand-700", fill: "bg-brand-400" },
+  specialty_score:  { slot: "specialty",  iconBg: "bg-amber-50",  iconColor: "text-amber-700", fill: "bg-amber-500" },
+};
+
 function AxisSummaryCard({
   axisKey,
   label,
   value,
+  history,
 }: {
   axisKey: RatingAxisKey;
   label: string;
   value: number;
+  history: number[];   // chronological ascending — last is current
 }) {
   const Icon = AXIS_ICON[axisKey];
-  const tone = axisTone(value);
+  const theme = AXIS_THEME[axisKey];
   const pct = (value / RATING_AXIS_MAX) * 100;
+  // Sparkline always shows 5 columns (ghost bars padded at the start when
+  // fewer than 5 ratings exist — matches the design's fixed 5-bar layout).
+  // padded heights: 0 for ghosts (rendered faint), actual % for ratings.
+  const SPARK_BARS = 5;
+  const padded: { v: number; ghost: boolean }[] = [];
+  const start = Math.max(0, SPARK_BARS - history.length);
+  for (let i = 0; i < start; i++) padded.push({ v: 0, ghost: true });
+  for (const v of history.slice(-SPARK_BARS)) padded.push({ v, ghost: false });
+  const heights = padded.map((p) => ({
+    h: p.ghost ? 30 : Math.max(8, Math.min(100, (p.v / RATING_AXIS_MAX) * 100)),
+    ghost: p.ghost,
+  }));
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-surface-300 bg-white p-4 shadow-soft-green">
-      <div className="flex items-center gap-2">
-        <div className={`flex h-8 w-8 items-center justify-center rounded-lg bg-surface-100 ${tone.text}`}>
-          <Icon size={16} />
-        </div>
-        <p className="text-sm font-extrabold text-surface-900">{label}</p>
-      </div>
-      <div className="flex items-baseline justify-between">
-        <span className={`text-2xl font-black tabular-nums ${tone.text}`}>
-          {value.toFixed(1)}
+    <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-lg border border-surface-300 bg-[#FAFCFB] px-4 pb-3 pt-3.5 shadow-soft-green">
+      <span className={`absolute inset-x-0 top-0 h-[2px] eval-strip ${theme.slot}`} />
+      <div className="flex items-center justify-between">
+        <span className="text-[12px] font-bold text-surface-700">{label}</span>
+        <span className={`grid h-6 w-6 place-items-center rounded-md ${theme.iconBg} ${theme.iconColor}`}>
+          <Icon size={13} />
         </span>
-        <span className="text-[10px] font-bold text-surface-500">/ {RATING_AXIS_MAX}</span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-200">
-        <div className={`h-full ${tone.bar}`} style={{ width: `${pct}%` }} />
+      <div className="flex items-baseline gap-1 text-[22px] font-extrabold tabular-nums leading-none tracking-tight text-surface-900">
+        {value.toFixed(1)}
+        <span className="text-[12px] font-medium text-surface-400">/ {RATING_AXIS_MAX}</span>
+      </div>
+      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-200">
+        <div className={`h-full transition-all ${theme.fill}`} style={{ width: `${pct}%` }} />
+      </div>
+      <div className={`spark-bars ${theme.slot}`}>
+        {heights.map((entry, i) => (
+          <span
+            key={i}
+            className={`b ${i === heights.length - 1 && !entry.ghost ? "cur" : ""}`}
+            style={{
+              height: `${entry.h}%`,
+              // الأعمدة الـghost (لا توجد قراءة فعلية بعد) تبقى مرئية بـ.25
+              // كي تظهر 5 أعمدة منفصلة مطابقة لشكل التصميم، مع تمييز الحالي.
+              opacity: entry.ghost ? 0.25 : undefined,
+            }}
+          />
+        ))}
       </div>
     </div>
   );

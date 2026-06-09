@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { getTodayRollCall, upsertTodayRollCall } from "../api/rollCalls";
+import { useAuth } from "../auth/useAuth";
 import { listTeams } from "../api/teams";
 import { today } from "../lib/clock";
 import { InjazAuraBackdrop } from "./InjazAuraBackdrop";
@@ -63,6 +64,14 @@ const WEATHER = {
 };
 const VERSION_LABEL = "الإصدار ٢٢.٤.١";
 const FOOTER_LABEL = "نظام إنجاز · مركز عمليات جازان";
+
+// Standard shifts. Used when the teams list can't be loaded (e.g. a center
+// app-user has no access to the admin-only /api/teams endpoint).
+const FALLBACK_TEAMS: Team[] = [
+  { id: -1, name: "أ", description: null },
+  { id: -2, name: "ب", description: null },
+  { id: -3, name: "ج", description: null },
+];
 
 type AlertLevel = "white" | "orange" | "red";
 
@@ -215,20 +224,36 @@ function WelcomeOverlay({
   const [rollCall, setRollCall] = useState<RollCall | null>(null);
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
   const [savingTeam, setSavingTeam] = useState(false);
+  const { user } = useAuth();
+  // النداء (call sign) from the account drives the greeting; كاشف is unified
+  // under إنجاز. Admin testing Injaz falls back to the demo "إنجاز ٢٢".
+  const isCenterUser = user?.role === "injaz" || user?.role === "kashef";
+  const greeting = isCenterUser
+    ? toArabicDigits(user?.call_sign?.trim() || `إنجاز ${user?.number ?? ""}`)
+    : "إنجاز ٢٢";
+  const managerName = isCenterUser ? (user?.display_name ?? USER_NAME) : USER_NAME;
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(formatClock(new Date())), 30000);
     let active = true;
-    Promise.all([listTeams(), getTodayRollCall()])
-      .then(([t, rc]) => {
-        if (!active) return;
-        setTeams(t.items);
-        setRollCall(rc);
-        // Pre-select today's saved team if any; otherwise leave blank so the
-        // user must consciously pick one before continuing.
-        if (rc) setSelectedTeam(rc.team);
+    // Teams: real list for the admin; a center app-user has no access to the
+    // admin-only endpoint, so fall back to the standard أ/ب/ج shifts.
+    listTeams()
+      .then((t) => {
+        if (active) setTeams(t.items.length > 0 ? t.items : FALLBACK_TEAMS);
       })
-      // Welcome card is best-effort: silently fall back to empty state.
+      .catch(() => {
+        if (active) setTeams(FALLBACK_TEAMS);
+      });
+    // Roll-call is best-effort (admin-only); ignore failures.
+    getTodayRollCall()
+      .then((rc) => {
+        if (active && rc) {
+          setRollCall(rc);
+          // Pre-select today's saved team if any.
+          setSelectedTeam(rc.team);
+        }
+      })
       .catch(() => undefined);
     return () => {
       active = false;
@@ -362,13 +387,13 @@ function WelcomeOverlay({
               مرحباً بعودتك
               <br />
               <em className="font-extrabold not-italic text-injaz-gold-soft">
-                إنجاز ٢٢.
+                {greeting}.
               </em>
             </h1>
             <div className="mb-8 flex items-center gap-3 text-base opacity-75 animate-fade-slide-3">
               <span>{dateLabel}</span>
               <span className="h-1 w-1 rounded-full bg-white/40" />
-              <span>{USER_NAME}</span>
+              <span>{managerName}</span>
             </div>
 
             <div className="opacity-0 animate-fade-slide-3">

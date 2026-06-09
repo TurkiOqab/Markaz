@@ -22,6 +22,19 @@ class Vehicle(Base, TimestampMixin):
     yard_y: Mapped[float | None] = mapped_column(Float)
     driver_id: Mapped[int | None] = mapped_column(ForeignKey("employees.id"))
     photo_path: Mapped[str | None] = mapped_column(String(500))
+    # Extra registration metadata captured by the «إضافة مركبة» form (all
+    # optional so legacy rows still load).
+    vehicle_number: Mapped[str | None] = mapped_column(String(80))
+    manufacturer: Mapped[str | None] = mapped_column(String(120))
+    model: Mapped[str | None] = mapped_column(String(120))
+    year: Mapped[int | None] = mapped_column(Integer)
+    vin: Mapped[str | None] = mapped_column(String(40))
+    capacity: Mapped[str | None] = mapped_column(String(120))
+    mileage: Mapped[int | None] = mapped_column(Integer)
+    # Owning إنجاز/كاشف center (NULL = admin/global). Per-center isolation.
+    center_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     driver: Mapped[Employee | None] = relationship()
     maintenance: Mapped[list["VehicleMaintenance"]] = relationship(
@@ -66,6 +79,9 @@ class VehicleMaintenance(Base, TimestampMixin):
     cost: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
     contractor: Mapped[str] = mapped_column(String(200), nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False)
+    # Extra metadata for the redesigned «تسجيل صيانة» modal (both nullable).
+    title: Mapped[str | None] = mapped_column(String(200))
+    maintenance_type: Mapped[str | None] = mapped_column(String(80))
 
     vehicle: Mapped[Vehicle] = relationship(back_populates="maintenance")
 
@@ -76,6 +92,11 @@ class VehicleEquipment(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(primary_key=True)
     vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicles.id"), nullable=False)
     item_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    # Optional link to the unified catalog. New (catalog-based) onboard gear sets
+    # this; pre-existing free-text rows keep it NULL.
+    catalog_item_id: Mapped[int | None] = mapped_column(
+        ForeignKey("catalog_items.id"), nullable=True, index=True
+    )
     quantity: Mapped[int] = mapped_column(nullable=False)
     condition: Mapped[str] = mapped_column(String(20), nullable=False)
 
@@ -91,5 +112,9 @@ class VehicleInspection(Base, TimestampMixin):
     inspector_name: Mapped[str] = mapped_column(String(200), nullable=False)
     result: Mapped[str] = mapped_column(String(30), nullable=False)
     notes: Mapped[str | None] = mapped_column(String(1000))
+    # Extra metadata for the redesigned «تسجيل فحص فنّي» modal.
+    title: Mapped[str | None] = mapped_column(String(200))
+    items_total: Mapped[int | None] = mapped_column(Integer)
+    items_passed: Mapped[int | None] = mapped_column(Integer)
 
     vehicle: Mapped[Vehicle] = relationship(back_populates="inspections")

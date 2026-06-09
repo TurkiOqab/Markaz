@@ -3,6 +3,8 @@ import {
   ArrowRightLeft,
   Bell,
   CalendarClock,
+  Droplets,
+  Gauge,
   Package,
   Siren,
   Truck,
@@ -44,13 +46,21 @@ function buildAlerts(
   const out: Alert[] = [];
 
   for (const inc of incompleteIncidents) {
+    // Reports created by د route directly to إنجاز/واجب for completion — they
+    // need a stronger nudge and a direct deep-link to the edit form, since
+    // Section 1 was already filled by د.
+    const fromD = inc.details?.reported_by_role === "daal";
     out.push({
       key: `inc-${inc.id}`,
-      severity: "warning",
+      severity: fromD ? "danger" : "warning",
       icon: Siren,
-      title: `حادث غير مكتمل: ${inc.type} — ${inc.location}`,
-      detail: "أكمل الحقول الناقصة لتغيير الحالة إلى مكتمل",
-      link: { to: `/incidents/${inc.id}`, label: "فتح" },
+      title: fromD
+        ? `حادث جديد — أكمل الإجراءات (${inc.type})`
+        : `حادث غير مكتمل: ${inc.type} — ${inc.location}`,
+      detail: fromD
+        ? `بلاغ من د — ${inc.location} · أكمل الأقسام 2-3-4`
+        : "أكمل الحقول الناقصة لتغيير الحالة إلى مكتمل",
+      link: { to: `/incidents/${inc.id}/edit`, label: fromD ? "أكمل" : "فتح" },
     });
   }
 
@@ -87,6 +97,50 @@ function buildAlerts(
       title: `مخزون منخفض: ${i.item_name}`,
       detail: `${i.quantity} / ${i.min_threshold}`,
       link: { to: "/building", label: "فتح" },
+    });
+  }
+
+  for (const i of stats.attention.consumption_pending ?? []) {
+    out.push({
+      key: `consume-${i.id}`,
+      severity: "warning",
+      icon: Siren,
+      title: `حادث بانتظار تسجيل المواد المستهلكة`,
+      detail: `${i.type} — ${i.location}`,
+      link: { to: `/incidents/${i.id}`, label: "تسجيل" },
+    });
+  }
+
+  for (const i of stats.attention.low_consumables ?? []) {
+    out.push({
+      key: `consumable-${i.id}`,
+      severity: i.quantity === 0 ? "danger" : "warning",
+      icon: Droplets,
+      title: `مادة استهلاكية منخفضة: ${i.item_name}`,
+      detail: `${i.quantity} / ${i.min_threshold} — اطلب توريد`,
+      link: { to: "/inventory/consumables", label: "فتح" },
+    });
+  }
+
+  for (const c of stats.attention.cylinders_low ?? []) {
+    out.push({
+      key: `cyl-${c.id}`,
+      severity: "danger",
+      icon: Gauge,
+      title: `أسطوانة منخفضة الضغط: ${c.identifier}`,
+      detail: `${c.pressure_bar} بار — عبّئها`,
+      link: { to: "/inventory/cylinders", label: "فتح" },
+    });
+  }
+
+  if (stats.attention.cylinder_check_due) {
+    out.push({
+      key: "cyl-check-due",
+      severity: "info",
+      icon: CalendarClock,
+      title: "حان موعد الفحص الأسبوعي للأسطوانات",
+      detail: "سجّل ضغط الأسطوانات",
+      link: { to: "/inventory/cylinders", label: "فحص" },
     });
   }
 

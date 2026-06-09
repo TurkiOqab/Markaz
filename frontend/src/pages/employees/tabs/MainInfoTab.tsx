@@ -17,7 +17,14 @@ import { Avatar } from "../../../components/Avatar";
 import { Button } from "../../../components/Button";
 import { SelectField } from "../../../components/SelectField";
 import { TextField } from "../../../components/TextField";
-import { MARITAL_STATUSES, PHYSICAL_ABILITIES } from "../../../constants/enums";
+import {
+  MARITAL_STATUSES,
+  PHYSICAL_ABILITIES,
+  RANKS,
+  SPECIALTIES,
+} from "../../../constants/enums";
+import { employeeFieldError, optionsWithCurrent } from "../../../lib/employeeForm";
+import type { EmployeeFieldErrors } from "../../../lib/employeeForm";
 import type { Employee, Team } from "../../../types/models";
 import type { EmployeeTabKey } from "../EmployeeDetailPage";
 
@@ -40,6 +47,7 @@ export function MainInfoTab({ employee, onUpdated, onNavigate }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [errors, setErrors] = useState<EmployeeFieldErrors>({});
   const fileRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
@@ -78,20 +86,39 @@ export function MainInfoTab({ employee, onUpdated, onNavigate }: Props) {
 
   function update<K extends keyof Employee>(key: K, value: Employee[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+    setErrors((er) => {
+      const ek = key as keyof EmployeeFieldErrors;
+      if (er[ek] === undefined) return er;
+      return { ...er, [ek]: employeeFieldError(ek, String(value)) };
+    });
   }
 
   function startEditing() {
     setForm(employee);
+    setErrors({});
     setEditing(true);
   }
 
   function cancelEditing() {
     setForm(employee);
+    setErrors({});
     setEditing(false);
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    const nextErrors: EmployeeFieldErrors = {
+      name: employeeFieldError("name", form.name),
+      rank: employeeFieldError("rank", form.rank),
+      specialty: employeeFieldError("specialty", form.specialty),
+      national_id: employeeFieldError("national_id", form.national_id),
+      phone: employeeFieldError("phone", form.phone),
+    };
+    if (Object.values(nextErrors).some((v) => v !== undefined)) {
+      setErrors(nextErrors);
+      toast.error("يرجى تصحيح الحقول المظللة");
+      return;
+    }
     setSubmitting(true);
     try {
       const updated = await updateEmployee(employee.id, {
@@ -182,7 +209,7 @@ export function MainInfoTab({ employee, onUpdated, onNavigate }: Props) {
               <InfoRow label="الهاتف" value={employee.phone} />
               <InfoRow label="البريد الإلكتروني" value={employee.email ?? "—"} />
               <InfoRow label="الحالة الاجتماعية" value={employee.marital_status} />
-              <InfoRow label="القدرة البدنية" value={employee.physical_ability} />
+              <InfoRow label="الحالة البدنية" value={employee.physical_ability} />
               <InfoRow label="الفرقة" value={teamName} />
             </dl>
           </div>
@@ -198,13 +225,13 @@ export function MainInfoTab({ employee, onUpdated, onNavigate }: Props) {
       {/* Summary cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard
-          label="الشهادات"
+          label="الشهادات والدورات"
           value={counts?.certs}
           icon={Award}
           onClick={() => onNavigate("certs")}
         />
         <SummaryCard
-          label="التجهيزات"
+          label="العهد الشخصية"
           value={counts?.equipment}
           icon={Briefcase}
           onClick={() => onNavigate("equipment")}
@@ -228,24 +255,34 @@ export function MainInfoTab({ employee, onUpdated, onNavigate }: Props) {
               label="الاسم"
               value={form.name}
               onChange={(e) => update("name", e.target.value)}
+              error={errors.name}
               required
             />
-            <TextField
+            <SelectField
               label="الرتبة"
               value={form.rank}
               onChange={(e) => update("rank", e.target.value)}
+              options={optionsWithCurrent(RANKS, form.rank)}
+              placeholder="اختر الرتبة"
+              error={errors.rank}
               required
             />
-            <TextField
+            <SelectField
               label="التخصص"
               value={form.specialty}
               onChange={(e) => update("specialty", e.target.value)}
+              options={optionsWithCurrent(SPECIALTIES, form.specialty)}
+              placeholder="اختر التخصص"
+              error={errors.specialty}
               required
             />
             <TextField
               label="الرقم الوطني"
               value={form.national_id}
               onChange={(e) => update("national_id", e.target.value)}
+              inputMode="numeric"
+              maxLength={10}
+              error={errors.national_id}
               required
             />
             <TextField
@@ -259,6 +296,9 @@ export function MainInfoTab({ employee, onUpdated, onNavigate }: Props) {
               label="الهاتف"
               value={form.phone}
               onChange={(e) => update("phone", e.target.value)}
+              inputMode="numeric"
+              maxLength={10}
+              error={errors.phone}
               required
             />
             <TextField
@@ -276,7 +316,7 @@ export function MainInfoTab({ employee, onUpdated, onNavigate }: Props) {
               options={MARITAL_STATUSES.map((s) => ({ value: s, label: s }))}
             />
             <SelectField
-              label="القدرة البدنية"
+              label="الحالة البدنية"
               value={form.physical_ability}
               onChange={(e) =>
                 update("physical_ability", e.target.value as typeof form.physical_ability)

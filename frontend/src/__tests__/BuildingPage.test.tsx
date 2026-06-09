@@ -26,34 +26,38 @@ describe("Building page", () => {
   });
 
   it("loads the building and shows the main info hero band", async () => {
-    fetchMock.mockResolvedValueOnce(
-      json({ data: { setup_complete: true, authenticated: true } }),
-    );
-    fetchMock.mockResolvedValueOnce(
-      json({
-        data: {
-          id: 1,
-          name: "مركز الدفاع المدني الرئيسي",
-          address: "شارع الملك فهد",
-          notes: null,
-          created_at: "2026-01-01T00:00:00",
-          updated_at: "2026-01-01T00:00:00",
-        },
-      }),
-    );
-    // MainInfoTab now also fetches rooms/inventory/maintenance/reports counts.
-    const emptyPage = json({
-      data: { items: [], total: 0, page: 1, page_size: 1 },
+    const buildingPayload = {
+      id: 1,
+      name: "مركز الدفاع المدني الرئيسي",
+      address: "شارع الملك فهد",
+      notes: null,
+      created_at: "2026-01-01T00:00:00",
+      updated_at: "2026-01-01T00:00:00",
+    };
+    const emptyPage = { items: [], total: 0, page: 1, page_size: 1 };
+
+    fetchMock.mockImplementation((input: RequestInfo | URL) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input.url;
+      if (url.includes("/api/auth/status")) {
+        return Promise.resolve(
+          json({ data: { setup_complete: true, authenticated: true } }),
+        );
+      }
+      if (url.endsWith("/api/building")) {
+        return Promise.resolve(json({ data: buildingPayload }));
+      }
+      return Promise.resolve(json({ data: emptyPage }));
     });
-    fetchMock.mockResolvedValue(emptyPage);
 
     render(<App />);
 
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "المبنى" })).toBeInTheDocument();
-    });
-
-    // Hero band shows the building name as an H2.
+    // The unified Hero shows the actual building name as the page H1 —
+    // the old «المبنى» page title is gone (the sidebar already labels it).
     await waitFor(() => {
       expect(
         screen.getByRole("heading", { name: "مركز الدفاع المدني الرئيسي" }),

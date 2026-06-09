@@ -1,8 +1,10 @@
 import { api } from "./client";
+import type { CurrentUser } from "../types/models";
 
 export interface AuthStatus {
   setup_complete: boolean;
   authenticated: boolean;
+  user: CurrentUser | null;
 }
 
 export function fetchAuthStatus() {
@@ -14,7 +16,10 @@ export function setupChief(username: string, password: string) {
 }
 
 export function login(username: string, password: string) {
-  return api.post<{ ok: boolean }>("/api/auth/login", { username, password });
+  return api.post<{ ok: boolean; user: CurrentUser | null }>("/api/auth/login", {
+    username,
+    password,
+  });
 }
 
 export function logout() {

@@ -60,7 +60,7 @@ export function PageHeader({
         </div>
         {actions ? <div className="shrink-0">{actions}</div> : null}
       </div>
-      <div className="h-1 w-20 rounded-full bg-gradient-to-l from-brand-500 to-brand-700" />
+      <div className="h-1 w-20 rounded-full bg-brand-700" />
     </header>
   );
 }

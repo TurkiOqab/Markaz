@@ -1,14 +1,5 @@
-import {
-  Calendar,
-  CheckCircle2,
-  ClipboardCheck,
-  ListChecks,
-  Plus,
-  Trash2,
-  Undo2,
-  X,
-} from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Calendar, Check, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 import { ApiRequestError } from "../api/client";
@@ -19,6 +10,7 @@ import {
   notifyDrillsChanged,
   updateDrill,
 } from "../api/drills";
+import { todayIso as todayLocal } from "../lib/clock";
 import type { Drill, DrillKind, PrepStage } from "../types/models";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
@@ -34,47 +26,57 @@ const DEFAULT_PREP_STAGES: PrepStage[] = [
 
 const KINDS: DrillKind[] = ["زيارة", "فرضية", "جولة ميدانية"];
 
-const KIND_BADGE: Record<DrillKind, string> = {
-  "زيارة": "bg-blue-50 text-blue-700 ring-blue-200",
-  "فرضية": "bg-amber-50 text-amber-700 ring-amber-200",
-  "جولة ميدانية": "bg-brand-50 text-brand-700 ring-brand-200",
+// نوع المهمة → شارة ملوّنة (نظام تصميم إنجاز · .type-chip): أخضر/كهرماني/ذهبي.
+const KIND_CHIP: Record<DrillKind, { box: string; dot: string }> = {
+  "زيارة": { box: "border-brand-100 bg-brand-50 text-brand-700", dot: "bg-brand-500" },
+  "فرضية": { box: "border-amber-200 bg-amber-50 text-amber-700", dot: "bg-amber-500" },
+  "جولة ميدانية": { box: "border-[#e6d3a8] bg-[#f4ecdc] text-[#b08d57]", dot: "bg-[#b08d57]" },
+};
+const KIND_SHORT: Record<DrillKind, string> = {
+  "زيارة": "زيارة",
+  "فرضية": "فرضية",
+  "جولة ميدانية": "جولة",
+};
+const KIND_NOUN: Record<DrillKind, string> = {
+  "زيارة": "الزيارة",
+  "فرضية": "الفرضية",
+  "جولة ميدانية": "الجولة",
 };
 
-function formatDate(iso: string | null | undefined): string {
+function toArabic(n: number): string {
+  return String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+}
+
+// "الإثنين ٢٥ مايو" — weekday + day + month (parsed as local to avoid TZ shifts).
+function formatDateAr(iso: string | null | undefined): string {
   if (!iso) return "—";
-  // Backend may return either "YYYY-MM-DD" (date) or "YYYY-MM-DDTHH:MM:SS"
-  // (datetime). Slice the date portion and parse as local to avoid TZ shifts.
   const ymd = iso.length >= 10 ? iso.slice(0, 10) : iso;
   const [y, m, d] = ymd.split("-").map(Number);
-  if (!y || !m || !d || Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d)) {
-    return String(iso);
-  }
+  if (!y || !m || !d) return String(iso);
   return new Date(y, m - 1, d).toLocaleDateString("ar-EG", {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
   });
 }
 
-function formatDateTimeSafe(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("ar-EG", {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+function statusOf(d: Drill): { label: string; cls: string; dot: string } {
+  if (d.completed) {
+    return { label: "تمّت", cls: "bg-brand-50 text-brand-700 ring-brand-200", dot: "bg-brand-500" };
+  }
+  const anyPrep = (d.prep_stages ?? []).some((s) => s.completed);
+  if (anyPrep) {
+    return { label: "قيد التحضير", cls: "bg-blue-50 text-blue-700 ring-blue-200", dot: "bg-blue-600" };
+  }
+  return { label: "قيد الاستعداد", cls: "bg-amber-50 text-amber-700 ring-amber-200", dot: "bg-amber-500" };
 }
-
-import { todayIso as todayLocal } from "../lib/clock";
 
 export function DrillsCard() {
   const [drills, setDrills] = useState<Drill[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editDrill, setEditDrill] = useState<Drill | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const [prepDrill, setPrepDrill] = useState<Drill | null>(null);
 
   const reload = useCallback(async () => {
@@ -112,138 +114,203 @@ export function DrillsCard() {
     }
   }
 
+  // تبديل حالة إجراء استعداد داخل الجدول (تحديث متفائل ثم حفظ).
+  async function toggleStage(d: Drill, index: number) {
+    const base = d.prep_stages && d.prep_stages.length > 0 ? d.prep_stages : DEFAULT_PREP_STAGES;
+    const updated = base.map((s, i) =>
+      i === index
+        ? { ...s, completed: !s.completed, completed_at: !s.completed ? new Date().toISOString() : null }
+        : { ...s },
+    );
+    setDrills((list) => list.map((x) => (x.id === d.id ? { ...x, prep_stages: updated } : x)));
+    try {
+      await updateDrill(d.id, { prep_stages: updated });
+      notifyDrillsChanged();
+    } catch (err) {
+      toast.error(err instanceof ApiRequestError ? err.message : "تعذر حفظ الإجراء");
+      reload();
+    }
+  }
+
   return (
     <div className="relative overflow-hidden rounded-2xl border border-surface-300 bg-white shadow-soft-green">
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-brand-500 to-brand-700" />
-
-      <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-            <ClipboardCheck size={20} />
-          </div>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-[#2D6A4F]">
+            <Calendar size={18} />
+          </span>
           <div>
-            <h2 className="text-base font-extrabold text-surface-900">
-              جدول الزيارات والفرضيات
-            </h2>
-            <p className="text-xs text-surface-500">
-              {drills.length} مجدولة
-              {drills.length > 0
-                ? ` • ${drills.filter((d) => d.completed).length} مكتملة`
-                : ""}
+            <h2 className="text-[15px] font-semibold text-surface-900">جدول الزيارات والفرضيات</h2>
+            <p className="text-[11.5px] text-surface-500">
+              المهام المجدولة هذا الأسبوع · اضغط{" "}
+              <b className="font-semibold text-surface-700">الاستعداد</b> لعرض الإجراءات المتّخذة
             </p>
           </div>
         </div>
-        <Button onClick={() => setModalOpen(true)}>
-          <Plus size={16} />
-          إضافة
-        </Button>
+        <button
+          type="button"
+          onClick={() => {
+            setEditDrill(null);
+            setModalOpen(true);
+          }}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2D6A4F] px-3.5 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#1B4332]"
+        >
+          <Plus size={14} /> إضافة زيارة
+        </button>
       </header>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-right text-sm">
-          <thead className="border-y border-surface-200 bg-surface-100 text-surface-500">
+      <div className="overflow-x-auto border-t border-surface-300">
+        <table className="w-full min-w-[760px] text-start text-[13px]">
+          <thead className="bg-brand-700 text-white">
             <tr>
-              <th className="px-4 py-2 text-xs font-bold">النوع</th>
-              <th className="px-4 py-2 text-xs font-bold">الاسم</th>
-              <th className="px-4 py-2 text-xs font-bold">الموعد</th>
-              <th className="px-4 py-2 text-xs font-bold">الاستعداد</th>
-              <th className="px-4 py-2 text-xs font-bold">الحالة</th>
-              <th className="px-4 py-2 text-xs font-bold">إجراء</th>
+              <th className="px-4 py-2.5 text-start text-xs font-semibold" style={{ width: 150 }}>التاريخ</th>
+              <th className="px-4 py-2.5 text-start text-xs font-semibold" style={{ width: 130 }}>النوع</th>
+              <th className="px-4 py-2.5 text-start text-xs font-semibold">الموضوع · الجهة</th>
+              <th className="px-4 py-2.5 text-start text-xs font-semibold" style={{ width: 170 }}>الاستعداد</th>
+              <th className="px-4 py-2.5 text-start text-xs font-semibold" style={{ width: 140 }}>الحالة</th>
+              <th className="px-4 py-2.5 text-start text-xs font-semibold" style={{ width: 130 }}>إجراءات</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-200">
+          <tbody>
             {loading ? (
               <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-6 text-center text-xs text-surface-500"
-                >
-                  جارِ التحميل...
-                </td>
+                <td colSpan={6} className="px-4 py-6 text-center text-xs text-surface-500">جارِ التحميل…</td>
               </tr>
             ) : drills.length === 0 ? (
               <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-8 text-center text-xs text-surface-500"
-                >
-                  لا توجد زيارات أو فرضيات مجدولة. اضغط "إضافة" للبدء.
+                <td colSpan={6} className="px-4 py-8 text-center text-xs text-surface-500">
+                  لا توجد زيارات أو فرضيات مجدولة. اضغط «إضافة زيارة» للبدء.
                 </td>
               </tr>
             ) : (
-              drills.map((d) => (
-                <tr
-                  key={d.id}
-                  className={`transition-colors hover:bg-brand-50 ${d.completed ? "opacity-60" : ""}`}
-                >
-                  <td className="px-4 py-2.5">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset ${KIND_BADGE[d.kind]}`}
-                    >
-                      {d.kind}
-                    </span>
-                  </td>
-                  <td className={`px-4 py-2.5 font-bold text-surface-900 ${d.completed ? "line-through" : ""}`}>
-                    {d.title}
-                  </td>
-                  <td className="px-4 py-2.5 text-surface-500 tabular-nums">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar size={12} />
-                      {formatDate(d.scheduled_at)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <PrepBadge drill={d} onOpen={() => setPrepDrill(d)} />
-                  </td>
-                  <td className="px-4 py-2.5">
-                    {d.completed ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200">
-                        <CheckCircle2 size={12} />
-                        تمّت{" "}
-                        {d.completed_at ? formatDateTimeSafe(d.completed_at) : ""}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-100 px-2.5 py-0.5 text-[11px] font-bold text-surface-500">
-                        قيد الانتظار
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleComplete(d)}
-                        title={d.completed ? "تراجع" : "تأكيد الإكمال"}
-                        className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition-colors ${
-                          d.completed
-                            ? "border-surface-300 text-surface-500 hover:bg-surface-100"
-                            : "border-brand-200 text-brand-700 hover:bg-brand-50"
-                        }`}
+              drills.map((d) => {
+                const st = statusOf(d);
+                const chip = KIND_CHIP[d.kind];
+                const stages = d.prep_stages && d.prep_stages.length > 0 ? d.prep_stages : DEFAULT_PREP_STAGES;
+                const open = expandedId === d.id;
+                return (
+                  <Fragment key={d.id}>
+                    <tr className={d.completed ? "bg-[#f6faf7] text-surface-500" : "text-surface-900"}>
+                      <td className="border-b border-surface-200 px-4 py-2.5 tabular-nums">
+                        {formatDateAr(d.scheduled_at)}
+                      </td>
+                      <td className="border-b border-surface-200 px-4 py-2.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold ${chip.box}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${chip.dot}`} />
+                          {KIND_SHORT[d.kind]}
+                        </span>
+                      </td>
+                      <td
+                        className={`border-b border-surface-200 px-4 py-2.5 font-semibold ${d.completed ? "text-surface-500 line-through decoration-surface-300" : "text-surface-900"}`}
                       >
-                        {d.completed ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Undo2 size={11} />
-                            تراجع
+                        {d.title}
+                      </td>
+                      <td className="border-b border-surface-200 px-4 py-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedId(open ? null : d.id)}
+                          aria-expanded={open}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-surface-300 bg-white px-3 py-1.5 text-[12px] font-medium text-surface-700 transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+                        >
+                          عرض الإجراءات
+                          <span className="rounded-full border border-brand-100 bg-brand-50 px-1.5 text-[10.5px] font-bold text-brand-700">
+                            {toArabic(stages.length)}
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1">
-                            <CheckCircle2 size={11} />
-                            تمّت
-                          </span>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(d.id)}
-                        title="حذف"
-                        className="rounded-lg border border-red-200 px-2 py-1 text-red-600 transition-colors hover:bg-red-50"
-                      >
-                        <Trash2 size={12} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+                          <ChevronDown
+                            size={13}
+                            className={`text-surface-500 transition-transform ${open ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                      </td>
+                      <td className="border-b border-surface-200 px-4 py-2.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ring-1 ring-inset ${st.cls}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
+                          {st.label}
+                        </span>
+                      </td>
+                      <td className="border-b border-surface-200 px-4 py-2.5">
+                        <span className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleComplete(d)}
+                            title={d.completed ? "إعادة الفتح" : "تمّت"}
+                            className="grid h-[30px] w-[30px] place-items-center rounded-md border border-brand-200 bg-brand-50 text-brand-600 transition-colors hover:bg-brand-100"
+                          >
+                            <Check size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditDrill(d);
+                              setModalOpen(true);
+                            }}
+                            title="تعديل"
+                            className="grid h-[30px] w-[30px] place-items-center rounded-md border border-surface-300 bg-white text-surface-600 transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(d.id)}
+                            title="حذف"
+                            className="grid h-[30px] w-[30px] place-items-center rounded-md border border-red-200 bg-red-50 text-red-600 transition-colors hover:bg-red-100"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </span>
+                      </td>
+                    </tr>
+
+                    {/* صفّ الاستعداد المتوسّع داخل الجدول (.est-actions) */}
+                    <tr className={open ? "" : "hidden"}>
+                      <td colSpan={6} className="border-b border-surface-200 bg-[#edf1ee] px-6 py-3.5">
+                        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                          <h5 className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-700">
+                            الإجراءات المتّخذة حيال {KIND_NOUN[d.kind]}
+                          </h5>
+                          <button
+                            type="button"
+                            onClick={() => setPrepDrill(d)}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#D7E2DB] bg-white px-2.5 py-1 text-[10.5px] font-bold text-[#3C4D45] transition-colors hover:border-brand-200 hover:bg-[#EAF3EE] hover:text-[#1B4332]"
+                          >
+                            <Pencil size={11} /> تعديل / إضافة إجراء
+                          </button>
+                        </div>
+                        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {stages.map((s, i) => (
+                            <li key={i}>
+                              <button
+                                type="button"
+                                onClick={() => toggleStage(d, i)}
+                                className="flex w-full items-start gap-2 rounded-md border border-surface-300 bg-white px-3 py-2 text-start text-[12.5px] transition-colors hover:border-brand-200"
+                              >
+                                <span
+                                  className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition-colors ${
+                                    s.completed
+                                      ? "border-brand-500 bg-brand-500 text-white"
+                                      : "border-surface-300 text-transparent"
+                                  }`}
+                                >
+                                  <Check size={11} />
+                                </span>
+                                <span
+                                  className={s.completed ? "text-surface-500 line-through decoration-surface-300" : "text-surface-700"}
+                                >
+                                  {s.label}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </td>
+                    </tr>
+                  </Fragment>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -251,50 +318,20 @@ export function DrillsCard() {
 
       <AddDrillModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onCreated={async () => {
-          await reload();
+        editing={editDrill}
+        onClose={() => {
+          setModalOpen(false);
+          setEditDrill(null);
         }}
+        onSaved={reload}
       />
 
-      <PrepStagesModal
-        drill={prepDrill}
-        onClose={() => setPrepDrill(null)}
-        onSaved={async () => {
-          await reload();
-          notifyDrillsChanged();
-        }}
-      />
+      <PrepStagesModal drill={prepDrill} onClose={() => setPrepDrill(null)} onSaved={reload} />
     </div>
   );
 }
 
-function PrepBadge({ drill, onOpen }: { drill: Drill; onOpen: () => void }) {
-  const stages = drill.prep_stages ?? [];
-  const total = stages.length;
-  const done = stages.filter((s) => s.completed).length;
-  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-  const tone =
-    total === 0
-      ? "border-surface-300 text-surface-500 hover:bg-surface-100"
-      : pct === 100
-        ? "border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100"
-        : pct >= 50
-          ? "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
-          : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100";
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[10px] font-bold transition-colors ${tone}`}
-      title="إدارة مراحل الاستعداد"
-    >
-      <ListChecks size={11} />
-      {total === 0 ? "إعداد" : `${done}/${total}`}
-    </button>
-  );
-}
-
+// إدارة إجراءات الاستعداد: تحقّق/تعديل/إضافة/حذف (نظام تصميم إنجاز · هيكس حرفي).
 function PrepStagesModal({
   drill,
   onClose,
@@ -310,7 +347,11 @@ function PrepStagesModal({
   useEffect(() => {
     if (!drill) return;
     const existing = drill.prep_stages ?? [];
-    setStages(existing.length > 0 ? existing.map((s) => ({ ...s })) : DEFAULT_PREP_STAGES.map((s) => ({ ...s })));
+    setStages(
+      existing.length > 0
+        ? existing.map((s) => ({ ...s }))
+        : DEFAULT_PREP_STAGES.map((s) => ({ ...s })),
+    );
   }, [drill]);
 
   if (!drill) return null;
@@ -319,29 +360,19 @@ function PrepStagesModal({
     setStages((arr) =>
       arr.map((s, idx) =>
         idx === i
-          ? {
-              ...s,
-              completed: !s.completed,
-              completed_at: !s.completed ? new Date().toISOString() : null,
-            }
+          ? { ...s, completed: !s.completed, completed_at: !s.completed ? new Date().toISOString() : null }
           : s,
       ),
     );
   }
-
   function setLabel(i: number, label: string) {
     setStages((arr) => arr.map((s, idx) => (idx === i ? { ...s, label } : s)));
   }
-
   function remove(i: number) {
     setStages((arr) => arr.filter((_, idx) => idx !== i));
   }
-
   function add() {
-    setStages((arr) => [
-      ...arr,
-      { label: `مرحلة ${arr.length + 1}`, completed: false, completed_at: null },
-    ]);
+    setStages((arr) => [...arr, { label: "", completed: false, completed_at: null }]);
   }
 
   async function handleSave() {
@@ -350,15 +381,16 @@ function PrepStagesModal({
       .map((s) => ({ ...s, label: s.label.trim() }))
       .filter((s) => s.label.length > 0);
     if (cleaned.some((s) => s.label.length > 200)) {
-      toast.error("اسم المرحلة طويل جداً");
+      toast.error("اسم الإجراء طويل جداً");
       return;
     }
     setSubmitting(true);
     try {
       await updateDrill(drill.id, { prep_stages: cleaned });
-      toast.success("تم حفظ مراحل الاستعداد");
+      toast.success("تم حفظ الإجراءات");
       onClose();
       await onSaved();
+      notifyDrillsChanged();
     } catch (err) {
       toast.error(err instanceof ApiRequestError ? err.message : "تعذر الحفظ");
     } finally {
@@ -374,7 +406,7 @@ function PrepStagesModal({
     <Modal
       open={drill !== null}
       onClose={onClose}
-      title={`الاستعداد: ${drill.title}`}
+      title={`إجراءات الاستعداد — ${drill.title}`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
@@ -387,61 +419,49 @@ function PrepStagesModal({
       }
     >
       <div className="space-y-4">
-        <div className="rounded-2xl border border-surface-300 bg-surface-50 p-3">
-          <div className="flex items-center justify-between text-xs font-bold text-surface-700">
-            <span>التقدم</span>
+        <div className="rounded-xl border border-[#D7E2DB] bg-[#FAFCFB] p-3">
+          <div className="flex items-center justify-between text-xs font-bold text-[#3C4D45]">
+            <span>التقدّم</span>
             <span className="tabular-nums">
-              {done} / {total} ({pct}%)
+              {done} / {total} ({pct}٪)
             </span>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-200">
-            <div
-              className={`h-full ${pct === 100 ? "bg-brand-600" : pct >= 50 ? "bg-blue-600" : "bg-amber-500"}`}
-              style={{ width: `${pct}%` }}
-            />
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#EDF1EE]">
+            <div className="h-full bg-[#2D6A4F] transition-all" style={{ width: `${pct}%` }} />
           </div>
         </div>
 
         <ul className="space-y-2">
           {stages.map((s, i) => (
-            <li
-              key={i}
-              className="flex items-start gap-2 rounded-xl border border-surface-200 bg-white p-2"
-            >
+            <li key={i} className="flex items-center gap-2 rounded-lg border border-[#D7E2DB] bg-white p-2">
               <button
                 type="button"
                 onClick={() => toggle(i)}
-                aria-label={s.completed ? "إلغاء التحقق" : "تحقق من المرحلة"}
-                className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+                aria-label={s.completed ? "إلغاء التحقّق" : "تحقّق من الإجراء"}
+                className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-colors ${
                   s.completed
-                    ? "border-brand-600 bg-brand-600 text-white"
-                    : "border-surface-300 bg-white text-transparent hover:border-brand-400"
+                    ? "border-[#2D6A4F] bg-[#2D6A4F] text-white"
+                    : "border-[#D7E2DB] bg-white text-transparent hover:border-[#52B788]"
                 }`}
               >
-                <CheckCircle2 size={14} />
+                <Check size={14} />
               </button>
-              <div className="flex-1">
-                <input
-                  type="text"
-                  value={s.label}
-                  onChange={(e) => setLabel(i, e.target.value)}
-                  className={`w-full rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-medium focus:border-surface-300 focus:bg-white focus:outline-none ${
-                    s.completed ? "text-surface-500 line-through" : "text-surface-900"
-                  }`}
-                />
-                {s.completed && s.completed_at ? (
-                  <p className="text-[10px] text-surface-500">
-                    أُكملت {formatDateTimeSafe(s.completed_at)}
-                  </p>
-                ) : null}
-              </div>
+              <input
+                type="text"
+                value={s.label}
+                onChange={(e) => setLabel(i, e.target.value)}
+                placeholder="اكتب الإجراء…"
+                className={`flex-1 rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm focus:border-[#D7E2DB] focus:bg-white focus:outline-none ${
+                  s.completed ? "text-[#6A7A72] line-through" : "text-[#1C2B25]"
+                }`}
+              />
               <button
                 type="button"
                 onClick={() => remove(i)}
-                title="حذف المرحلة"
-                className="rounded-md p-1 text-surface-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                title="حذف الإجراء"
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-[#95A39B] transition-colors hover:bg-[#F7E3E4] hover:text-[#A4373A]"
               >
-                <X size={14} />
+                <Trash2 size={14} />
               </button>
             </li>
           ))}
@@ -450,9 +470,9 @@ function PrepStagesModal({
         <button
           type="button"
           onClick={add}
-          className="w-full rounded-xl border-2 border-dashed border-surface-300 px-3 py-2 text-xs font-bold text-surface-500 transition-colors hover:border-brand-400 hover:text-brand-700"
+          className="w-full rounded-lg border-2 border-dashed border-[#D7E2DB] px-3 py-2 text-xs font-bold text-[#6A7A72] transition-colors hover:border-[#52B788] hover:text-[#1B4332]"
         >
-          <Plus size={12} className="inline align-middle" /> إضافة مرحلة
+          <Plus size={12} className="inline align-middle" /> إضافة إجراء
         </button>
       </div>
     </Modal>
@@ -461,12 +481,14 @@ function PrepStagesModal({
 
 function AddDrillModal({
   open,
+  editing,
   onClose,
-  onCreated,
+  onSaved,
 }: {
   open: boolean;
+  editing: Drill | null;
   onClose: () => void;
-  onCreated: () => Promise<void> | void;
+  onSaved: () => Promise<void> | void;
 }) {
   const [kind, setKind] = useState<DrillKind>("زيارة");
   const [title, setTitle] = useState("");
@@ -474,12 +496,20 @@ function AddDrillModal({
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  function reset() {
-    setKind("زيارة");
-    setTitle("");
-    setScheduledAt(todayLocal());
-    setNotes("");
-  }
+  useEffect(() => {
+    if (!open) return;
+    if (editing) {
+      setKind(editing.kind);
+      setTitle(editing.title);
+      setScheduledAt(editing.scheduled_at ? editing.scheduled_at.slice(0, 10) : todayLocal());
+      setNotes(editing.notes ?? "");
+    } else {
+      setKind("زيارة");
+      setTitle("");
+      setScheduledAt(todayLocal());
+      setNotes("");
+    }
+  }, [open, editing]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -489,19 +519,19 @@ function AddDrillModal({
     }
     setSubmitting(true);
     try {
-      await createDrill({
-        kind,
-        title: title.trim(),
-        scheduled_at: scheduledAt,
-        notes: notes.trim() || null,
-      });
-      toast.success("تم الإضافة");
-      reset();
+      const payload = { kind, title: title.trim(), scheduled_at: scheduledAt, notes: notes.trim() || null };
+      if (editing) {
+        await updateDrill(editing.id, payload);
+        toast.success("تم التعديل");
+      } else {
+        await createDrill(payload);
+        toast.success("تم الإضافة");
+      }
       onClose();
-      await onCreated();
+      await onSaved();
       notifyDrillsChanged();
     } catch (err) {
-      toast.error(err instanceof ApiRequestError ? err.message : "تعذر الإضافة");
+      toast.error(err instanceof ApiRequestError ? err.message : "تعذر الحفظ");
     } finally {
       setSubmitting(false);
     }
@@ -510,22 +540,11 @@ function AddDrillModal({
   return (
     <Modal
       open={open}
-      onClose={() => {
-        reset();
-        onClose();
-      }}
-      title="إضافة زيارة أو فرضية"
+      onClose={onClose}
+      title={editing ? "تعديل زيارة أو فرضية" : "إضافة زيارة أو فرضية"}
       footer={
         <>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              reset();
-              onClose();
-            }}
-            disabled={submitting}
-          >
+          <Button type="button" variant="secondary" onClick={onClose} disabled={submitting}>
             إلغاء
           </Button>
           <Button type="submit" form="drill-form" loading={submitting}>
@@ -542,7 +561,7 @@ function AddDrillModal({
           options={KINDS.map((k) => ({ value: k, label: k }))}
         />
         <TextField
-          label="الاسم"
+          label="الموضوع · الجهة"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
@@ -556,9 +575,7 @@ function AddDrillModal({
           required
         />
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-surface-900">
-            ملاحظات (اختياري)
-          </span>
+          <span className="text-sm font-medium text-surface-900">ملاحظات (اختياري)</span>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}

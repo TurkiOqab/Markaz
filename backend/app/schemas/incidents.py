@@ -55,6 +55,7 @@ class IncidentUpdate(BaseModel):
 
 class IncidentOut(OrmBase):
     id: int
+    center_id: int | None = None
     occurred_at: datetime
     type: str
     severity: str
@@ -71,6 +72,8 @@ class IncidentOut(OrmBase):
     details: DetailsDict | None = None
     latitude: float | None = None
     longitude: float | None = None
+    approved_by_id: int | None = None
+    approved_at: datetime | None = None
 
     @field_validator("details", mode="before")
     @classmethod
@@ -88,3 +91,43 @@ class IncidentOut(OrmBase):
     @field_serializer("details")
     def _ser_details(self, v: DetailsDict | None) -> DetailsDict | None:
         return v
+
+
+# ---------- Hierarchical summary (home card + ربيع incidents indicator) ----------
+
+
+class IncidentTopOut(BaseModel):
+    id: int
+    type: str
+    severity: str
+    location: str
+    center_id: int | None = None
+    center_label: str | None = None
+    occurred_at: datetime
+
+
+class IncidentCountRow(BaseModel):
+    """A labelled count bucket (by type, or by center)."""
+    key: str
+    label: str
+    count: int
+    center_id: int | None = None
+
+
+class IncidentsSummary(BaseModel):
+    """Roll-up of the actor's accessible incidents for the home card + indicator.
+
+    Scoped by accessible_center_ids — إنجاز sees its own, ربيع its centers,
+    غازي the region. `scope_centers` is how many centers fed the numbers.
+    """
+    last_24h: int
+    needs_followup: int
+    week_total: int
+    prev_week_total: int
+    delta: int
+    delta_pct: float | None
+    avg_response_minutes: float | None
+    by_type: list[IncidentCountRow]
+    by_center: list[IncidentCountRow]
+    top: IncidentTopOut | None = None
+    scope_centers: int

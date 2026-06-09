@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>لوحة شعبة العمليات — ربيع ٩ · نظام إنجاز</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/center-base.css">
+<link rel="stylesheet" href="styles/rabee.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 7h11v9H2zM13 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM15 3v4h4M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 16V10a6 6 0 1112 0v6l2 2H4zM10 20a2 2 0 004 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 7V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1h8a1 1 0 001-1v-2M10 12h11M18 8l3 4-3 4"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 7l-5 5 5 5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-balance" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3v18M5 7l-3 6h6zM19 7l-3 6h6zM4 21h16"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4l10 17H2L12 4zM12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 21V5a1 1 0 011-1h7a1 1 0 011 1v16M14 10h4a1 1 0 011 1v10M3 21h18M8 8h2M8 12h2M8 16h2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20V8M10 20V4M16 20v-8M22 20v-6M2 20h22"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 6.5L22 9.5l-5 4.5L18.5 21 12 17.5 5.5 21 7 14 2 9.5l7-1z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">إ</div>
+      <div class="tx"><div class="nm">نظام إنجاز</div><div class="sb">ربيع ٩</div></div>
+    </div>
+    <div class="nav on">
+      <span class="ico"><svg width="18" height="18"><use href="#i-grid"/></svg></span><span>الرئيسية</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span><span>التكميل والموازنة</span>
+      <span class="c">٢</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-fire"/></svg></span><span>الحوادث</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span><span>أمر النقل</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-doc"/></svg></span><span>التقرير الأسبوعي</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-cal"/></svg></span><span>جدول الاستلام</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span><span>تقارير الاستلامات</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-target"/></svg></span><span>التدريب</span>
+    </div>
+
+    <div class="grp">المراكز</div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-building"/></svg></span><span>حالة المراكز</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-shield"/></svg></span><span>الصيانة</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-cal"/></svg></span><span>الإجازات</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-doc"/></svg></span><span>الوكالات</span>
+    </div>
+
+    <div class="spacer"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <header class="header">
+      <div class="h-page">
+        <div class="nm">لوحة شعبة العمليات</div>
+      </div>
+      <div class="h-mid">
+        <span class="pill"><span class="dot"></span> الإنذار: <span class="v">عادي</span></span>
+        <span class="pill"><svg width="13" height="13"><use href="#i-cal"/></svg> الخميس ٢٨ مايو ٢٠٢٦</span>
+      </div>
+      <div class="h-right">
+        <span class="h-badge"><span class="ki">ر</span>ربيع ٩</span>
+        <button class="ico-btn"><svg width="16" height="16"><use href="#i-bell"/></svg><span class="nb">٢</span></button>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <!-- Page heading -->
+      <div style="margin-bottom: 18px;">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 12px;">
+          <span style="width: 32px; height: 32px; border-radius: 8px; background: var(--g-50); color: var(--g-mid); display: grid; place-items: center;">
+            <svg width="20" height="20"><use href="#i-grid"/></svg>
+          </span>
+          نظرة عامة — ربيع ٩
+        </h1>
+        <div style="font-size: 12.5px; color: var(--muted); margin-top: 4px;">ملخّص مراكز الشعبة وحالة التكميل · الخميس ٢٨ مايو ٢٠٢٦</div>
+      </div>
+
+      <!-- ============ MOZANA (BALANCE) ALERT ============ -->
+      <div class="mozana-alert" role="alert">
+        <div class="ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M5 7l-3 6h6zM19 7l-3 6h6zM4 21h16"/>
+          </svg>
+        </div>
+        <div class="msg">
+          <div class="hd">
+            <span>تنبيه موازنة الموارد</span>
+            <span class="count">٣ بنود</span>
+          </div>
+          <div class="items">
+            <span class="item">السائقون <b>٢ / ٣</b> في مركز الجبل</span>
+            <span class="item">رغوة AFFF تحت الحد · <b>١٦٠ ل</b></span>
+            <span class="item">مركبة إسعاف ١٠٣ معطّلة</span>
+          </div>
+        </div>
+        <a class="cta" href="#">
+          مراجعة الموازنة
+          <svg width="13" height="13"><use href="#i-arrow-l"/></svg>
+        </a>
+        <button class="dismiss" aria-label="إخفاء" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- ============ HERO ROW: TAKMEEL + INDICATORS ============ -->
+      <div class="hero-row">
+
+      <!-- ============ DAILY TAKMEEL HERO ============ -->
+      <section class="takmeel-hero">
+        <header class="takmeel-head">
+          <div class="ic"><svg width="18" height="18"><use href="#i-clip"/></svg></div>
+          <div>
+            <h2>التكميل اليومي للمراكز</h2>
+            <div class="sb">متابعة رفع التكميل من كل مركز</div>
+          </div>
+          <div class="head-approve">
+            <button class="btn-approve" type="button">
+              اعتماد التكميل
+            </button>
+          </div>
+        </header>
+
+        <div class="takmeel-top">
+          <div class="takmeel-check" aria-label="اكتمل التكميل">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          </div>
+
+          <div class="takmeel-percent">
+            <span class="ti">نسبة الإنجاز</span>
+            <div class="row">
+              <span class="v">١٠٠٪</span>
+              <span class="ontime">بدون تأخّر</span>
+            </div>
+            <div class="summary">جميع المراكز (<b>٢/٢</b>) رفعت التكميل في الموعد. متوسط وقت التسليم اليوم: <b>٧:٣٦ ص</b></div>
+          </div>
+        </div>
+
+        <div class="takmeel-rows">
+          <div class="takmeel-row">
+            <div class="check"><svg width="14" height="14"><use href="#i-check"/></svg></div>
+            <div class="info">
+              <div class="nm">مركز م ٢٢ · جازان</div>
+              <div class="meta">المسؤول: <b>عبدالله الزهراني</b></div>
+            </div>
+            <div class="time">رُفع <b>٧:٣٢ ص</b></div>
+            <a class="btn-row-details" href="#">
+              تفاصيل التكميل
+              <svg width="11" height="11"><use href="#i-arrow-l"/></svg>
+            </a>
+          </div>
+          <div class="takmeel-row">
+            <div class="check"><svg width="14" height="14"><use href="#i-check"/></svg></div>
+            <div class="info">
+              <div class="nm">مركز م ٢٣ · صبيا</div>
+              <div class="meta">المسؤول: <b>سامي القرني</b></div>
+            </div>
+            <div class="time">رُفع <b>٧:٤٠ ص</b></div>
+            <a class="btn-row-details" href="#">
+              تفاصيل التكميل
+              <svg width="11" height="11"><use href="#i-arrow-l"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="takmeel-foot">
+          <a class="show-more" href="#">
+            عرض التفاصيل
+            <svg width="12" height="12"><use href="#i-arrow-l"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- INDICATORS PANEL -->
+        <aside class="rb-ind">
+          <header class="head">
+            <div class="ic"><svg width="16" height="16"><use href="#i-target"/></svg></div>
+            <div>
+              <h3>المؤشّرات الرئيسية</h3>
+              <div class="sb">قياس أداء الشعبة الإجمالي</div>
+            </div>
+          </header>
+
+          <div class="kpi-list">
+
+            <div class="kpi-item green">
+              <div class="row1">
+                <span class="ti">
+                  <span class="ic"><svg width="13" height="13"><use href="#i-shield"/></svg></span>
+                  جاهزية الشعبة
+                </span>
+                <span class="val">٨٤<span class="u">٪</span></span>
+              </div>
+              <div class="progress">
+                <div class="fill" style="width: 84%;"></div>
+                <div class="threshold" style="inset-inline-end: 15%;" title="الهدف: ٨٥٪"></div>
+              </div>
+              <div class="row3">
+                <span class="target">الهدف: ٨٥٪</span>
+                <span class="delta up">
+                  <svg width="11" height="11"><use href="#i-up"/></svg>
+                  ٢٪ عن الأمس
+                </span>
+              </div>
+            </div>
+
+            <div class="kpi-item blue">
+              <div class="row1">
+                <span class="ti">
+                  <span class="ic"><svg width="13" height="13"><use href="#i-bolt"/></svg></span>
+                  متوسط الاستجابة
+                </span>
+                <span class="val">٧<span class="u">دقائق</span></span>
+              </div>
+              <div class="progress">
+                <div class="fill" style="width: 72%;"></div>
+                <div class="threshold" style="inset-inline-end: 25%;" title="الهدف: ٥ دقائق"></div>
+              </div>
+              <div class="row3">
+                <span class="target">الهدف: ≤ ٥ دقائق</span>
+                <span class="delta down">
+                  <svg width="11" height="11"><use href="#i-down"/></svg>
+                  ١ د أبطأ
+                </span>
+              </div>
+            </div>
+
+            <div class="kpi-item gold">
+              <div class="row1">
+                <span class="ti">
+                  <span class="ic"><svg width="13" height="13"><use href="#i-star"/></svg></span>
+                  متوسط تقييم المراكز
+                </span>
+                <span class="val">٧٨<span class="u">/ ١٠٠</span></span>
+              </div>
+              <div class="progress">
+                <div class="fill" style="width: 78%;"></div>
+                <div class="threshold" style="inset-inline-end: 25%;" title="الهدف: ٧٥"></div>
+              </div>
+              <div class="row3">
+                <span class="target">الهدف: ٧٥/١٠٠</span>
+                <span class="delta up">
+                  <svg width="11" height="11"><use href="#i-up"/></svg>
+                  ٤ نقاط
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+      </div><!-- /hero-row -->
+
+      <!-- ============ INCIDENTS ROW ============ -->
+      <div class="incidents-row">
+
+      <!-- ============ LATEST INCIDENTS ============ -->
+      <section class="incidents-card">
+        <header class="head">
+          <div class="ic"><svg width="18" height="18"><use href="#i-fire"/></svg></div>
+          <div>
+            <h3>آخر الحوادث</h3>
+            <div class="sb">آخر ٣ حوادث مسجَّلة في الشعبة</div>
+          </div>
+          <a class="all-link" href="incidents.html">
+            عرض السجل الكامل
+            <svg width="12" height="12"><use href="#i-arrow-l"/></svg>
+          </a>
+        </header>
+
+        <div class="inc-list">
+
+          <div class="inc-row fire">
+            <div class="ic"><svg width="18" height="18"><use href="#i-fire"/></svg></div>
+            <div class="info">
+              <div class="nm">حريق · مركز الجبل · حي الكورنيش</div>
+              <div class="meta">
+                <span>الاستجابة: <b>٤ د</b></span>
+                <span class="sep"></span>
+                <span>الطاقم: <b>٨</b></span>
+              </div>
+            </div>
+            <span class="time">اليوم ٠٦:٣٤</span>
+            <span class="status done"><span class="d"></span>مكتمل</span>
+          </div>
+
+          <div class="inc-row rescue">
+            <div class="ic"><svg width="18" height="18"><use href="#i-shield"/></svg></div>
+            <div class="info">
+              <div class="nm">إنقاذ · جنوب العارضة · شارع المطار</div>
+              <div class="meta">
+                <span>الاستجابة: <b>٦ د</b></span>
+                <span class="sep"></span>
+                <span>الطاقم: <b>٦</b></span>
+              </div>
+            </div>
+            <span class="time">أمس ١٤:٢٠</span>
+            <span class="status review"><span class="d"></span>قيد المراجعة</span>
+          </div>
+
+          <div class="inc-row medic">
+            <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 8h6V4h6v4h6v6h-6v6H9v-6H3z"/></svg></div>
+            <div class="info">
+              <div class="nm">إسعاف · مركز الجبل · حي البلد</div>
+              <div class="meta">
+                <span>الاستجابة: <b>٥ د</b></span>
+                <span class="sep"></span>
+                <span>الطاقم: <b>٤</b></span>
+              </div>
+            </div>
+            <span class="time">قبل يومين</span>
+            <span class="status done"><span class="d"></span>مكتمل</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- INCIDENTS STATS PANEL -->
+      <aside class="inc-stats">
+        <header class="head">
+          <div class="ic"><svg width="16" height="16"><use href="#i-chart"/></svg></div>
+          <div>
+            <h3>مؤشّر الحوادث</h3>
+            <div class="sb">آخر ٧ أيام · ربيع ٩</div>
+          </div>
+        </header>
+
+        <div class="inc-big">
+          <div>
+            <div class="num">١٤</div>
+            <div class="lb">إجمالي حوادث الأسبوع</div>
+          </div>
+          <span class="delta down">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>
+            ٣ أقل من الأسبوع الماضي
+          </span>
+        </div>
+
+        <div class="inc-spark">
+          <div class="bar" style="height: 40%" data-day="ح"></div>
+          <div class="bar" style="height: 60%" data-day="ن"></div>
+          <div class="bar" style="height: 30%" data-day="ث"></div>
+          <div class="bar" style="height: 85%" data-day="ر"></div>
+          <div class="bar" style="height: 50%" data-day="خ"></div>
+          <div class="bar" style="height: 25%" data-day="ج"></div>
+          <div class="bar cur" style="height: 70%" data-day="س"></div>
+        </div>
+
+        <div class="inc-types">
+          <div class="inc-type fire">
+            <span class="d"></span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="nm" style="min-width: 50px;">حرائق</span>
+              <div class="bar-wrap" style="width: 100%;"><div class="fill" style="width: 57%;"></div></div>
+            </div>
+            <span class="v">٨</span>
+          </div>
+          <div class="inc-type rescue">
+            <span class="d"></span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="nm" style="min-width: 50px;">إنقاذ</span>
+              <div class="bar-wrap" style="width: 100%;"><div class="fill" style="width: 28%;"></div></div>
+            </div>
+            <span class="v">٤</span>
+          </div>
+          <div class="inc-type medic">
+            <span class="d"></span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="nm" style="min-width: 50px;">إسعاف</span>
+              <div class="bar-wrap" style="width: 100%;"><div class="fill" style="width: 15%;"></div></div>
+            </div>
+            <span class="v">٢</span>
+          </div>
+        </div>
+
+        <div class="inc-resp">
+          <span class="l">
+            <svg width="13" height="13"><use href="#i-bolt"/></svg>
+            متوسط زمن الاستجابة
+          </span>
+          <span class="v">٥<span class="u">دقائق</span></span>
+        </div>
+      </aside>
+
+      </div><!-- /incidents-row -->
+
+      <!-- ============ TRAINING CARD (wide) ============ -->
+      <section class="training-card">
+        <header class="head">
+          <div class="ic"><svg width="20" height="20"><use href="#i-target"/></svg></div>
+          <div>
+            <h2>تدريب الأسبوع</h2>
+            <div class="sb">الموضوع المقرّر · جلسات الأسبوع · الأجهزة المطلوبة</div>
+          </div>
+          <span class="badge-week">الأسبوع ٢١</span>
+          <button class="btn-add-training">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            إضافة تدريب نوعي
+          </button>
+        </header>
+
+        <div class="training-body">
+          <div class="training-topic">
+            <h3>التعامل مع حرائق المركبات في الأماكن المغلقة</h3>
+            <p class="desc">تطبيق عملي لتقنيات الإطفاء والإخلاء، مع التركيز على التنسيق بين فرق الإطفاء والإسعاف داخل المرائب والأنفاق.</p>
+
+            <div class="objectives">
+              <div class="ob">إتقان أسلوب إخماد حرائق المركبات بالرغوة وفقاً للبروتوكول</div>
+              <div class="ob">تطبيق إجراءات الإخلاء الآمن للمصابين في الأماكن المغلقة</div>
+              <div class="ob">التنسيق الفعّال بين فرقتي الإطفاء والإسعاف ميدانياً</div>
+            </div>
+          </div>
+
+          <div class="training-stats">
+            <div class="training-progress">
+              <div class="row">
+                <span class="lb">جلسات أُكملت هذا الأسبوع</span>
+                <span class="v">٤<span class="of">/ ٥</span></span>
+              </div>
+              <div class="bar"><div class="fill" style="width: 80%;"></div></div>
+            </div>
+
+            <div class="training-meta">
+              <div class="item">
+                <span class="l"><svg width="11" height="11"><use href="#i-cal"/></svg>الجلسة القادمة</span>
+                <span class="v">الأربعاء · ٧:٣٠ ص</span>
+              </div>
+              <div class="item">
+                <span class="l"><svg width="11" height="11"><use href="#i-target"/></svg>المُدرّب</span>
+                <span class="v">النقيب علي عبده</span>
+              </div>
+              <div class="item">
+                <span class="l"><svg width="11" height="11"><use href="#i-building"/></svg>الموقع</span>
+                <span class="v">قاعة التدريب العملي</span>
+              </div>
+              <div class="item">
+                <span class="l"><svg width="11" height="11"><use href="#i-bolt"/></svg>الأجهزة</span>
+                <span class="v">٤ أجهزة BA + رغوة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,23 +1,32 @@
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.dependencies import get_current_chief
+from app.dependencies import get_center_scope, get_current_actor as get_current_chief
 from app.models import (
+    AirCylinder,
     BuildingMaintenance,
+    CatalogItem,
     Certification,
     Chief,
+    ConsumableItem,
     Employee,
+    Incident,
     InventoryItem,
     MonthlyRating,
     Room,
     Vehicle,
     VehicleMaintenance,
 )
+
+# Below this many bar (= 40% of 300), an air cylinder needs refilling; weekly
+# check is due after 7 days.
+CYL_LOW = 120
+CHECK_DUE_DAYS = 7
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
@@ -33,9 +42,18 @@ def _group_count(rows, getter: str) -> dict[str, int]:
 def dashboard_stats(
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
-    employees = db.execute(select(Employee)).scalars().all()
-    vehicles = db.execute(select(Vehicle)).scalars().all()
+    emp_stmt = select(Employee)
+    veh_stmt = select(Vehicle)
+    if center is not None:
+        emp_stmt = emp_stmt.where(Employee.center_id == center)
+        veh_stmt = veh_stmt.where(Vehicle.center_id == center)
+    employees = db.execute(emp_stmt).scalars().all()
+    vehicles = db.execute(veh_stmt).scalars().all()
+    emp_ids = [e.id for e in employees]
+    # Building data (rooms/inventory/maintenance) has no per-center owner yet, so
+    # it stays global; employee/vehicle-derived stats are scoped to the center.
     rooms = db.execute(select(Room)).scalars().all()
     inventory = db.execute(select(InventoryItem)).scalars().all()
 
@@ -75,7 +93,11 @@ def dashboard_stats(
         for (y, mo), v in sorted(costs_by_month.items())
     ]
 
-    ratings = db.execute(select(MonthlyRating)).scalars().all()
+    ratings = (
+        db.execute(select(MonthlyRating).where(MonthlyRating.employee_id.in_(emp_ids))).scalars().all()
+        if emp_ids
+        else []
+    )
     rating_bucket: dict[tuple[int, int], list[float]] = defaultdict(list)
     for r in ratings:
         total = (
@@ -95,7 +117,11 @@ def dashboard_stats(
 
     today = date.today()
     cutoff = today + timedelta(days=60)
-    certs = db.execute(select(Certification)).scalars().all()
+    certs = (
+        db.execute(select(Certification).where(Certification.employee_id.in_(emp_ids))).scalars().all()
+        if emp_ids
+        else []
+    )
     emp_by_id = {e.id: e.name for e in employees}
     expiring = [
         {
@@ -106,9 +132,47 @@ def dashboard_stats(
             "days_until": (c.expiry_date - today).days,
         }
         for c in certs
-        if today <= c.expiry_date <= cutoff
+        if c.expiry_date is not None and today <= c.expiry_date <= cutoff
     ]
     expiring.sort(key=lambda c: c["days_until"])
+
+    # ---- Inventory (per-center) attention items ----
+    cons_stmt = select(ConsumableItem)
+    cyl_stmt = select(AirCylinder)
+    pending_stmt = select(Incident).where(Incident.consumption_reviewed.is_(False))
+    if center is not None:
+        cons_stmt = cons_stmt.where(ConsumableItem.center_id == center)
+        cyl_stmt = cyl_stmt.where(AirCylinder.center_id == center)
+        pending_stmt = pending_stmt.where(Incident.center_id == center)
+    consumables = db.execute(cons_stmt).scalars().all()
+    cylinders = db.execute(cyl_stmt).scalars().all()
+    pending_incidents = db.execute(pending_stmt).scalars().all()
+
+    cat_names = {c.id: c.name for c in db.execute(select(CatalogItem)).scalars().all()}
+    low_consumables = [
+        {
+            "id": c.id,
+            "item_name": cat_names.get(c.catalog_item_id, "—"),
+            "quantity": c.quantity,
+            "min_threshold": c.min_threshold,
+        }
+        for c in consumables
+        if c.quantity < c.min_threshold
+    ]
+    cylinders_low = [
+        {"id": c.id, "identifier": c.identifier, "pressure_bar": c.pressure_bar}
+        for c in cylinders
+        if c.pressure_bar < CYL_LOW
+    ]
+    now = datetime.utcnow()
+    cylinder_check_due = any(
+        c.last_checked_at is None or (now - c.last_checked_at).days >= CHECK_DUE_DAYS
+        for c in cylinders
+    )
+    consumption_pending = [
+        {"id": i.id, "type": i.type, "location": i.location}
+        for i in pending_incidents
+    ]
 
     return {
         "data": {
@@ -137,6 +201,10 @@ def dashboard_stats(
                 "vehicles_out": vehicles_out,
                 "expiring_certs": expiring,
                 "low_stock": low_stock,
+                "low_consumables": low_consumables,
+                "cylinders_low": cylinders_low,
+                "cylinder_check_due": cylinder_check_due,
+                "consumption_pending": consumption_pending,
             },
         }
     }

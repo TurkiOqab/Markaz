@@ -18,11 +18,16 @@ class Session(Base):
     __tablename__ = "sessions"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    chief_id: Mapped[int] = mapped_column(ForeignKey("chiefs.id"), nullable=False)
+    # A session belongs to EITHER the admin (chief_id) or a created app user
+    # (app_user_id). Exactly one is set.
+    chief_id: Mapped[int | None] = mapped_column(ForeignKey("chiefs.id"), nullable=True)
+    app_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_users.id", ondelete="CASCADE"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
-    chief: Mapped[Chief] = relationship()
+    chief: Mapped[Chief | None] = relationship()
 
 
 class FailedLoginAttempt(Base):

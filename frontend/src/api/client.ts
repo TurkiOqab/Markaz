@@ -45,8 +45,31 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
 
   if (!response.ok) {
-    const err = (json as { detail?: string; error?: { code?: string; message?: string } }) ?? {};
-    const message = err.error?.message ?? err.detail ?? "حدث خطأ غير متوقع";
+    const err =
+      (json as {
+        detail?:
+          | string
+          | Array<{ msg?: string; loc?: unknown[]; type?: string }>;
+        error?: { code?: string; message?: string };
+      }) ?? {};
+    let message: string;
+    if (err.error?.message) {
+      message = err.error.message;
+    } else if (typeof err.detail === "string") {
+      message = err.detail;
+    } else if (Array.isArray(err.detail) && err.detail.length > 0) {
+      // FastAPI/Pydantic validation errors arrive as an array. Pick the first
+      // message so the user sees a real reason instead of "[object Object]".
+      const first = err.detail[0];
+      const loc = Array.isArray(first?.loc) ? first.loc.slice(1).join(".") : "";
+      message = first?.msg
+        ? loc
+          ? `${loc}: ${first.msg}`
+          : first.msg
+        : "بيانات غير صحيحة";
+    } else {
+      message = "حدث خطأ غير متوقع";
+    }
     throw new ApiRequestError(message, response.status, err.error?.code);
   }
 

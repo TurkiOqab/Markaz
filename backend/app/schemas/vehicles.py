@@ -23,6 +23,9 @@ class VehicleMaintenanceBase(BaseModel):
     cost: float = Field(ge=0)
     contractor: str = Field(min_length=1, max_length=200)
     status: MaintenanceStatus
+    # Optional metadata surfaced by the redesigned modal.
+    title: str | None = Field(default=None, max_length=200)
+    maintenance_type: str | None = Field(default=None, max_length=80)
 
 
 class VehicleMaintenanceCreate(VehicleMaintenanceBase):
@@ -35,6 +38,8 @@ class VehicleMaintenanceUpdate(BaseModel):
     cost: float | None = Field(default=None, ge=0)
     contractor: str | None = Field(default=None, min_length=1, max_length=200)
     status: MaintenanceStatus | None = None
+    title: str | None = Field(default=None, max_length=200)
+    maintenance_type: str | None = Field(default=None, max_length=80)
 
 
 class VehicleMaintenanceOut(OrmBase):
@@ -44,23 +49,25 @@ class VehicleMaintenanceOut(OrmBase):
     cost: float
     contractor: str
     status: MaintenanceStatus
+    title: str | None = None
+    maintenance_type: str | None = None
 
 
 # ---------- Onboard equipment ----------
 
 
-class VehicleEquipmentBase(BaseModel):
-    item_name: str = Field(min_length=1, max_length=200)
+class VehicleEquipmentCreate(BaseModel):
+    # item_name is resolved from the catalog when catalog_item_id is supplied;
+    # free-text item_name is still accepted for backward compatibility.
+    item_name: str | None = Field(default=None, max_length=200)
+    catalog_item_id: int | None = None
     quantity: int = Field(ge=0)
     condition: EquipmentCondition
 
 
-class VehicleEquipmentCreate(VehicleEquipmentBase):
-    pass
-
-
 class VehicleEquipmentUpdate(BaseModel):
     item_name: str | None = Field(default=None, min_length=1, max_length=200)
+    catalog_item_id: int | None = None
     quantity: int | None = Field(default=None, ge=0)
     condition: EquipmentCondition | None = None
 
@@ -68,6 +75,7 @@ class VehicleEquipmentUpdate(BaseModel):
 class VehicleEquipmentOut(OrmBase):
     id: int
     item_name: str
+    catalog_item_id: int | None = None
     quantity: int
     condition: EquipmentCondition
 
@@ -80,6 +88,10 @@ class VehicleInspectionBase(BaseModel):
     inspector_name: str = Field(min_length=1, max_length=200)
     result: InspectionResult
     notes: str | None = Field(default=None, max_length=1000)
+    # Optional metadata surfaced by the redesigned modal.
+    title: str | None = Field(default=None, max_length=200)
+    items_total: int | None = Field(default=None, ge=0)
+    items_passed: int | None = Field(default=None, ge=0)
 
 
 class VehicleInspectionCreate(VehicleInspectionBase):
@@ -91,6 +103,9 @@ class VehicleInspectionUpdate(BaseModel):
     inspector_name: str | None = Field(default=None, min_length=1, max_length=200)
     result: InspectionResult | None = None
     notes: str | None = Field(default=None, max_length=1000)
+    title: str | None = Field(default=None, max_length=200)
+    items_total: int | None = Field(default=None, ge=0)
+    items_passed: int | None = Field(default=None, ge=0)
 
 
 class VehicleInspectionOut(OrmBase):
@@ -99,6 +114,9 @@ class VehicleInspectionOut(OrmBase):
     inspector_name: str
     result: InspectionResult
     notes: str | None = None
+    title: str | None = None
+    items_total: int | None = None
+    items_passed: int | None = None
 
 
 # ---------- Vehicles ----------
@@ -110,6 +128,14 @@ class VehicleBase(BaseModel):
     status: VehicleStatus
     line: VehicleLine = "الأول"
     driver_id: int | None = None
+    # Extra registration metadata (all optional).
+    vehicle_number: str | None = Field(default=None, max_length=80)
+    manufacturer: str | None = Field(default=None, max_length=120)
+    model: str | None = Field(default=None, max_length=120)
+    year: int | None = Field(default=None, ge=1950, le=2100)
+    vin: str | None = Field(default=None, max_length=40)
+    capacity: str | None = Field(default=None, max_length=120)
+    mileage: int | None = Field(default=None, ge=0)
 
 
 class VehicleCreate(VehicleBase):
@@ -124,6 +150,13 @@ class VehicleUpdate(BaseModel):
     yard_x: float | None = Field(default=None, ge=0.0, le=1.0)
     yard_y: float | None = Field(default=None, ge=0.0, le=1.0)
     driver_id: int | None = None
+    vehicle_number: str | None = Field(default=None, max_length=80)
+    manufacturer: str | None = Field(default=None, max_length=120)
+    model: str | None = Field(default=None, max_length=120)
+    year: int | None = Field(default=None, ge=1950, le=2100)
+    vin: str | None = Field(default=None, max_length=40)
+    capacity: str | None = Field(default=None, max_length=120)
+    mileage: int | None = Field(default=None, ge=0)
 
 
 class VehicleSummary(OrmBase):
@@ -151,6 +184,13 @@ class VehicleRead(OrmBase):
     line: VehicleLine = "الأول"
     driver_id: int | None = None
     photo_path: str | None = None
+    vehicle_number: str | None = None
+    manufacturer: str | None = None
+    model: str | None = None
+    year: int | None = None
+    vin: str | None = None
+    capacity: str | None = None
+    mileage: int | None = None
     created_at: datetime
     updated_at: datetime
     maintenance: list[VehicleMaintenanceOut] = []

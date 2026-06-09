@@ -1,7 +1,7 @@
 import { AlertCircle, Eye, EyeOff, Lock, User } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { ApiRequestError } from "../api/client";
 import { useAuth } from "../auth/useAuth";
 import { Loader } from "../components/Loader";
@@ -21,8 +21,9 @@ import { WAJEB_PASSWORD, WAJEB_USERNAME, setWajebMode } from "../wajeb/wajebSess
  * `useLoginTransition`). The layout collapses to form-only below 900px.
  */
 export function LoginPage() {
-  const { loading, setupComplete, authenticated, login } = useAuth();
-  const { phase, start } = useLoginTransition();
+  const { loading, setupComplete, authenticated, user, login } = useAuth();
+  const navigate = useNavigate();
+  const { phase, start: startInjaz } = useLoginTransition();
   const { phase: rabeaPhase, start: startRabeaEntrance } = useRabeaEntrance();
   const { phase: wajebPhase, start: startWajebEntrance } = useWajebEntrance();
 
@@ -40,9 +41,22 @@ export function LoginPage() {
     return <Navigate to="/setup" replace />;
   }
   // While the transition is mid-flight (overlay is on screen), don't auto-
-  // redirect on `authenticated` — let the choreography play out.
+  // redirect on `authenticated` — let the choreography play out. Admin goes to
+  // the mode chooser; إنجاز users to their dashboard; other roles to /welcome.
   if (authenticated && phase === "idle") {
-    return <Navigate to="/" replace />;
+    const dest =
+      user?.kind === "admin"
+        ? "/select"
+        : user?.role === "injaz" || user?.role === "kashef"
+          ? "/"
+          : user?.role === "rabea"
+            ? "/operations-welcome"
+            : user?.role === "wajib"
+              ? "/duty-welcome"
+              : user?.role === "daal"
+                ? "/d/reports"
+                : "/welcome";
+    return <Navigate to={dest} replace />;
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -69,8 +83,27 @@ export function LoginPage() {
     }
     setSubmitting(true);
     try {
-      await login(username, password);
-      start();
+      const loggedIn = await login(username, password);
+      if (loggedIn?.role === "injaz" || loggedIn?.role === "kashef") {
+        // Real إنجاز/كاشف user (same permission) → play the Injaz welcome
+        // transition (greeting shows their label + number), then the dashboard.
+        startInjaz();
+      } else if (loggedIn?.role === "rabea") {
+        // Real ربيع user → play the Rabea entrance to its welcome page (greeting
+        // shows their number + name).
+        setRabeaMode(true);
+        startRabeaEntrance();
+      } else if (loggedIn?.role === "wajib") {
+        // Real واجب user → play the Wajeb entrance to its duty welcome page.
+        setWajebMode(true);
+        startWajebEntrance();
+      } else if (loggedIn?.role === "daal") {
+        // د (district director) → straight to the reports dashboard (no entrance
+        // choreography; د is under time pressure and the spec asks for fast entry).
+        navigate("/d/reports", { replace: true });
+      } else {
+        navigate(loggedIn?.kind === "admin" ? "/select" : "/welcome", { replace: true });
+      }
     } catch (err) {
       const msg = err instanceof ApiRequestError ? err.message : "فشل تسجيل الدخول";
       setError(msg);
@@ -97,7 +130,7 @@ export function LoginPage() {
       >
         <div className="m-auto w-full max-w-[380px]">
           <p
-            className="mb-2 text-[13px] font-medium tracking-wide text-injaz-green-700 opacity-0 animate-fade-slide-2"
+            className="mb-2 text-[13px] font-medium tracking-wide text-brand-700 opacity-0 animate-fade-slide-2"
           >
             — أهلاً بك في إنجاز
           </p>
@@ -161,7 +194,7 @@ export function LoginPage() {
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
                     aria-label={showPw ? "إخفاء كلمة المرور" : "عرض كلمة المرور"}
-                    className="absolute end-2.5 top-1/2 flex -translate-y-1/2 items-center rounded-md p-1.5 text-injaz-ink-500 transition-colors hover:bg-injaz-green-50 hover:text-injaz-green-800"
+                    className="absolute end-2.5 top-1/2 flex -translate-y-1/2 items-center rounded-md p-1.5 text-injaz-ink-500 transition-colors hover:bg-brand-50 hover:text-brand-800"
                   >
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -181,14 +214,14 @@ export function LoginPage() {
                 />
                 <span
                   aria-hidden
-                  className="grid h-[18px] w-[18px] flex-shrink-0 place-items-center rounded-[5px] border-[1.5px] border-injaz-ink-300 bg-white transition-colors after:hidden after:h-[9px] after:w-[5px] after:translate-y-[-1px] after:rotate-45 after:border-b-2 after:border-r-2 after:border-white after:content-[''] peer-checked:border-injaz-green-700 peer-checked:bg-injaz-green-700 peer-checked:after:block"
+                  className="grid h-[18px] w-[18px] flex-shrink-0 place-items-center rounded-[5px] border-[1.5px] border-injaz-ink-300 bg-white transition-colors after:hidden after:h-[9px] after:w-[5px] after:translate-y-[-1px] after:rotate-45 after:border-b-2 after:border-r-2 after:border-white after:content-[''] peer-checked:border-brand-700 peer-checked:bg-brand-700 peer-checked:after:block"
                 />
                 تذكرني
               </label>
               <a
                 href="#"
                 onClick={(e) => e.preventDefault()}
-                className="text-[13px] font-medium text-injaz-green-700 transition-colors hover:text-injaz-green-900 hover:underline hover:underline-offset-[3px]"
+                className="text-[13px] font-medium text-brand-700 transition-colors hover:text-brand-900 hover:underline hover:underline-offset-[3px]"
               >
                 نسيت كلمة المرور؟
               </a>
@@ -197,7 +230,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-[10px] bg-injaz-green-700 px-5 py-3.5 text-[15px] font-semibold tracking-wide text-white opacity-0 transition-all duration-200 animate-fade-slide-5 hover:-translate-y-px hover:bg-injaz-green-800 hover:shadow-[0_8px_20px_rgba(26,107,61,0.25)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+              className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-[10px] bg-brand-700 px-5 py-3.5 text-[15px] font-semibold tracking-wide text-white opacity-0 transition-all duration-200 animate-fade-slide-5 hover:-translate-y-px hover:bg-brand-800 hover:shadow-[0_8px_20px_rgba(27,67,50,0.25)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {submitting ? (
                 <span
@@ -216,7 +249,7 @@ export function LoginPage() {
             <a
               href="#"
               onClick={(e) => e.preventDefault()}
-              className="font-medium text-injaz-green-700 transition-colors hover:text-injaz-green-900 hover:underline hover:underline-offset-[3px]"
+              className="font-medium text-brand-700 transition-colors hover:text-brand-900 hover:underline hover:underline-offset-[3px]"
             >
               الدعم الفني
             </a>
@@ -245,17 +278,17 @@ export function LoginPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-xs opacity-0 animate-fade-slide-1">
-            <span className="relative h-2 w-2 rounded-full bg-injaz-green-400">
+            <span className="relative h-2 w-2 rounded-full bg-brand-400">
               <span
                 aria-hidden
-                className="absolute -inset-[3px] rounded-full bg-injaz-green-400 opacity-40 animate-status-pulse"
+                className="absolute -inset-[3px] rounded-full bg-brand-400 opacity-40 animate-status-pulse"
               />
             </span>
             <span>جميع الأنظمة تعمل</span>
           </div>
         </div>
 
-        <div className="relative z-10 my-auto flex flex-col items-start text-start">
+        <div className="relative z-10 my-auto">
           <p className="mb-4 text-xs uppercase tracking-[0.2em] opacity-60 opacity-0 animate-fade-slide-2">
             INJAZ · CONTROL CENTER
           </p>
@@ -322,7 +355,7 @@ function FieldInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...rest}
-      className={`min-w-0 flex-1 rounded-[10px] border-[1.5px] border-injaz-ink-100 bg-white px-3.5 py-3.5 text-[15px] text-injaz-ink-900 outline-none transition-all placeholder:text-injaz-ink-300 hover:border-injaz-ink-300 focus:border-injaz-green-600 focus:shadow-[0_0_0_4px_rgba(34,133,80,0.12)] ${className}`}
+      className={`min-w-0 flex-1 rounded-[10px] border-[1.5px] border-injaz-ink-100 bg-white px-3.5 py-3.5 text-[15px] text-injaz-ink-900 outline-none transition-all placeholder:text-injaz-ink-300 hover:border-injaz-ink-300 focus:border-brand-600 focus:shadow-[0_0_0_4px_rgba(45,106,79,0.12)] ${className}`}
     />
   );
 }

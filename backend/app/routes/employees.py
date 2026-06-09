@@ -14,7 +14,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.dependencies import get_current_chief
+from app.dependencies import (
+    actor_can_access_center,
+    get_center_scope,
+    get_current_actor as get_current_chief,
+    get_current_chief as get_current_chief_strict,
+)
 from app.auth.password import verify_password
 from app.models import (
     Certification,
@@ -44,6 +49,7 @@ from app.schemas.employees import (
     MonthlyRatingOut,
     MonthlyRatingUpdate,
 )
+from app.routes.inventory import resolve_item_name
 from app.services.uploads import save_employee_photo
 
 router = APIRouter(prefix="/api/employees", tags=["employees"])
@@ -54,13 +60,22 @@ def list_employees(
     q: str | None = Query(default=None, description="Search by name"),
     team_id: int | None = None,
     shift: Shift | None = None,
+    center_id: int | None = Query(default=None, description="View a specific center (admin/rabea)"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=200),
     db: Session = Depends(get_db),
-    _chief: Chief = Depends(get_current_chief),
+    actor: Chief = Depends(get_current_chief),
+    scope: int | None = Depends(get_center_scope),
 ) -> dict:
     stmt = select(Employee)
     filters = []
+    if center_id is not None:
+        # Viewing a specific center (e.g. ربيع doing substitute takmeel).
+        if not actor_can_access_center(db, actor, center_id):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="غير مصرح بهذا المركز")
+        filters.append(Employee.center_id == center_id)
+    elif scope is not None:
+        filters.append(Employee.center_id == scope)
     if q:
         like = f"%{q}%"
         filters.append(or_(Employee.name.like(like), Employee.national_id.like(like)))
@@ -139,9 +154,10 @@ def get_employee(
     employee_id: int,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
     emp = db.get(Employee, employee_id)
-    if emp is None:
+    if emp is None or (center is not None and emp.center_id != center):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="الموظف غير موجود")
     return {"data": EmployeeRead.model_validate(emp).model_dump(mode="json")}
 
@@ -151,8 +167,9 @@ def create_employee(
     payload: EmployeeCreate,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
-    emp = Employee(**payload.model_dump())
+    emp = Employee(**payload.model_dump(), center_id=center)
     db.add(emp)
     try:
         db.commit()
@@ -172,9 +189,10 @@ def update_employee(
     payload: EmployeeUpdate,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> dict:
     emp = db.get(Employee, employee_id)
-    if emp is None:
+    if emp is None or (center is not None and emp.center_id != center):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="الموظف غير موجود")
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(emp, field, value)
@@ -195,9 +213,10 @@ def delete_employee(
     employee_id: int,
     db: Session = Depends(get_db),
     _chief: Chief = Depends(get_current_chief),
+    center: int | None = Depends(get_center_scope),
 ) -> Response:
     emp = db.get(Employee, employee_id)
-    if emp is None:
+    if emp is None or (center is not None and emp.center_id != center):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="الموظف غير موجود")
     driven = db.execute(select(Vehicle).where(Vehicle.driver_id == employee_id)).scalars().first()
     if driven is not None:
@@ -336,7 +355,9 @@ def create_equipment(
     _chief: Chief = Depends(get_current_chief),
 ) -> dict:
     _get_employee_or_404(db, employee_id)
-    eq = Equipment(employee_id=employee_id, **payload.model_dump())
+    data = payload.model_dump()
+    data["item_name"] = _resolve_item_name(db, data.get("catalog_item_id"), data.get("item_name"))
+    eq = Equipment(employee_id=employee_id, **data)
     db.add(eq)
     db.commit()
     db.refresh(eq)
@@ -427,6 +448,13 @@ def create_rating(
             detail="يوجد تقييم مسبق لهذا الشهر",
         ) from err
     db.refresh(rating)
+    # Fire the intelligence engine — any active training rule whose threshold
+    # is crossed by this rating becomes an IntelAlert visible in the dashboard.
+    try:
+        from app.services.intel_engine import evaluate_training_rating
+        evaluate_training_rating(db, employee_id, rating.id)
+    except Exception:  # noqa: BLE001 — engine failures must NOT break ratings
+        db.rollback()
     return {"data": MonthlyRatingOut.model_validate(rating).model_dump(mode="json")}
 
 
@@ -446,6 +474,11 @@ def update_rating(
         setattr(rating, field, value)
     db.commit()
     db.refresh(rating)
+    try:
+        from app.services.intel_engine import evaluate_training_rating
+        evaluate_training_rating(db, employee_id, rating.id)
+    except Exception:  # noqa: BLE001
+        db.rollback()
     return {"data": MonthlyRatingOut.model_validate(rating).model_dump(mode="json")}
 
 
@@ -477,7 +510,7 @@ def list_manager_notes(
     employee_id: int,
     payload: _PasswordPayload,
     db: Session = Depends(get_db),
-    chief: Chief = Depends(get_current_chief),
+    chief: Chief = Depends(get_current_chief_strict),
 ) -> dict:
     """Return manager notes for an employee.
 
@@ -506,7 +539,7 @@ def create_manager_note(
     employee_id: int,
     payload: ManagerNoteCreate,
     db: Session = Depends(get_db),
-    chief: Chief = Depends(get_current_chief),
+    chief: Chief = Depends(get_current_chief_strict),
 ) -> dict:
     _get_employee_or_404(db, employee_id)
     action = (payload.action_taken or "").strip() or None

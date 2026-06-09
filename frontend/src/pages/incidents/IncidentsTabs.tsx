@@ -17,7 +17,7 @@ export function IncidentsTabs() {
           className={({ isActive }) =>
             `inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
               isActive
-                ? "bg-gradient-to-l from-brand-500 to-brand-700 text-white shadow-soft-green"
+                ? "bg-brand-700 text-white shadow-soft-green"
                 : "text-surface-700 hover:bg-brand-50"
             }`
           }

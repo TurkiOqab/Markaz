@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.dependencies import get_current_chief
+from app.dependencies import get_current_actor as get_current_chief
 from app.models import (
     Building,
     BuildingMaintenance,

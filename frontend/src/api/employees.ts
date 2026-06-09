@@ -11,6 +11,7 @@ import type {
 export interface EmployeeListParams {
   q?: string;
   team_id?: number;
+  center_id?: number;
   page?: number;
   page_size?: number;
 }

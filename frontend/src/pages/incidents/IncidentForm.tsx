@@ -8,10 +8,132 @@ import { LocationPicker } from "../../components/LocationPicker";
 import { PageHeader } from "../../components/PageHeader";
 import { SelectField } from "../../components/SelectField";
 import { TextField } from "../../components/TextField";
-import type { IncidentDetails, IncidentTeamRow, IncidentType } from "../../types/models";
+import type { DeathRow, IncidentDetails, IncidentTeamRow, IncidentType, InjuryRow } from "../../types/models";
 
-const INCIDENT_TYPES: IncidentType[] = ["حريق", "إنقاذ", "إسعاف", "أخرى"];
-const CONTACT_METHODS = ["حضوري", "هاتف", "لاسلكي", "خلوي"];
+const INCIDENT_TYPES: IncidentType[] = ["إطفاء", "إنقاذ", "إسعاف"];
+// جهة تلقي البلاغ — قائمة موحّدة بدل النص الحرّ.
+export const RECEIVING_ENTITIES = ["مركز القيادة والتوجيه", "مواطن", "مقيم"];
+// المنطقة ثابتة (جازان) — كل الحوادث ضمن منطقتنا التشغيلية.
+export const REGION_FIXED = "جازان";
+// المدن المتاحة في المنطقة.
+export const CITIES = ["جازان", "العارضة"];
+// أحياء مدينة جازان — قائمة موحَّدة لحقل «الحي» عند اختيار جازان كمدينة.
+export const JAZAN_DISTRICTS = [
+  "الشاطئ",
+  "الكورنيش",
+  "الروضة",
+  "النسيم",
+  "الصفا",
+  "الناصرة",
+  "المطار",
+  "النخيل",
+  "المحمدية",
+  "الفيصلية",
+  "العزيزية",
+  "الملك فهد",
+  "الرحاب",
+  "المروة",
+  "السلامة",
+  "الواحة",
+  "المعارض",
+  "الزهور",
+  "أخرى",
+];
+// رمز التصنيف الرئيسي مُشتقّ من نوع الحادث وفق التصنيف الرسمي (6 للإطفاء، 7 للإنقاذ).
+// الإسعاف لم يُحدَّد له رمز بعد، فيُترك فارغاً لإدخال يدوي.
+export const CLASS_MAIN_BY_TYPE: Record<IncidentType, string> = {
+  "إطفاء": "6",
+  "إنقاذ": "7",
+  "إسعاف": "",
+};
+
+// الأنواع الفرعية والرموز التصنيفية الفرعية لكل نوع. اختيار النوع الفرعي يملأ
+// «رمز التصنيف الفرعي» تلقائياً. (إنقاذ/إسعاف لم تُحدَّد لها أنواع فرعية بعد.)
+// الأسباب المحتملة لكل نوع فرعي (إطفاء) — تُعرض كقائمة اختيار متعدد بعد اختيار النوع الفرعي.
+export const CAUSES_BY_SUBTYPE: Record<string, string[]> = {
+  "6/أ/1": ["حمل زائد", "أسلاك تالفة", "تماس مباشر", "عطل في القاطع", "رطوبة", "تركيب غير نظامي", "أخرى"],
+  "6/أ/2": ["عطل فني", "بطارية ضعيفة", "خلل في الحساس", "أخرى"],
+  "6 ب": ["تماس كهربائي", "تسرب غاز", "إهمال في الطبخ", "أعقاب سجائر", "عبث أطفال", "شموع", "تدفئة كهربائية", "أخرى"],
+  "6 ج": ["تماس كهربائي", "عطل ميكانيكي", "تسرب وقود", "حادث مروري", "حرق متعمد", "أخرى"],
+  "6 ن": ["عقب سيجارة", "حرق متعمد", "شرارة كهربائية", "تخمر/حرارة", "أخرى"],
+  "6 و": ["تماس كهربائي", "تخزين مواد قابلة للاشتعال", "شرارة", "حرق متعمد", "أخرى"],
+  "6 ص": ["عطل في المعدات", "تماس كهربائي", "تسرب مواد كيميائية", "أعمال لحام", "أخرى"],
+  "6 ل": ["أعمال لحام/قص", "تماس كهربائي", "تسرب وقود/غاز", "شرارة من معدات", "أخرى"],
+  "6 م": ["تسرب وقود", "شرارة كهربائية", "عقب سيجارة", "كهرباء ساكنة", "عطل في المضخة", "أخرى"],
+  "6 ع": ["شرارة كهربائية", "حرارة شديدة", "حرق متعمد", "عقب سيجارة", "أخرى"],
+  "6 د": ["بلاغ كاذب", "حريق محدود تمت السيطرة عليه", "دخان من طبخ/شواء", "أخرى"],
+  "6 ط": ["حريق في المطبخ (زيت)", "تماس كهربائي", "تسرب غاز", "أعقاب سجائر", "عطل في المعدات", "أخرى"],
+  "6 ز": ["تماس كهربائي", "حرق متعمد (سرقة)", "عقب سيجارة", "تسرب غاز", "أخرى"],
+  "6 غ": ["تسرب أسطوانات", "شرارة كهربائية", "عقب سيجارة", "عطل في الصمام", "أخرى"],
+  "6 ت": ["عوامل طبيعية (صاعقة)", "إهمال (نار رحلات)", "حرق متعمد", "شرارة من معدات", "أخرى"],
+  "6 ف": ["حادث مروري", "عطل في مركبة", "تسرب وقود", "عمل لحام", "أخرى"],
+  "6 خ": ["نار طبخ/شواء", "أسطوانة غاز", "تماس كهربائي", "عقب سيجارة", "أخرى"],
+  "6 ح": ["تماس كهربائي", "تسرب غاز", "شواء/نار طبخ", "أعقاب سجائر", "أخرى"],
+  "6 ر": ["تماس كهربائي", "عبث طلاب", "تسرب غاز (المختبر)", "أخرى"],
+  "6 ث": ["تماس كهربائي", "أعقاب سجائر", "إهمال في الطبخ", "تسرب غاز", "حرق متعمد", "أخرى"],
+  "6 س": ["تماس كهربائي", "عطل في المعدات الطبية", "تسرب أسطوانات أكسجين", "مواد كيميائية", "أخرى"],
+  "6 ش": ["تماس كهربائي", "عطل في الأجهزة", "أعقاب سجائر", "حرق متعمد", "أخرى"],
+  "6 ذ": ["تسرب مشتقات نفطية", "شرارة", "عطل في الصمامات", "أعمال لحام", "أخرى"],
+  "6/ك/1": ["حمل زائد", "عطل في المحول", "شرارة", "عوامل جوية", "أخرى"],
+  "6/ك/2": ["حمل زائد", "تماس", "عطل في العداد", "أخرى"],
+  "6 ي": ["عطل في المحرك", "تماس كهربائي", "تسرب وقود", "حادث هبوط", "أخرى"],
+  "6 ه": ["تلف في الأسطوانة", "وصلة غير محكمة", "عطل في الصمام", "أعمال صيانة", "أخرى"],
+  "6 ظ": ["تلف في الخزان", "وصلة تالفة", "حادث مركبة", "أعمال صيانة", "أخرى"],
+  "6 ق": ["عطل ميكانيكي", "تماس كهربائي", "تسرب وقود", "حادث", "أخرى"],
+};
+
+export interface SubType { code: string; label: string; }
+export const SUB_TYPES_BY_TYPE: Partial<Record<IncidentType, SubType[]>> = {
+  "إطفاء": [
+    { code: "6/أ/1", label: "التماس كهربائي" },
+    { code: "6/أ/2", label: "تعليق أجراس" },
+    { code: "6 ب", label: "حريق منزل أو عمارة" },
+    { code: "6 ج", label: "حريق سيارة" },
+    { code: "6 ن", label: "حريق نفايات" },
+    { code: "6 و", label: "حريق مستودع" },
+    { code: "6 ص", label: "حريق مصنع" },
+    { code: "6 ل", label: "حريق ورشة" },
+    { code: "6 م", label: "حريق محطة وقود" },
+    { code: "6 ع", label: "حريق أعشاب نخيل وأعلاف" },
+    { code: "6 د", label: "مشاهدة دخان" },
+    { code: "6 ط", label: "حريق مطعم" },
+    { code: "6 ز", label: "حريق محل تجاري" },
+    { code: "6 غ", label: "حريق محل غاز" },
+    { code: "6 ت", label: "حريق في غابات" },
+    { code: "6 ف", label: "حريق في نفق" },
+    { code: "6 خ", label: "حريق مخيم" },
+    { code: "6 ح", label: "حريق في استراحة" },
+    { code: "6 ر", label: "حريق في مدرسة" },
+    { code: "6 ث", label: "حريق بشقق مفروشة فندق" },
+    { code: "6 س", label: "حريق مستشفى أو مستوصف" },
+    { code: "6 ش", label: "حريق في منشأة حكومية" },
+    { code: "6 ذ", label: "حريق في مصفاة" },
+    { code: "6/ك/1", label: "حريق محطة كهرباء أو محول" },
+    { code: "6/ك/2", label: "حريق عداد كهرباء" },
+    { code: "6 ي", label: "حريق في طائرة" },
+    { code: "6 ه", label: "تسريب غاز" },
+    { code: "6 ظ", label: "تسريب وقود" },
+    { code: "6 ق", label: "حريق في قطار" },
+  ],
+};
+export const CONTACT_METHODS = ["حضوري", "هاتف", "لاسلكي", "خلوي"];
+// مجموعة الإصابات الشائعة في حوادث الدفاع المدني — قائمة منسدلة لتوحيد الإدخال.
+const INJURY_TYPES = [
+  "استنشاق دخان",
+  "حروق",
+  "جروح",
+  "كسور",
+  "كدمات وسحجات",
+  "إصابة بالرأس",
+  "إصابة بالعمود الفقري",
+  "إصابات داخلية",
+  "صدمة كهربائية",
+  "صعوبة تنفس",
+  "إغماء / فقدان وعي",
+  "تسمم",
+  "صدمة نفسية",
+  "أخرى",
+];
 const PLACE_CATEGORIES = ["سكني", "تجاري", "دوائر حكومية"];
 const PLACE_SUBTYPES: Record<string, string[]> = {
   "سكني": ["قصر", "فيلا", "منزل", "منزل شعبي", "شقة", "أخرى"],
@@ -103,6 +225,12 @@ export interface IncidentFormState {
   agencies: string[];
   agenciesOther: string;
   operationSummary: string;
+  probableCauses: string[];
+  probableCausesOther: string;
+  // الخسائر المالية والبشرية (القسم 4)
+  injuries: InjuryRow[];
+  deaths: DeathRow[];
+  materialLosses: string;             // المبلغ التقديري
   latitude: number | null;
   longitude: number | null;
 }
@@ -110,11 +238,11 @@ export interface IncidentFormState {
 export function emptyFormState(): IncidentFormState {
   return {
     occurredAt: nowLocalDateTime(),
-    type: "حريق",
+    type: "إطفاء",
     receivingEntity: "",
     reportDate: todayLocal(),
     reportTime: nowTime(),
-    classMain: "",
+    classMain: CLASS_MAIN_BY_TYPE["إطفاء"],
     classSub: "",
     reporterName: "",
     reporterNat: "",
@@ -126,7 +254,7 @@ export function emptyFormState(): IncidentFormState {
     description: "",
     placeCategory: "سكني",
     placeSubtype: "",
-    locRegion: "",
+    locRegion: REGION_FIXED,
     locCity: "",
     locGov: "",
     locCenter: "",
@@ -144,9 +272,21 @@ export function emptyFormState(): IncidentFormState {
     agencies: [],
     agenciesOther: "",
     operationSummary: "",
+    probableCauses: [],
+    probableCausesOther: "",
+    injuries: [],
+    deaths: [],
+    materialLosses: "",
     latitude: null,
     longitude: null,
   };
+}
+
+function emptyInjuryRow(): InjuryRow {
+  return { name: "", nationality: "", age: "", gender: "", injury_type: "", hospital: "", notes: "" };
+}
+function emptyDeathRow(): DeathRow {
+  return { name: "", nationality: "", age: "", gender: "", cause: "", notes: "" };
 }
 
 function isStateComplete(s: IncidentFormState): boolean {
@@ -155,10 +295,9 @@ function isStateComplete(s: IncidentFormState): boolean {
     s.reporterName, s.reporterNat, s.reporterAge, s.reporterId, s.reporterWork,
     s.contactMethod, s.contactPhone, s.description, s.placeCategory, s.placeSubtype,
     s.locRegion, s.locCity, s.locGov, s.locCenter, s.locDistrict, s.locStreet,
-    s.operationSummary,
+    s.licenseStatus, s.operationSummary,
   ];
   if (must.some((v) => !String(v).trim())) return false;
-  if (s.placeCategory === "تجاري" && !s.licenseStatus.trim()) return false;
   if (s.weather.length === 0) return false;
   if (s.siteInfo.length === 0) return false;
   if (s.dispatchedTeams.length === 0) return false;
@@ -184,6 +323,9 @@ interface IncidentFormProps {
   initial: IncidentFormState;
   submitLabel: string;
   onSubmit: (payload: IncidentSubmitPayload) => Promise<void>;
+  /** True عند إكمال حادث سجَّله د — يخفي «إجراءات تلقي البلاغ» (Section 1)
+   *  لأنها مُعبَّأة مسبقاً، ويفتح الصفحة على الأقسام المتبقية فقط. */
+  reportedByD?: boolean;
 }
 
 export function IncidentForm({
@@ -192,6 +334,7 @@ export function IncidentForm({
   initial,
   submitLabel,
   onSubmit,
+  reportedByD = false,
 }: IncidentFormProps) {
   const navigate = useNavigate();
   const [s, setS] = useState<IncidentFormState>(initial);
@@ -199,13 +342,15 @@ export function IncidentForm({
   const [pickerOpen, setPickerOpen] = useState(false);
   const set = <K extends keyof IncidentFormState>(k: K, v: IncidentFormState[K]) =>
     setS((prev) => ({ ...prev, [k]: v }));
+  // الأنواع الفرعية المتاحة لنوع الحادث الحالي (إطفاء فقط حالياً).
+  const subOptions = SUB_TYPES_BY_TYPE[s.type] ?? [];
+  const hasSubOptions = subOptions.length > 0;
 
   const subtypeOptions = useMemo(
     () => PLACE_SUBTYPES[s.placeCategory] ?? [],
     [s.placeCategory],
   );
   const isComplete = useMemo(() => isStateComplete(s), [s]);
-  const showLicense = s.placeCategory === "تجاري";
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -251,6 +396,11 @@ export function IncidentForm({
         participating_agencies: s.agencies,
         agencies_other: s.agenciesOther || undefined,
         operation_summary: s.operationSummary || undefined,
+        probable_causes: s.probableCauses,
+        probable_causes_other: s.probableCausesOther || undefined,
+        injuries: s.injuries,
+        deaths: s.deaths,
+        material_losses: s.materialLosses || undefined,
       };
       await onSubmit({
         occurred_at: new Date(s.occurredAt).toISOString(),
@@ -292,13 +442,68 @@ export function IncidentForm({
       />
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* عند إكمال حادث سجَّله د: تنبيه أعلى الصفحة + إخفاء بطاقة Section 1
+           لأن د عبّأها مسبقاً، فالمستخدم يبدأ مباشرةً من Section 2. */}
+        {reportedByD ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 font-extrabold">
+              !
+            </span>
+            <span>
+              <b>بلاغ من د</b> — إجراءات تلقي البلاغ (القسم 1) مُعبَّأة مسبقاً، أكمل الأقسام 2-3-4 ثم احفظ.
+            </span>
+          </div>
+        ) : null}
+
+        {!reportedByD ? (
         <Section title="1. إجراءات تلقي البلاغ" tone="brand">
+          {/* الترتيب: النوع → النوع الفرعي → الرموز → جهة البلاغ → الأوقات */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <SelectField
               label="نوع الحادث"
               value={s.type}
-              onChange={(e) => set("type", e.target.value as IncidentType)}
+              onChange={(e) => {
+                const newType = e.target.value as IncidentType;
+                set("type", newType);
+                // رمز التصنيف الرئيسي يُحدَّث تلقائياً وفق نوع الحادث.
+                set("classMain", CLASS_MAIN_BY_TYPE[newType]);
+                // مسح النوع/الرمز الفرعي لأن أنواع كل تصنيف رئيسي مختلفة.
+                set("classSub", "");
+                // مسح الأسباب المحتملة لأنها مرتبطة بالنوع الفرعي.
+                set("probableCauses", []);
+              }}
               options={INCIDENT_TYPES.map((t) => ({ value: t, label: t }))}
+            />
+            <SelectField
+              label="نوع الحادث الفرعي"
+              value={s.classSub}
+              onChange={(e) => {
+                set("classSub", e.target.value);
+                // مسح الأسباب المحتملة لأنها تختلف باختلاف النوع الفرعي.
+                set("probableCauses", []);
+              }}
+              placeholder={hasSubOptions ? "اختر النوع الفرعي" : "لا توجد أنواع فرعية لهذا النوع"}
+              options={subOptions.map((st) => ({ value: st.code, label: `${st.label} (${st.code})` }))}
+              disabled={!hasSubOptions}
+            />
+            <TextField
+              label="رمز التصنيف الرئيسي (تلقائي حسب النوع)"
+              value={s.classMain}
+              onChange={(e) => set("classMain", e.target.value)}
+              disabled
+            />
+            <TextField
+              label={hasSubOptions ? "رمز التصنيف الفرعي (تلقائي)" : "رمز التصنيف الفرعي"}
+              value={s.classSub}
+              onChange={(e) => set("classSub", e.target.value)}
+              disabled={hasSubOptions}
+            />
+            <SelectField
+              label="جهة تلقي البلاغ"
+              value={s.receivingEntity}
+              onChange={(e) => set("receivingEntity", e.target.value)}
+              placeholder="اختر الجهة"
+              options={RECEIVING_ENTITIES.map((r) => ({ value: r, label: r }))}
             />
             <TextField
               label="وقت وقوع الحادث"
@@ -307,68 +512,37 @@ export function IncidentForm({
               onChange={(e) => set("occurredAt", e.target.value)}
               required
             />
-            <TextField label="جهة تلقي البلاغ" value={s.receivingEntity} onChange={(e) => set("receivingEntity", e.target.value)} />
             <TextField label="تاريخ البلاغ (هجري)" value={s.reportDate} onChange={(e) => set("reportDate", e.target.value)} placeholder="yyyy-mm-dd" />
             <TextField label="وقت البلاغ" type="time" value={s.reportTime} onChange={(e) => set("reportTime", e.target.value)} />
-            <div />
-            <TextField label="رمز التصنيف الرئيسي" value={s.classMain} onChange={(e) => set("classMain", e.target.value)} />
-            <TextField label="رمز التصنيف الفرعي" value={s.classSub} onChange={(e) => set("classSub", e.target.value)} />
-          </div>
-
-          <SubHeader>معلومات المُبلِّغ</SubHeader>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <TextField label="الاسم" value={s.reporterName} onChange={(e) => set("reporterName", e.target.value)} />
-            <TextField label="الجنسية" value={s.reporterNat} onChange={(e) => set("reporterNat", e.target.value)} />
-            <TextField label="العمر" type="number" min={0} value={s.reporterAge} onChange={(e) => set("reporterAge", e.target.value)} />
-            <TextField label="رقم الهوية" value={s.reporterId} onChange={(e) => set("reporterId", e.target.value)} />
-            <TextField label="جهة العمل" value={s.reporterWork} onChange={(e) => set("reporterWork", e.target.value)} />
-            <SelectField label="وسيلة البلاغ" value={s.contactMethod} onChange={(e) => set("contactMethod", e.target.value)} options={CONTACT_METHODS.map((m) => ({ value: m, label: m }))} />
-            <TextField label="رقم هاتف الاتصال" value={s.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} />
-          </div>
-
-          <Textarea
-            label="مضمون البلاغ"
-            value={s.description}
-            onChange={(e) => set("description", e.target.value)}
-            rows={3}
-            required
-          />
-        </Section>
-
-        <Section title="2. إجراءات جمع المعلومات عن الموقع المتضرر" tone="info">
-          <SubHeader>نوع المكان</SubHeader>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <SelectField
-              label="الفئة"
-              value={s.placeCategory}
-              onChange={(e) => {
-                const next = e.target.value;
-                set("placeCategory", next);
-                set("placeSubtype", "");
-                if (next !== "تجاري") {
-                  set("licenseStatus", "");
-                  set("licenseNumber", "");
-                  set("licenseDate", "");
-                }
-              }}
-              options={PLACE_CATEGORIES.map((c) => ({ value: c, label: c }))}
-            />
-            <SelectField
-              label="النوع التفصيلي"
-              value={s.placeSubtype}
-              onChange={(e) => set("placeSubtype", e.target.value)}
-              placeholder="اختر النوع"
-              options={subtypeOptions.map((o) => ({ value: o, label: o }))}
-            />
           </div>
 
           <SubHeader>موقع الحادث</SubHeader>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <TextField label="المنطقة" value={s.locRegion} onChange={(e) => set("locRegion", e.target.value)} />
-            <TextField label="المدينة" value={s.locCity} onChange={(e) => set("locCity", e.target.value)} />
+            <TextField label="المنطقة" value={s.locRegion} onChange={(e) => set("locRegion", e.target.value)} disabled />
+            <SelectField
+              label="المدينة"
+              value={s.locCity}
+              onChange={(e) => {
+                set("locCity", e.target.value);
+                // مسح الحي عند تغيير المدينة لأن قائمة الأحياء تختلف بين المدن.
+                set("locDistrict", "");
+              }}
+              placeholder="اختر المدينة"
+              options={CITIES.map((c) => ({ value: c, label: c }))}
+            />
             <TextField label="المحافظة" value={s.locGov} onChange={(e) => set("locGov", e.target.value)} />
             <TextField label="المركز" value={s.locCenter} onChange={(e) => set("locCenter", e.target.value)} />
-            <TextField label="الحي" value={s.locDistrict} onChange={(e) => set("locDistrict", e.target.value)} />
+            {s.locCity === "جازان" ? (
+              <SelectField
+                label="الحي"
+                value={s.locDistrict}
+                onChange={(e) => set("locDistrict", e.target.value)}
+                placeholder="اختر الحي"
+                options={JAZAN_DISTRICTS.map((d) => ({ value: d, label: d }))}
+              />
+            ) : (
+              <TextField label="الحي" value={s.locDistrict} onChange={(e) => set("locDistrict", e.target.value)} />
+            )}
             <TextField label="الشارع الرئيسي" value={s.locStreet} onChange={(e) => set("locStreet", e.target.value)} />
           </div>
 
@@ -411,6 +585,48 @@ export function IncidentForm({
             </div>
           </div>
 
+          <SubHeader>معلومات المُبلِّغ</SubHeader>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <TextField label="الاسم" value={s.reporterName} onChange={(e) => set("reporterName", e.target.value)} />
+            <TextField label="الجنسية" value={s.reporterNat} onChange={(e) => set("reporterNat", e.target.value)} />
+            <TextField label="العمر" type="number" min={0} value={s.reporterAge} onChange={(e) => set("reporterAge", e.target.value)} />
+            <TextField label="رقم الهوية" value={s.reporterId} onChange={(e) => set("reporterId", e.target.value)} />
+            <TextField label="جهة العمل" value={s.reporterWork} onChange={(e) => set("reporterWork", e.target.value)} />
+            <SelectField label="وسيلة البلاغ" value={s.contactMethod} onChange={(e) => set("contactMethod", e.target.value)} options={CONTACT_METHODS.map((m) => ({ value: m, label: m }))} />
+            <TextField label="رقم هاتف الاتصال" value={s.contactPhone} onChange={(e) => set("contactPhone", e.target.value)} />
+          </div>
+
+          <Textarea
+            label="مضمون البلاغ"
+            value={s.description}
+            onChange={(e) => set("description", e.target.value)}
+            rows={3}
+            required
+          />
+        </Section>
+        ) : null}
+
+        <Section title="2. إجراءات جمع المعلومات عن الموقع المتضرر" tone="info">
+          <SubHeader>نوع المكان</SubHeader>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <SelectField
+              label="الفئة"
+              value={s.placeCategory}
+              onChange={(e) => {
+                set("placeCategory", e.target.value);
+                set("placeSubtype", "");
+              }}
+              options={PLACE_CATEGORIES.map((c) => ({ value: c, label: c }))}
+            />
+            <SelectField
+              label="النوع التفصيلي"
+              value={s.placeSubtype}
+              onChange={(e) => set("placeSubtype", e.target.value)}
+              placeholder="اختر النوع"
+              options={subtypeOptions.map((o) => ({ value: o, label: o }))}
+            />
+          </div>
+
           <SubHeader>حالة الجو وقت مباشرة الحادث</SubHeader>
           <CheckGroup options={WEATHER_OPTIONS} selected={s.weather} onChange={(v) => set("weather", v)} />
           <TextField label="أخرى — حالة الجو" value={s.weatherOther} onChange={(e) => set("weatherOther", e.target.value)} />
@@ -419,22 +635,18 @@ export function IncidentForm({
           <CheckGroup options={SITE_INFO_OPTIONS} selected={s.siteInfo} onChange={(v) => set("siteInfo", v)} />
           <TextField label="أخرى — معلومات الموقع" value={s.siteInfoOther} onChange={(e) => set("siteInfoOther", e.target.value)} />
 
-          {showLicense && (
-            <>
-              <SubHeader>ترخيص الموقع (للمنشآت الخاضعة للإشراف الوقائي)</SubHeader>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <SelectField
-                  label="الحالة"
-                  value={s.licenseStatus}
-                  onChange={(e) => set("licenseStatus", e.target.value)}
-                  placeholder="—"
-                  options={LICENSE_STATUSES.map((o) => ({ value: o, label: o }))}
-                />
-                <TextField label="رقم ترخيص الدفاع المدني" value={s.licenseNumber} onChange={(e) => set("licenseNumber", e.target.value)} />
-                <TextField label="تاريخ الترخيص (هجري)" value={s.licenseDate} onChange={(e) => set("licenseDate", e.target.value)} placeholder="yyyy-mm-dd" />
-              </div>
-            </>
-          )}
+          <SubHeader>ترخيص الموقع (للمنشآت الخاضعة للإشراف الوقائي)</SubHeader>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <SelectField
+              label="الحالة"
+              value={s.licenseStatus}
+              onChange={(e) => set("licenseStatus", e.target.value)}
+              placeholder="—"
+              options={LICENSE_STATUSES.map((o) => ({ value: o, label: o }))}
+            />
+            <TextField label="رقم ترخيص الدفاع المدني" value={s.licenseNumber} onChange={(e) => set("licenseNumber", e.target.value)} />
+            <TextField label="تاريخ الترخيص (هجري)" value={s.licenseDate} onChange={(e) => set("licenseDate", e.target.value)} placeholder="yyyy-mm-dd" />
+          </div>
         </Section>
 
         <Section title="3. إجراءات مباشرة الحادث" tone="warning">
@@ -455,6 +667,78 @@ export function IncidentForm({
             onChange={(e) => set("operationSummary", e.target.value)}
             rows={4}
           />
+
+          <SubHeader>السبب المحتمل</SubHeader>
+          {(() => {
+            // الأسباب تظهر فقط عند نوع «إطفاء» مع تحديد نوع فرعي له أسباب معرَّفة.
+            const causeOptions = s.type === "إطفاء" ? CAUSES_BY_SUBTYPE[s.classSub] ?? [] : [];
+            if (causeOptions.length === 0) {
+              return (
+                <p className="text-xs text-surface-500">
+                  حدِّد «نوع الحادث الفرعي» (إطفاء) لعرض الأسباب المحتملة.
+                </p>
+              );
+            }
+            return (
+              <>
+                <CheckGroup
+                  options={causeOptions}
+                  selected={s.probableCauses}
+                  onChange={(v) => set("probableCauses", v)}
+                  columns={2}
+                />
+                <TextField
+                  label="أخرى — السبب المحتمل"
+                  value={s.probableCausesOther}
+                  onChange={(e) => set("probableCausesOther", e.target.value)}
+                />
+              </>
+            );
+          })()}
+        </Section>
+
+        <Section title="4. الخسائر المالية والبشرية" tone="danger">
+          {/* الترتيب يتبع العنوان: المالية أولاً، ثم البشرية (إصابات → وفيات). */}
+          <SubHeader>الخسائر المالية</SubHeader>
+          {/* مربّع رقم فقط: غير قابل للكتابة (readOnly) — يتغيّر بزرَّي − / + بخطوة 100. */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const n = Number(s.materialLosses) || 0;
+                set("materialLosses", String(Math.max(0, n - 100)));
+              }}
+              title="نقصان (-100)"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-surface-300 bg-white text-lg font-bold text-surface-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+            >
+              −
+            </button>
+            <input
+              type="number"
+              readOnly
+              value={s.materialLosses || "0"}
+              tabIndex={-1}
+              className="w-32 cursor-default select-none rounded-md border border-surface-300 bg-surface-50 px-3 py-2 text-center text-base font-bold tabular-nums text-surface-900 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const n = Number(s.materialLosses) || 0;
+                set("materialLosses", String(n + 100));
+              }}
+              title="زيادة (+100)"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-surface-300 bg-white text-lg font-bold text-surface-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+            >
+              +
+            </button>
+            <span className="text-xs text-surface-500">ر.س</span>
+          </div>
+
+          <SubHeader>الإصابات</SubHeader>
+          <InjuryList rows={s.injuries} onChange={(v) => set("injuries", v)} />
+
+          <SubHeader>الوفيات</SubHeader>
+          <DeathList rows={s.deaths} onChange={(v) => set("deaths", v)} />
         </Section>
 
         <div className="flex justify-end gap-2">
@@ -481,11 +765,12 @@ export function IncidentForm({
   );
 }
 
-function Section({ title, tone, children }: { title: string; tone: "brand" | "info" | "warning"; children: ReactNode }) {
+function Section({ title, tone, children }: { title: string; tone: "brand" | "info" | "warning" | "danger"; children: ReactNode }) {
   const stripe =
-    tone === "brand" ? "bg-gradient-to-l from-brand-500 to-brand-700"
+    tone === "brand" ? "bg-brand-700"
       : tone === "info" ? "bg-blue-600"
-        : "bg-amber-500";
+        : tone === "danger" ? "bg-red-600"
+          : "bg-amber-500";
   return (
     <section className="relative overflow-hidden rounded-2xl border border-surface-300 bg-white p-6 shadow-soft-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift-green hover:border-brand-300">
       <div className={`absolute inset-x-0 top-0 h-[3px] ${stripe}`} />
@@ -648,6 +933,121 @@ function TeamTable({
   );
 }
 
+// قائمة المصابين — تظهر بطاقة لكل مصاب بعد الضغط على «إضافة مصاب».
+function InjuryList({ rows, onChange }: { rows: InjuryRow[]; onChange: (next: InjuryRow[]) => void }) {
+  function update(i: number, patch: Partial<InjuryRow>) {
+    onChange(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  }
+  function remove(i: number) { onChange(rows.filter((_, idx) => idx !== i)); }
+  function add() { onChange([...rows, emptyInjuryRow()]); }
+  return (
+    <div className="space-y-3">
+      {rows.length === 0 ? (
+        <p className="text-xs text-surface-500">لا توجد إصابات مسجَّلة.</p>
+      ) : (
+        rows.map((r, i) => (
+          <div key={i} className="space-y-3 rounded-xl border border-surface-300 bg-surface-50 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-surface-500">المصاب #{i + 1}</span>
+              <button
+                type="button"
+                onClick={() => remove(i)}
+                title="حذف"
+                className="rounded border border-red-200 p-1 text-red-600 hover:bg-red-50"
+              >
+                <Trash2 size={12} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <TextField label="الاسم" value={r.name} onChange={(e) => update(i, { name: e.target.value })} />
+              <TextField label="الجنسية" value={r.nationality} onChange={(e) => update(i, { nationality: e.target.value })} />
+              <TextField label="العمر" type="number" min={0} value={r.age} onChange={(e) => update(i, { age: e.target.value })} />
+              <SelectField
+                label="الجنس"
+                value={r.gender}
+                onChange={(e) => update(i, { gender: e.target.value })}
+                placeholder="—"
+                options={[{ value: "ذكر", label: "ذكر" }, { value: "أنثى", label: "أنثى" }]}
+              />
+              <SelectField
+                label="نوع الإصابة"
+                value={r.injury_type}
+                onChange={(e) => update(i, { injury_type: e.target.value })}
+                placeholder="اختر نوع الإصابة"
+                options={INJURY_TYPES.map((t) => ({ value: t, label: t }))}
+              />
+              <TextField label="المستشفى المنقول إليه" value={r.hospital} onChange={(e) => update(i, { hospital: e.target.value })} />
+            </div>
+            <TextField label="ملاحظات" value={r.notes} onChange={(e) => update(i, { notes: e.target.value })} />
+          </div>
+        ))
+      )}
+      <button
+        type="button"
+        onClick={add}
+        className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-bold text-brand-700 transition-colors hover:bg-brand-50"
+      >
+        <Plus size={12} />
+        إضافة مصاب
+      </button>
+    </div>
+  );
+}
+
+// قائمة الوفيات — تظهر بطاقة لكل متوفى بعد الضغط على «إضافة متوفى».
+function DeathList({ rows, onChange }: { rows: DeathRow[]; onChange: (next: DeathRow[]) => void }) {
+  function update(i: number, patch: Partial<DeathRow>) {
+    onChange(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  }
+  function remove(i: number) { onChange(rows.filter((_, idx) => idx !== i)); }
+  function add() { onChange([...rows, emptyDeathRow()]); }
+  return (
+    <div className="space-y-3">
+      {rows.length === 0 ? (
+        <p className="text-xs text-surface-500">لا توجد وفيات مسجَّلة.</p>
+      ) : (
+        rows.map((r, i) => (
+          <div key={i} className="space-y-3 rounded-xl border border-red-200 bg-red-50/40 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-red-700">المتوفى #{i + 1}</span>
+              <button
+                type="button"
+                onClick={() => remove(i)}
+                title="حذف"
+                className="rounded border border-red-200 p-1 text-red-600 hover:bg-red-100"
+              >
+                <Trash2 size={12} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <TextField label="الاسم" value={r.name} onChange={(e) => update(i, { name: e.target.value })} />
+              <TextField label="الجنسية" value={r.nationality} onChange={(e) => update(i, { nationality: e.target.value })} />
+              <TextField label="العمر" type="number" min={0} value={r.age} onChange={(e) => update(i, { age: e.target.value })} />
+              <SelectField
+                label="الجنس"
+                value={r.gender}
+                onChange={(e) => update(i, { gender: e.target.value })}
+                placeholder="—"
+                options={[{ value: "ذكر", label: "ذكر" }, { value: "أنثى", label: "أنثى" }]}
+              />
+              <TextField label="سبب الوفاة" value={r.cause} onChange={(e) => update(i, { cause: e.target.value })} />
+            </div>
+            <TextField label="ملاحظات" value={r.notes} onChange={(e) => update(i, { notes: e.target.value })} />
+          </div>
+        ))
+      )}
+      <button
+        type="button"
+        onClick={add}
+        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-700 transition-colors hover:bg-red-50"
+      >
+        <Plus size={12} />
+        إضافة متوفى
+      </button>
+    </div>
+  );
+}
+
 // Build IncidentFormState from a saved Incident (for editing).
 export function stateFromIncident(inc: {
   occurred_at: string;
@@ -686,7 +1086,8 @@ export function stateFromIncident(inc: {
     description: inc.description,
     placeCategory: d.place_category ?? "سكني",
     placeSubtype: d.place_subtype ?? "",
-    locRegion: d.location_region ?? "",
+    // المنطقة ثابتة الآن على جازان — نتجاوز أي قيمة قديمة محفوظة.
+    locRegion: REGION_FIXED,
     locCity: d.location_city ?? "",
     locGov: d.location_governorate ?? "",
     locCenter: d.location_center ?? "",
@@ -704,6 +1105,11 @@ export function stateFromIncident(inc: {
     agencies: d.participating_agencies ?? [],
     agenciesOther: d.agencies_other ?? "",
     operationSummary: d.operation_summary ?? "",
+    probableCauses: d.probable_causes ?? [],
+    probableCausesOther: d.probable_causes_other ?? "",
+    injuries: d.injuries ?? [],
+    deaths: d.deaths ?? [],
+    materialLosses: d.material_losses ?? "",
     latitude: inc.latitude,
     longitude: inc.longitude,
   };

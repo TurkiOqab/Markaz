@@ -181,10 +181,16 @@ export function deriveTakmeelView(
     const showLate = !submitted && !beforeDeadline;
     const cTier: LateTier | null = showLate ? lateTier(lateMinutesNow) : null;
     const cLateLabel = showLate ? lateLabel(lateMinutesNow) : null;
-    const regionLabel = `مركز ${toArabicDigits(c.id)} · ${c.region}`;
+    // Real data shows "اسم المركز (النداء)"; mock falls back to "مركز ٢٢ · المنطقة".
+    const regionLabel =
+      c.centerName || c.callSign
+        ? `${c.centerName ?? `مركز ${toArabicDigits(c.id)}`}${c.callSign ? ` (${c.callSign})` : ""}`
+        : `مركز ${toArabicDigits(c.id)} · ${c.region}`;
     let subText: string;
     if (submitted) {
-      subText = `تم التكميل في الموعد · المسؤول: ${c.responsible}`;
+      subText = c.substitute
+        ? `تكميل بديل (رفعه ${c.submittedBy ?? "ربيع"}) · المسؤول: ${c.responsible}`
+        : `تم التكميل في الموعد · المسؤول: ${c.responsible}`;
     } else if (cTier) {
       subText = `${lateText(cTier)} · المسؤول: ${c.responsible}`;
     } else {

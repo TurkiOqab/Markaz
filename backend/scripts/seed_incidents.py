@@ -29,7 +29,7 @@ JAZAN_LOCATIONS = [
 
 INCIDENT_TEMPLATES = [
     {
-        "type": "حريق",
+        "type": "إطفاء",
         "title": "حريق في مبنى سكني",
         "description": "اندلع حريق في الطابق الثاني من المبنى نتيجة تماس كهربائي. تمت السيطرة عليه قبل امتداده.",
         "outcome": "تمت السيطرة، لا إصابات",
@@ -38,7 +38,7 @@ INCIDENT_TEMPLATES = [
         "personnel": 8,
     },
     {
-        "type": "حريق",
+        "type": "إطفاء",
         "title": "حريق في مستودع",
         "description": "حريق في مستودع تجاري أدى إلى تلف جزئي في البضاعة. تم إخلاء المنطقة المحيطة.",
         "outcome": "تمت السيطرة، خسائر مادية",
@@ -47,7 +47,7 @@ INCIDENT_TEMPLATES = [
         "personnel": 14,
     },
     {
-        "type": "حريق",
+        "type": "إطفاء",
         "title": "حريق في مركبة",
         "description": "اشتعال محرك مركبة على الطريق العام. لا إصابات.",
         "outcome": "تمت السيطرة، خسائر بسيطة",
@@ -179,7 +179,7 @@ def main() -> None:
                 "license_status": random.choice(["مرخص", "غير مرخص"]),
                 "dispatched_teams": [
                     {
-                        "team_type": "فرق إطفاء" if tmpl["type"] == "حريق" else "فرق إنقاذ",
+                        "team_type": "فرق إطفاء" if tmpl["type"] == "إطفاء" else "فرق إنقاذ",
                         "name_code": f"FT-{random.randint(100, 999)}",
                         "departure_time": occurred.strftime("%H:%M"),
                         "arrival_time": (occurred + timedelta(minutes=response_min)).strftime("%H:%M"),

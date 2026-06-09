@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>الموظفون والفرق — كاشف ٣٧ · نظام إنجاز</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/center-base.css">
+<link rel="stylesheet" href="styles/employees.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 7h11v9H2zM13 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM15 3v4h4M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 11a3 3 0 100-6M22 21v-2a4 4 0 00-3-4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 4a4 4 0 014 4 4 4 0 01-4 4l-7 7-3-3 7-7a4 4 0 014-5z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4M21 7v10l-9 4M12 11v10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 16V10a6 6 0 1112 0v6l2 2H4zM10 20a2 2 0 004 0"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 7V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1h8a1 1 0 001-1v-2M10 12h11M18 8l3 4-3 4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zM19 12l2-1-1-2-2 1a7 7 0 00-2-2l1-2-2-1-1 2a7 7 0 00-3 0L9 3 7 4l1 2a7 7 0 00-2 2L4 7l-1 2 2 1a7 7 0 000 3l-2 1 1 2 2-1a7 7 0 002 2l-1 2 2 1 1-2a7 7 0 003 0l1 2 2-1-1-2a7 7 0 002-2l2 1 1-2-2-1a7 7 0 000-3z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 21l-4.3-4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 7l-5 5 5 5"/></symbol>
+    <symbol id="i-water" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c5 6 7 9 7 12a7 7 0 11-14 0c0-3 2-6 7-12z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l3 6.5L22 9.5l-5 4.5L18.5 21 12 17.5 5.5 21 7 14 2 9.5l7-1z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">إ</div>
+      <div class="tx">
+        <div class="nm">نظام إنجاز</div>
+        <div class="sb">كاشف ٣٧</div>
+      </div>
+    </div>
+
+    <a class="nav" href="center-dashboard.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-grid"/></svg></span>
+      <span>الرئيسية</span>
+    </a>
+    <a class="nav" href="incidents.html" style="text-decoration:none">
+      <span class="ico"><svg width="18" height="18"><use href="#i-fire"/></svg></span>
+      <span>سجل الحوادث</span>
+    </a>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span>
+      <span>الوكالات</span>
+      <span class="c">٣</span>
+    </div>
+    <div class="nav on">
+      <span class="ico"><svg width="18" height="18"><use href="#i-people"/></svg></span>
+      <span>الموظفون والفرق</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span>
+      <span>المركبات</span>
+    </div>
+
+    <div class="grp">عمليات</div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-box"/></svg></span>
+      <span>المخزون</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-wrench"/></svg></span>
+      <span>الصيانة</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-shield"/></svg></span>
+      <span>المبنى</span>
+    </div>
+
+    <div class="grp">أخرى</div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-target"/></svg></span>
+      <span>التدريب</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-doc"/></svg></span>
+      <span>إعداد التقرير</span>
+    </div>
+
+    <div class="spacer"></div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <header class="header">
+      <div class="h-page">
+        <div class="nm">الموظفون والفرق</div>
+      </div>
+
+      <div class="h-mid">
+        <span class="pill">
+          <span class="dot"></span> الإنذار: <span class="v">عادي</span>
+        </span>
+      </div>
+
+      <div class="h-right">
+        <span class="h-badge">
+          <span class="ki">ك</span>
+          كاشف ٣٧
+        </span>
+        <button class="ico-btn" title="إشعارات">
+          <svg width="16" height="16"><use href="#i-bell"/></svg>
+          <span class="nb">١٠</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <!-- Page heading + add button -->
+      <div class="emp-head">
+        <div>
+          <h1>
+            <span class="ico"><svg width="20" height="20"><use href="#i-people"/></svg></span>
+            الموظفون والفرق
+          </h1>
+          <div class="sb">إدارة أعضاء الفرق · التقييم الشهري · العهد الشخصية والشهادات</div>
+        </div>
+        <button class="btn-add-emp">
+          <svg width="14" height="14"><use href="#i-plus"/></svg>
+          إضافة موظف
+        </button>
+      </div>
+
+      <!-- TEAM CARDS — average rating -->
+      <div class="team-cards">
+
+        <div class="team-card a">
+          <div class="info">
+            <div class="name">الفرقة أ</div>
+            <div class="count"><b>٣</b> أعضاء · المسؤول: م.م حمد الزهراني</div>
+            <div class="top-perf">
+              <svg width="12" height="12"><use href="#i-star"/></svg>
+              الأفضل: <b>فيصل البقمي · ٨٠٫٠</b>
+            </div>
+          </div>
+          <div class="score">
+            <div class="ring">
+              <svg viewBox="0 0 70 70">
+                <circle class="ring-bg" cx="35" cy="35" r="30" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="35" cy="35" r="30" fill="none" stroke-width="6" data-pct="78"/>
+              </svg>
+              <div class="center">
+                <div>
+                  <div class="v">٧٨٫٠</div>
+                  <div class="of">من ١٠٠</div>
+                </div>
+              </div>
+            </div>
+            <div class="lbl">متوسط التقييم</div>
+          </div>
+        </div>
+
+        <div class="team-card b">
+          <div class="info">
+            <div class="name">الفرقة ب</div>
+            <div class="count"><b>٥</b> أعضاء · المسؤول: م.م خالد العمري</div>
+            <div class="top-perf">
+              <svg width="12" height="12"><use href="#i-star"/></svg>
+              الأفضل: <b>أحمد الحربي · ٦٨٫٠</b>
+            </div>
+          </div>
+          <div class="score">
+            <div class="ring">
+              <svg viewBox="0 0 70 70">
+                <circle class="ring-bg" cx="35" cy="35" r="30" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="35" cy="35" r="30" fill="none" stroke-width="6" data-pct="62"/>
+              </svg>
+              <div class="center">
+                <div>
+                  <div class="v">٦٢٫٠</div>
+                  <div class="of">من ١٠٠</div>
+                </div>
+              </div>
+            </div>
+            <div class="lbl">متوسط التقييم</div>
+          </div>
+        </div>
+
+        <div class="team-card c">
+          <div class="info">
+            <div class="name">الفرقة ج</div>
+            <div class="count"><b>٤</b> أعضاء · المسؤول: م.م تركي القحطاني</div>
+            <div class="top-perf">
+              <svg width="12" height="12"><use href="#i-star"/></svg>
+              الأفضل: <b>سعد المالكي · ٥٤٫٠</b>
+            </div>
+          </div>
+          <div class="score">
+            <div class="ring">
+              <svg viewBox="0 0 70 70">
+                <circle class="ring-bg" cx="35" cy="35" r="30" fill="none" stroke-width="6"/>
+                <circle class="ring-fg" cx="35" cy="35" r="30" fill="none" stroke-width="6" data-pct="42"/>
+              </svg>
+              <div class="center">
+                <div>
+                  <div class="v">٤٢٫٠</div>
+                  <div class="of">من ١٠٠</div>
+                </div>
+              </div>
+            </div>
+            <div class="lbl">متوسط التقييم</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FILTERS -->
+      <div class="emp-filters">
+        <div class="search-box">
+          <svg width="16" height="16"><use href="#i-search"/></svg>
+          <input type="text" placeholder="ابحث بالاسم أو الرقم الوطني…" />
+        </div>
+        <div class="filter-group">
+          <span class="lbl">الفرقة:</span>
+          <select>
+            <option>كل الفرق</option>
+            <option>أ</option>
+            <option>ب</option>
+            <option>ج</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="lbl">التخصص:</span>
+          <select>
+            <option>كل التخصصات</option>
+            <option>سائق</option>
+            <option>دفاع مدني</option>
+            <option>غوّاص</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="lbl">الرتبة:</span>
+          <select>
+            <option>كل الرتب</option>
+            <option>جندي</option>
+            <option>عريف</option>
+            <option>رقيب</option>
+            <option>وكيل رقيب</option>
+          </select>
+        </div>
+        <span class="results-count">عرض <b>١٢</b> من <b>١٢</b></span>
+      </div>
+
+      <!-- ============ TEAM A ============ -->
+      <section class="team-section a">
+        <div class="head">
+          <h3><span class="badge">أ</span>الفرقة أ</h3>
+          <span class="meta"><b>٣</b> عضو · متوسط <b>٧٨٫٠</b></span>
+        </div>
+
+        <div class="emp-list">
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-ok">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="80"/>
+              </svg>
+              <div class="initials">فا</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">فيصل البقمي</div>
+              <div class="meta">
+                <span class="rank">جندي</span>
+                <span class="sep"></span>
+                <span class="spec civdef">دفاع مدني · مسعف</span>
+              </div>
+            </div>
+            <div class="emp-stat">
+              <div class="v">٨٠٫٠</div>
+              <div class="lbl">التقييم</div>
+            </div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat">
+              <div class="v zero">٠</div>
+              <div class="lbl">شهادات</div>
+            </div>
+            <div class="emp-stat">
+              <div class="v zero">٠</div>
+              <div class="lbl">رصيد وكالات</div>
+            </div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-ok">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="76"/>
+              </svg>
+              <div class="initials">ما</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">محمد الحربي</div>
+              <div class="meta">
+                <span class="rank">عريف</span>
+                <span class="sep"></span>
+                <span class="spec driver">سائق</span>
+              </div>
+            </div>
+            <div class="emp-stat">
+              <div class="v">٧٦٫٠</div>
+              <div class="lbl">التقييم</div>
+            </div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat">
+              <div class="v">٢</div>
+              <div class="lbl">شهادات</div>
+            </div>
+            <div class="emp-stat">
+              <div class="v">١</div>
+              <div class="lbl">رصيد وكالات</div>
+            </div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-ok">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="78"/>
+              </svg>
+              <div class="initials">تا</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">تركي العنزي</div>
+              <div class="meta">
+                <span class="rank">رقيب</span>
+                <span class="sep"></span>
+                <span class="spec civdef">دفاع مدني</span>
+              </div>
+            </div>
+            <div class="emp-stat">
+              <div class="v">٧٨٫٠</div>
+              <div class="lbl">التقييم</div>
+            </div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat">
+              <div class="v">١</div>
+              <div class="lbl">شهادات</div>
+            </div>
+            <div class="emp-stat">
+              <div class="v zero">٠</div>
+              <div class="lbl">رصيد وكالات</div>
+            </div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+        </div>
+      </section>
+
+      <!-- ============ TEAM B ============ -->
+      <section class="team-section b">
+        <div class="head">
+          <h3><span class="badge">ب</span>الفرقة ب</h3>
+          <span class="meta"><b>٥</b> عضو · متوسط <b>٦٢٫٠</b></span>
+        </div>
+
+        <div class="emp-list">
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-mid">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="68"/>
+              </svg>
+              <div class="initials">أأ</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">أحمد الحربي</div>
+              <div class="meta">
+                <span class="rank">وكيل رقيب</span>
+                <span class="sep"></span>
+                <span class="spec civdef">دفاع مدني</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٦٨٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v">٣</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v">٢</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-mid">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="64"/>
+              </svg>
+              <div class="initials">ما</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">محمد الشمري</div>
+              <div class="meta">
+                <span class="rank">عريف</span>
+                <span class="sep"></span>
+                <span class="spec diver">غوّاص</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٦٤٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v">٢</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v">١</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-mid">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="62"/>
+              </svg>
+              <div class="initials">عا</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">عبدالعزيز البقمي</div>
+              <div class="meta">
+                <span class="rank">عريف</span>
+                <span class="sep"></span>
+                <span class="spec diver">غوّاص</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٦٢٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v">١</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-mid">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="58"/>
+              </svg>
+              <div class="initials">ما</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">ماجد البقمي</div>
+              <div class="meta">
+                <span class="rank">رقيب</span>
+                <span class="sep"></span>
+                <span class="spec civdef">دفاع مدني</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٥٨٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v">٢</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v">١</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-mid">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="58"/>
+              </svg>
+              <div class="initials">با</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">بندر الزهراني</div>
+              <div class="meta">
+                <span class="rank">جندي</span>
+                <span class="sep"></span>
+                <span class="spec diver">غوّاص</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٥٨٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+        </div>
+      </section>
+
+      <!-- ============ TEAM C ============ -->
+      <section class="team-section c">
+        <div class="head">
+          <h3><span class="badge">ج</span>الفرقة ج</h3>
+          <span class="meta"><b>٤</b> عضو · متوسط <b>٤٢٫٠</b></span>
+        </div>
+
+        <div class="emp-list">
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-low">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="54"/>
+              </svg>
+              <div class="initials">سا</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">سعد المالكي</div>
+              <div class="meta">
+                <span class="rank">عريف</span>
+                <span class="sep"></span>
+                <span class="spec driver">سائق</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٥٤٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v">١</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-low">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="44"/>
+              </svg>
+              <div class="initials">عر</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">عبدالله الرشيدي</div>
+              <div class="meta">
+                <span class="rank">جندي</span>
+                <span class="sep"></span>
+                <span class="spec civdef">دفاع مدني</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٤٤٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-low">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="40"/>
+              </svg>
+              <div class="initials">يا</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">ياسر القحطاني</div>
+              <div class="meta">
+                <span class="rank">جندي</span>
+                <span class="sep"></span>
+                <span class="spec driver">سائق</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٤٠٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v">١</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+          <a class="emp-card" href="employee-detail.html">
+            <div class="emp-avatar s-low">
+              <svg class="ring" viewBox="0 0 50 50">
+                <circle class="ring-bg" cx="25" cy="25" r="22" fill="none" stroke-width="3"/>
+                <circle class="ring-fg" cx="25" cy="25" r="22" fill="none" stroke-width="3" data-pct="30"/>
+              </svg>
+              <div class="initials">سل</div>
+            </div>
+            <div class="emp-info">
+              <div class="nm">سلمان العتيبي</div>
+              <div class="meta">
+                <span class="rank">جندي</span>
+                <span class="sep"></span>
+                <span class="spec civdef">دفاع مدني</span>
+              </div>
+            </div>
+            <div class="emp-stat"><div class="v">٣٠٫٠</div><div class="lbl">التقييم</div></div>
+            <div class="emp-divider"></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">شهادات</div></div>
+            <div class="emp-stat"><div class="v zero">٠</div><div class="lbl">رصيد وكالات</div></div>
+            <span class="emp-arrow"><svg width="14" height="14"><use href="#i-arrow-l"/></svg></span>
+          </a>
+
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Animate score rings on load
+  (function(){
+    const animate = (circle) => {
+      const r = +circle.getAttribute('r');
+      const C = 2 * Math.PI * r;
+      const pct = Math.max(0, Math.min(100, +circle.dataset.pct || 0));
+      const off = C * (1 - pct/100);
+      circle.style.strokeDasharray = C;
+      circle.style.strokeDashoffset = C;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        circle.style.strokeDashoffset = off;
+      }));
+    };
+    document.querySelectorAll('.ring-fg[data-pct]').forEach(animate);
+  })();
+</script>
+
+</body>
+</html>

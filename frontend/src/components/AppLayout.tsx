@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { AlertsBell } from "./AlertsBell";
 import { BackgroundShape } from "./BackgroundShape";
+import { DashboardHeader } from "./DashboardHeader";
 import { NavRail } from "./NavRail";
 
 export function AppLayout() {
@@ -16,31 +16,29 @@ export function AppLayout() {
   if (shouldAnimateIn) animatedOnce.current = true;
 
   return (
-    // NOTE: keep this wrapper free of `transform` / `will-change-transform`.
-    // CSS spec: a transformed ancestor becomes the containing block for any
-    // descendant `position: fixed`, which would re-anchor the NavRail and
-    // AlertsBell to this wrapper instead of the viewport — they'd then scroll
-    // with the page. The slide-in animation lives on <main> only.
-    // `isolate` creates a stacking context so the shape's z-index: -1 stays
-    // behind all sibling content (NavRail, main, cards, etc.) without
-    // disappearing behind the body background.
+    // `isolate` creates a stacking context so the fixed KSA watermark (z-index:-1)
+    // stays strictly behind all content. The light sticky header sits on top, with
+    // the light sidebar beside the main content (نظام تصميم إنجاز · القسم الرابع).
     <div className="relative isolate min-h-screen">
-      {/* Brand silhouette — fixed to the viewport so it stays in place while
-          the user scrolls. zIndex: -1 keeps it strictly behind every other
-          element in this stacking context (positioned and static alike). */}
+      {/* العنصر المميّز: خريطة المملكة كعلامة مائية خفيفة جداً خلف المحتوى */}
       <BackgroundShape
-        className="fixed -bottom-56 -right-56 h-[1200px] w-[1200px]"
-        color="#103e1f"
-        opacity={0.22}
+        className="fixed -bottom-40 -right-40 h-[1000px] w-[1000px]"
+        mask="/shape-ksa.webp"
+        color="#2D6A4F"
+        opacity={0.06}
         zIndex={-1}
       />
-      <NavRail />
-      <AlertsBell />
-      <main
-        className={`mx-auto min-h-screen w-full max-w-[1600px] overflow-x-hidden px-4 py-5 pe-[88px] sm:px-5 sm:pe-[104px] md:px-6 md:py-6 md:pe-[136px] lg:pe-[176px] xl:pe-[200px] ${shouldAnimateIn ? "animate-app-slide-in will-change-transform" : ""}`}
-      >
-        <Outlet />
-      </main>
+      <DashboardHeader />
+      <div className="flex">
+        <NavRail />
+        <main
+          className={`injaz-surface min-h-[calc(100vh-4rem)] flex-1 overflow-x-hidden px-4 py-5 sm:px-5 md:px-6 md:py-6 ${shouldAnimateIn ? "animate-app-slide-in will-change-transform" : ""}`}
+        >
+          <div className="mx-auto w-full max-w-[1400px]">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

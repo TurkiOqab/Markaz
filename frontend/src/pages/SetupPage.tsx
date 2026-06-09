@@ -91,7 +91,7 @@ export function SetupPage() {
               مرحباً بك في إنجاز
             </h2>
             <p className="mt-1 text-sm text-surface-500">قم بإنشاء حساب القائد لأول مرة</p>
-            <div className="mt-3 h-1 w-12 rounded-full bg-gradient-to-l from-brand-500 to-brand-700" />
+            <div className="mt-3 h-1 w-12 rounded-full bg-brand-700" />
           </div>
 
           <TextField

@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>لوحة تحكم المركز — كاشف ٣٧ · نظام إنجاز</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/center-base.css">
+<link rel="stylesheet" href="styles/center-takmeel.css">
+<link rel="stylesheet" href="styles/center-tables-karaj.css">
+</head>
+<body>
+
+<!-- SVG icon defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 3h6v3H9zM6 5h12v16H6zM9 11h6M9 15h4"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M2 7h11v9H2zM13 10h4l3 3v3h-7zM7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM15 3v4h4M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 11a3 3 0 100-6M22 21v-2a4 4 0 00-3-4"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 4a4 4 0 014 4 4 4 0 01-4 4l-7 7-3-3 7-7a4 4 0 014-5z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4M21 7v10l-9 4M12 11v10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M6 16V10a6 6 0 1112 0v6l2 2H4zM10 20a2 2 0 004 0"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 4v4M16 4v4"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M14 7V5a1 1 0 00-1-1H5a1 1 0 00-1 1v14a1 1 0 001 1h8a1 1 0 001-1v-2M10 12h11M18 8l3 4-3 4"/></symbol>
+    <symbol id="i-ck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4 10-10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 7l-5 5 5 5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 7h14M8 7V5h8v2M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20h4l11-11-4-4L4 16zM14 5l4 4"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4" fill="currentColor"/><circle cx="15" cy="6" r="1.4" fill="currentColor"/><circle cx="9" cy="12" r="1.4" fill="currentColor"/><circle cx="15" cy="12" r="1.4" fill="currentColor"/><circle cx="9" cy="18" r="1.4" fill="currentColor"/><circle cx="15" cy="18" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zM19 12l2-1-1-2-2 1a7 7 0 00-2-2l1-2-2-1-1 2a7 7 0 00-3 0L9 3 7 4l1 2a7 7 0 00-2 2L4 7l-1 2 2 1a7 7 0 000 3l-2 1 1 2 2-1a7 7 0 002 2l-1 2 2 1 1-2a7 7 0 003 0l1 2 2-1-1-2a7 7 0 002-2l2 1 1-2-2-1a7 7 0 000-3z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4l10 17H2L12 4zM12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-water" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c5 6 7 9 7 12a7 7 0 11-14 0c0-3 2-6 7-12z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="brand">
+      <div class="crest">إ</div>
+      <div class="tx">
+        <div class="nm">نظام إنجاز</div>
+        <div class="sb">كاشف ٣٧</div>
+      </div>
+    </div>
+
+    <div class="nav on">
+      <span class="ico"><svg width="18" height="18"><use href="#i-grid"/></svg></span>
+      <span>الرئيسية</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-clip"/></svg></span>
+      <span>التكميل</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-people"/></svg></span>
+      <span>الجاهزية البشرية</span>
+    </div>
+    <div class="nav warn">
+      <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span>
+      <span>المركبات</span>
+      <span class="c">١</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-target"/></svg></span>
+      <span>التدريب</span>
+    </div>
+    <div class="nav urgent">
+      <span class="ico"><svg width="18" height="18"><use href="#i-fire"/></svg></span>
+      <span>الحوادث</span>
+      <span class="c">٢</span>
+    </div>
+
+    <div class="grp">إدارة</div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-box"/></svg></span>
+      <span>المخزون</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-wrench"/></svg></span>
+      <span>الصيانة</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-cal"/></svg></span>
+      <span>الجدول</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-doc"/></svg></span>
+      <span>التقارير</span>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-gear"/></svg></span>
+      <span>الإعدادات</span>
+    </div>
+    <div class="nav">
+      <span class="ico"><svg width="18" height="18"><use href="#i-out"/></svg></span>
+      <span>تسجيل خروج</span>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="h-page">
+        <div class="nm">لوحة تحكم المركز</div>
+        <div class="sb">عمليات المركز · الجاهزية اليومية · التدريب</div>
+      </div>
+
+      <div class="h-mid">
+        <span class="pill">
+          <span class="dot"></span> الإنذار: <span class="v">عادي</span>
+        </span>
+        <span class="pill">
+          <svg width="13" height="13"><use href="#i-cal"/></svg>
+          الأحد ٢٤ مايو ٢٠٢٦
+        </span>
+      </div>
+
+      <div class="h-right">
+        <span class="h-badge">
+          <span class="ki">ك</span>
+          <span class="sb">المركز:</span>
+          كاشف ٣٧
+        </span>
+        <button class="ico-btn" title="إشعارات">
+          <svg width="16" height="16"><use href="#i-bell"/></svg>
+          <span class="nb">٣</span>
+        </button>
+        <div class="h-user">
+          <div class="av">ر</div>
+          <div class="info">
+            <div class="nm">رقيب الورد</div>
+            <div class="ro">مشرف الجاهزية</div>
+          </div>
+        </div>
+        <button class="ico-btn" title="خروج"><svg width="15" height="15"><use href="#i-out"/></svg></button>
+      </div>
+    </header>
+
+    <!-- BODY -->
+    <div class="body">
+
+      <!-- Page heading -->
+      <div class="page-head">
+        <div>
+          <h1>
+            <span class="ico"><svg width="20" height="20"><use href="#i-shield"/></svg></span>
+            نظرة عامّة — كاشف ٣٧
+          </h1>
+          <div class="sb">آخر تحديث للبيانات قبل ٤ دقائق · المستلِم اليوم: رقيب الورد</div>
+        </div>
+      </div>
+
+      <!-- ============ TOP ROW: Takmeel + Training ============ -->
+      <div class="top-row">
+
+        <!-- TAKMEEL CARD (two states via class .is-before / .is-after) -->
+        <article class="card takmeel is-before" id="takmeel">
+
+          <div class="card-head">
+            <div class="tt">
+              <div class="pico"><svg width="18" height="18"><use href="#i-clip"/></svg></div>
+              <div>
+                <h3>تكميل اليوم</h3>
+                <div class="sb">الجاهزية اليومية لمركز كاشف ٣٧ · ٢٤ مايو</div>
+              </div>
+            </div>
+            <span class="status-pill s-wait before-pill"><span class="d"></span>بانتظار الرفع</span>
+            <span class="status-pill s-done after-pill" style="display:none"><span class="d"></span>رفع نهائي</span>
+          </div>
+
+          <!-- Hint shown only in BEFORE state -->
+          <div class="takmeel-hint" style="display:none">
+            <svg width="16" height="16"><use href="#i-warn"/></svg>
+            <span>تنبيه الجاهزية: السائقون <b>٢/٣</b> — التخصصات الأخرى <b>١/٣</b>.</span>
+          </div>
+
+          <div class="card-body">
+            <!-- BEFORE: clean call-to-action -->
+            <div class="takmeel-empty">
+              <div class="lead">
+                <div class="hd">لم يُرفع تكميل اليوم بعد</div>
+                <div class="dx">سيُحتسب الجاهزية تلقائياً عند بدء التكميل. الفرقة المستلِمة جاهزة ومُرحَّلة من ترحيب إنجاز.</div>
+                <span class="frq-inline">
+                  <span class="sb">الفرقة المستلِمة:</span>
+                  الفرقة ج · ٧/٨
+                </span>
+              </div>
+              <button class="btn-start">
+                <svg><use href="#i-play"/></svg>
+                بدء التكميل
+              </button>
+              <div class="footnote">
+                <span>سيُملأ: السائقون</span>
+                <span class="dot-sep"></span>
+                <span>الدفاع المدني</span>
+                <span class="dot-sep"></span>
+                <span>الغوّاصون</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AFTER content (revealed when .is-after) -->
+          <div class="card-body" style="display:none" data-after>
+            <div class="stats-row">
+              <div class="s">
+                <div class="ico"><svg width="18" height="18"><use href="#i-people"/></svg></div>
+                <div class="lb">السائقون</div>
+                <div class="v">٢ / ٣</div>
+              </div>
+              <div class="s">
+                <div class="ico"><svg width="18" height="18"><use href="#i-shield"/></svg></div>
+                <div class="lb">الدفاع المدني</div>
+                <div class="v">٣ / ٣</div>
+              </div>
+              <div class="s warn">
+                <div class="ico"><svg width="18" height="18"><use href="#i-water"/></svg></div>
+                <div class="lb">الغوّاصون</div>
+                <div class="v">١ / ٢</div>
+              </div>
+            </div>
+
+            <div class="tx-row">
+              <span class="lb">الفرقة المستلِمة:</span>
+              <span class="tag"><span class="d"></span>الفرقة ج · مكتمل ٧/٨</span>
+            </div>
+
+            <div class="takmeel-footer">
+              <span class="seal">النقيب علي عبده</span>
+              <div class="meta-line">
+                <span><b>٧:٤٢ ص</b></span>
+                <span>·</span>
+                <span>الإثنين ٢٥ مايو</span>
+              </div>
+              <button class="btn-pdf">
+                <svg width="14" height="14"><use href="#i-doc"/></svg>
+                تحميل PDF
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRAINING CARD -->
+        <article class="card training" tabindex="0" role="button" aria-label="عرض تدريب الأسبوع">
+          <div class="card-head">
+            <div class="tt">
+              <div class="pico"><svg width="18" height="18"><use href="#i-target"/></svg></div>
+              <div>
+                <h3>تدريب الأسبوع</h3>
+                <div class="sb">الموضوع المقرَّر · جدول الأيام · الأجهزة المطلوبة</div>
+              </div>
+            </div>
+            <span class="open">
+              عرض التدريب
+              <svg width="14" height="14"><use href="#i-arrow-l"/></svg>
+            </span>
+          </div>
+
+          <div style="padding: 8px 20px 18px;">
+            <div class="topic">
+              <span class="tg">الأسبوع ٢١</span>
+              التعامل مع حرائق المركبات في الأماكن المغلقة — تطبيق عملي لتقنيات الإطفاء والإخلاء.
+            </div>
+
+            <div class="days">
+              <span class="day">الأحد</span>
+              <span class="day cur"><span class="d"></span>الإثنين</span>
+              <span class="day">الثلاثاء</span>
+              <span class="day">الأربعاء</span>
+              <span class="day">الخميس</span>
+            </div>
+
+            <div class="equip">
+              <b>الأجهزة:</b> خرطوم Ø٤٥ مم × ٢ · قاذف رغوة · أجهزة تنفس مغلقة (BA) × ٤ · مرشّ ضباب · حواجز عاكسة.
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- ============ VISITS TABLE ============ -->
+      <article class="card visits-card">
+        <div class="card-head">
+          <div class="tt">
+            <div class="pico"><svg width="18" height="18"><use href="#i-cal"/></svg></div>
+            <div>
+              <h3>جدول الزيارات والفرضيات</h3>
+              <div class="sb">المهام المجدولة هذا الأسبوع · اضغط <b>الاستعداد</b> لعرض الإجراءات المتّخذة</div>
+            </div>
+          </div>
+          <button class="btn-add">
+            <svg width="14" height="14"><use href="#i-plus"/></svg>
+            إضافة زيارة
+          </button>
+        </div>
+
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:140px">التاريخ</th>
+                <th style="width:140px">النوع</th>
+                <th>الموضوع · الجهة</th>
+                <th style="width:160px">الاستعداد</th>
+                <th style="width:140px">الحالة</th>
+                <th style="width:140px">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>الإثنين ٢٥ مايو</td>
+                <td><span class="type-chip t-visit"><span class="d"></span>زيارة</span></td>
+                <td class="nm">زيارة وفد من إدارة الدفاع المدني بمنطقة جازان</td>
+                <td>
+                  <button class="estedaad-btn" data-target="v1" aria-expanded="false">
+                    عرض الإجراءات
+                    <span class="estedaad-count">٥</span>
+                    <span class="chev"><svg width="12" height="12"><use href="#i-chev-d"/></svg></span>
+                  </button>
+                </td>
+                <td><span class="status-pill s-prog"><span class="d"></span>قيد التحضير</span></td>
+                <td>
+                  <span class="row-buttons">
+                    <button class="row-btn complete" title="تمّت"><svg width="14" height="14"><use href="#i-ck"/></svg></button>
+                    <button class="row-btn" title="تعديل"><svg width="14" height="14"><use href="#i-edit"/></svg></button>
+                    <button class="row-btn danger" title="حذف"><svg width="14" height="14"><use href="#i-trash"/></svg></button>
+                  </span>
+                </td>
+              </tr>
+              <tr><td colspan="6" style="padding:0">
+                <div class="est-actions" data-est="v1">
+                  <h5>الإجراءات المتّخذة حيال الزيارة</h5>
+                  <ul>
+                    <li class="done"><span class="chk"><svg width="11" height="11"><use href="#i-ck"/></svg></span>تنظيف المداخل وتجهيز موقف السيارات</li>
+                    <li class="done"><span class="chk"><svg width="11" height="11"><use href="#i-ck"/></svg></span>تجهيز قاعة الاستقبال وعرض تقديمي للمركز</li>
+                    <li><span class="chk"></span>إعداد عرض ميداني لتقنيات الإطفاء</li>
+                    <li><span class="chk"></span>تنسيق الحضور مع رؤساء الأقسام</li>
+                    <li><span class="chk"></span>إعداد ملف توثيقي بصور المركز وأنشطته</li>
+                  </ul>
+                </div>
+              </td></tr>
+
+              <tr>
+                <td>الثلاثاء ٢٦ مايو</td>
+                <td><span class="type-chip t-scen"><span class="d"></span>فرضية</span></td>
+                <td class="nm">فرضية تسرّب غاز في محطة محروقات (التشاركية مع الهلال الأحمر)</td>
+                <td>
+                  <button class="estedaad-btn" data-target="v2" aria-expanded="false">
+                    عرض الإجراءات
+                    <span class="estedaad-count">٤</span>
+                    <span class="chev"><svg width="12" height="12"><use href="#i-chev-d"/></svg></span>
+                  </button>
+                </td>
+                <td><span class="status-pill s-wait"><span class="d"></span>قيد الاستعداد</span></td>
+                <td>
+                  <span class="row-buttons">
+                    <button class="row-btn complete" title="تمّت"><svg width="14" height="14"><use href="#i-ck"/></svg></button>
+                    <button class="row-btn" title="تعديل"><svg width="14" height="14"><use href="#i-edit"/></svg></button>
+                    <button class="row-btn danger" title="حذف"><svg width="14" height="14"><use href="#i-trash"/></svg></button>
+                  </span>
+                </td>
+              </tr>
+              <tr><td colspan="6" style="padding:0">
+                <div class="est-actions" data-est="v2">
+                  <h5>الإجراءات المتّخذة حيال الفرضية</h5>
+                  <ul>
+                    <li class="done"><span class="chk"><svg width="11" height="11"><use href="#i-ck"/></svg></span>التنسيق مع الهلال الأحمر لتحديد موعد الفرضية</li>
+                    <li><span class="chk"></span>مراجعة بروتوكول التعامل مع تسرّبات الغاز</li>
+                    <li><span class="chk"></span>تجهيز المعدّات اللازمة (أجهزة كشف، أقنعة، رغوة)</li>
+                    <li><span class="chk"></span>توزيع الأدوار على الفرقة المشاركة</li>
+                  </ul>
+                </div>
+              </td></tr>
+
+              <tr class="done">
+                <td>الأحد ٢٤ مايو</td>
+                <td><span class="type-chip t-tour"><span class="d"></span>جولة</span></td>
+                <td class="nm">جولة تفقّدية على المنشآت الحيوية في الحيّ التجاري</td>
+                <td>
+                  <button class="estedaad-btn" data-target="v3" aria-expanded="false">
+                    عرض الإجراءات
+                    <span class="estedaad-count">٣</span>
+                    <span class="chev"><svg width="12" height="12"><use href="#i-chev-d"/></svg></span>
+                  </button>
+                </td>
+                <td><span class="status-pill s-done"><span class="d"></span>تمّت</span></td>
+                <td>
+                  <span class="row-buttons">
+                    <button class="row-btn complete" title="إعادة الفتح"><svg width="14" height="14"><use href="#i-ck"/></svg></button>
+                    <button class="row-btn" title="تعديل"><svg width="14" height="14"><use href="#i-edit"/></svg></button>
+                    <button class="row-btn danger" title="حذف"><svg width="14" height="14"><use href="#i-trash"/></svg></button>
+                  </span>
+                </td>
+              </tr>
+              <tr><td colspan="6" style="padding:0">
+                <div class="est-actions" data-est="v3">
+                  <h5>الإجراءات المنفَّذة في الجولة</h5>
+                  <ul>
+                    <li class="done"><span class="chk"><svg width="11" height="11"><use href="#i-ck"/></svg></span>زيارة ٧ منشآت تجارية وفحص أنظمة الإطفاء</li>
+                    <li class="done"><span class="chk"><svg width="11" height="11"><use href="#i-ck"/></svg></span>توثيق المخالفات ورفعها للجهة المختصّة</li>
+                    <li class="done"><span class="chk"><svg width="11" height="11"><use href="#i-ck"/></svg></span>توعية المسؤولين بمتطلّبات السلامة</li>
+                  </ul>
+                </div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- ============ KARAJ — DRAG & DROP ============ -->
+      <article class="card karaj-card">
+        <div class="card-head">
+          <div class="tt">
+            <div class="pico"><svg width="18" height="18"><use href="#i-truck"/></svg></div>
+            <div>
+              <h3>كراج المركبات</h3>
+              <div class="sb">اسحب المركبة لتغيير ترتيبها داخل الخط أو نقلها بين الخطوط</div>
+            </div>
+          </div>
+          <div class="karaj-legend">
+            <span><span class="ld ok"></span>جاهزة</span>
+            <span><span class="ld wn"></span>عطلانة</span>
+            <span><span class="ld cr"></span>في الصيانة</span>
+          </div>
+        </div>
+
+        <div class="karaj-lines">
+
+          <div class="karaj-line">
+            <div class="line-head">
+              <span class="nm">الخط الأول · الاستجابة الأولى</span>
+              <span class="ct">المركبات: <b>٤</b></span>
+            </div>
+            <ul class="items" data-line="1">
+              <li class="veh-chip" draggable="true" data-id="v-101" data-status="ready">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">إطفاء ١٠١</span>
+                <span class="tg">رغوة ٤ آلاف</span>
+              </li>
+              <li class="veh-chip" draggable="true" data-id="v-102" data-status="ready">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">إنقاذ ١٠٢</span>
+                <span class="tg">إنقاذ فني</span>
+              </li>
+              <li class="veh-chip" draggable="true" data-id="v-103" data-status="broken">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">إسعاف ١٠٣</span>
+                <span class="tg">إسعاف خفيف</span>
+              </li>
+              <li class="veh-chip" draggable="true" data-id="v-104" data-status="ready">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">إطفاء ١٠٤</span>
+                <span class="tg">رغوة ٢ آلاف</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="karaj-line">
+            <div class="line-head">
+              <span class="nm">الخط الثاني · الإسناد</span>
+              <span class="ct">المركبات: <b>٣</b></span>
+            </div>
+            <ul class="items" data-line="2">
+              <li class="veh-chip" draggable="true" data-id="v-201" data-status="ready">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">سلّم ٢٠١</span>
+                <span class="tg">٣٠ متر</span>
+              </li>
+              <li class="veh-chip" draggable="true" data-id="v-202" data-status="ready">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">صهريج ٢٠٢</span>
+                <span class="tg">١٠ آلاف</span>
+              </li>
+              <li class="veh-chip" draggable="true" data-id="v-203" data-status="maint">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">قيادة ٢٠٣</span>
+                <span class="tg">مركبة إشراف</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="karaj-line">
+            <div class="line-head">
+              <span class="nm">الخط الثالث · الاحتياطي</span>
+              <span class="ct">المركبات: <b>٢</b></span>
+            </div>
+            <ul class="items" data-line="3">
+              <li class="veh-chip" draggable="true" data-id="v-301" data-status="ready">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">احتياط ٣٠١</span>
+                <span class="tg">عام</span>
+              </li>
+              <li class="veh-chip" draggable="true" data-id="v-302" data-status="broken">
+                <span class="grip"><svg width="14" height="14"><use href="#i-grip"/></svg></span>
+                <span class="st"></span>
+                <span class="nm">احتياط ٣٠٢</span>
+                <span class="tg">رغوة</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+        <div class="karaj-help">
+          <svg width="13" height="13"><use href="#i-info"/></svg>
+          اسحب من المقبض في يمين البطاقة. التغييرات تُحفَظ تلقائياً.
+        </div>
+      </article>
+
+      <!-- ============ QUICK CARDS (4 stat cards) ============ -->
+      <div class="quick-cards">
+        <div class="qc info">
+          <div class="hd">
+            <span class="lb">أقرب زيارة / فرضية</span>
+            <span class="ico"><svg width="18" height="18"><use href="#i-cal"/></svg></span>
+          </div>
+          <div class="v">الإثنين<span class="u">٢٥ مايو</span></div>
+          <div class="ft">زيارة وفد إدارة جازان — <b>٩:٠٠ ص</b></div>
+        </div>
+
+        <div class="qc ok">
+          <div class="hd">
+            <span class="lb">المركبات في الخدمة</span>
+            <span class="ico"><svg width="18" height="18"><use href="#i-truck"/></svg></span>
+          </div>
+          <div class="v">٧<span class="u">/ ٩</span></div>
+          <div class="ft"><b>٧٧٪</b> ضمن الجاهزية المقبولة</div>
+        </div>
+
+        <div class="qc warn">
+          <div class="hd">
+            <span class="lb">صيانة مفتوحة</span>
+            <span class="ico"><svg width="18" height="18"><use href="#i-wrench"/></svg></span>
+          </div>
+          <div class="v">٢<span class="u">طلبات</span></div>
+          <div class="ft">أقدمها منذ <b>٤ أيام</b> — إطفاء ١٠٣</div>
+        </div>
+
+        <div class="qc crit">
+          <div class="hd">
+            <span class="lb">أصناف منخفضة المخزون</span>
+            <span class="ico"><svg width="18" height="18"><use href="#i-box"/></svg></span>
+          </div>
+          <div class="v">٣<span class="u">أصناف</span></div>
+          <div class="ft">أهمّها: <b>رغوة AFFF · ٣ أيام متبقّية</b></div>
+        </div>
+      </div>
+
+      <!-- ============ ALERTS PANEL ============ -->
+      <div class="alerts-strip">
+        <div class="alert">
+          <div class="hd">
+            <div class="ico"><svg width="16" height="16"><use href="#i-truck"/></svg></div>
+            <h4>مركبات خارج الخدمة</h4>
+            <span class="num">٢</span>
+          </div>
+          <ul class="items-list">
+            <li>
+              <span class="d"></span>
+              <b>إطفاء ١٠٣</b> — عطلان: مشكلة في مضخّة الرغوة
+              <span class="sub">منذ ٤ أيام</span>
+            </li>
+            <li>
+              <span class="d" style="background:var(--red)"></span>
+              <b>قيادة ٢٠٣</b> — في الصيانة: مراجعة دوريّة
+              <span class="sub">منذ يومين</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="alert">
+          <div class="hd">
+            <div class="ico"><svg width="16" height="16"><use href="#i-box"/></svg></div>
+            <h4>مخزون منخفض</h4>
+            <span class="num">٣</span>
+          </div>
+          <ul class="items-list">
+            <li>
+              <span class="d"></span>
+              <b>رغوة AFFF</b> — متبقّي ٣ أيام
+              <span class="sub">منخفض جداً</span>
+            </li>
+            <li>
+              <span class="d"></span>
+              <b>أنابيب التنفّس (BA)</b> — ٤ من أصل ١٢
+              <span class="sub">منخفض</span>
+            </li>
+            <li>
+              <span class="d"></span>
+              <b>خراطيم Ø٤٥ مم</b> — ٢ احتياطية
+              <span class="sub">منخفض</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+    </div><!-- /body -->
+  </div><!-- /main -->
+
+</div><!-- /app -->
+
+
+<!-- TWEAKS PANEL -->
+<button class="tweaks-fab" id="tweaksFab" title="خيارات التجربة">
+  <svg width="20" height="20"><use href="#i-gear"/></svg>
+</button>
+<aside class="tweaks" id="tweaksPanel">
+  <h4>
+    <span>خيارات التجربة</span>
+    <span class="close" id="tweaksClose">×</span>
+  </h4>
+  <div class="lbl">حالة بطاقة التكميل</div>
+  <div class="seg" data-tweak="takmeel-state">
+    <button class="on" data-state="before">قبل الرفع</button>
+    <button data-state="after">بعد الاعتماد</button>
+  </div>
+  <div class="hint">
+    تنقّل بين الحالتين لمعاينة تغيُّر البطاقة: من الإدخال إلى الاعتماد النهائي مع الختم الذهبي.
+  </div>
+</aside>
+
+<script src="scripts/center-dashboard.js"></script>
+
+</body>
+</html>

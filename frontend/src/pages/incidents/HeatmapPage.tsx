@@ -259,7 +259,7 @@ export function HeatmapPage() {
                 onClick={() => setView("heatmap")}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                   view === "heatmap"
-                    ? "bg-gradient-to-l from-brand-500 to-brand-700 text-white"
+                    ? "bg-brand-700 text-white"
                     : "text-surface-700 hover:bg-brand-50"
                 }`}
               >
@@ -271,7 +271,7 @@ export function HeatmapPage() {
                 onClick={() => setView("markers")}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
                   view === "markers"
-                    ? "bg-gradient-to-l from-brand-500 to-brand-700 text-white"
+                    ? "bg-brand-700 text-white"
                     : "text-surface-700 hover:bg-brand-50"
                 }`}
               >
@@ -398,7 +398,7 @@ function BarRow({ label, value, max }: { label: string; value: number; max: numb
       <span className="w-16 shrink-0 truncate text-surface-900">{label}</span>
       <div className="flex-1 overflow-hidden rounded-full bg-surface-100">
         <div
-          className="h-2 rounded-full bg-gradient-to-l from-brand-500 to-brand-700"
+          className="h-2 rounded-full bg-brand-700"
           style={{ width: `${pct}%` }}
         />
       </div>

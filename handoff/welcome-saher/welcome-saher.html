@@ -1,0 +1,530 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+
+
+<meta charset="utf-8">
+<title>أهلاً — صلاحية ساهر</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Tajawal:wght@400;500;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:        #f5f1e6;
+    --ink-2:      #e6dfcc;
+    --muted:      #a9b8ad;
+    --muted-2:    #7b8a80;
+
+    --bg-base-1:  #062319;
+    --bg-base-2:  #061a10;
+    --bg-base-3:  #04130b;
+    --bg:         #061a10;
+
+    --line:       rgba(245,241,230,.10);
+    --line-2:     rgba(245,241,230,.16);
+
+    --gold:       #d9c79a;
+    --gold-2:     #e8d8aa;
+    --gold-soft:  rgba(217,199,154,.14);
+
+    --green:      #2f8b53;
+    --green-2:    #46a96a;
+    --green-soft: rgba(70,169,106,.16);
+
+    --warn:       #e1a04a;
+    --warn-soft:  rgba(225,160,74,.16);
+
+    --red:        #d4625f;
+    --red-soft:   rgba(212,98,95,.14);
+  }
+  *,*::before,*::after{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; min-height:100%; }
+  body{
+    font-family: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .num{ font-feature-settings:"tnum","lnum"; }
+  .mono{ font-family:'IBM Plex Mono', ui-monospace, monospace; font-feature-settings:"tnum"; }
+  button{ font:inherit; cursor:pointer; }
+
+  /* ============ COMPOSITE BACKGROUND (3 layers) ============ */
+  .bg{
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(1100px 620px at 78% -12%, rgba(70,169,106,.20), transparent 60%),
+      radial-gradient(820px 520px at 14% 110%, rgba(217,199,154,.10), transparent 60%),
+      linear-gradient(160deg, var(--bg-base-1) 0%, var(--bg-base-2) 50%, var(--bg-base-3) 100%);
+  }
+  .bg::before{
+    content:""; position:absolute; inset:0;
+    background-image: radial-gradient(rgba(245,241,230,.06) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(ellipse 72% 64% at 50% 42%, #000 28%, transparent 76%);
+    -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 42%, #000 28%, transparent 76%);
+  }
+  .bg::after{
+    content:""; position:absolute; inset:0;
+    background: radial-gradient(ellipse 84% 64% at 50% 28%, transparent, rgba(0,0,0,.38) 92%);
+  }
+
+  /* Dotted Saudi map — decorative, gold-tinted, low opacity */
+  .bg-map{
+    position: fixed; inset: 0; z-index: -1;
+    pointer-events: none;
+    background-image: url('assets/saudi-dots-transparent.png');
+    background-repeat: no-repeat;
+    background-position: 50% 46%;
+    background-size: 760px auto;
+    opacity: .18;
+    filter: brightness(0) saturate(100%) invert(82%) sepia(28%) saturate(540%) hue-rotate(2deg) brightness(92%);
+  }
+
+  /* ============ PAGE ============ */
+  .page{
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 26px 36px 36px;
+  }
+
+  /* ---- Top bar / header ---- */
+  .top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto 8px;
+  }
+  .top .brand{
+    display:flex; align-items:center; gap: 12px;
+  }
+  .top .brand .crest-sm{
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    flex: none; position: relative;
+    border: 1.5px solid var(--gold);
+    box-shadow: inset 0 0 0 4px rgba(217,199,154,.10);
+    display: grid; place-items: center;
+  }
+  .top .brand .crest-sm::before{
+    content: ""; position:absolute; inset: 6px;
+    border: 1px dashed rgba(217,199,154,.55);
+    border-radius: 50%;
+  }
+  .top .brand .crest-sm::after{
+    content:"إ"; font-family: 'Tajawal', sans-serif;
+    color: var(--gold); font-weight: 800; font-size: 18px; line-height: 1;
+  }
+  .top .brand .tx .name{
+    font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -.01em;
+  }
+  .top .brand .tx .sub{
+    font-size: 11.5px; color: var(--muted); margin-top: 1px;
+  }
+  .top .top-right{
+    display:flex; align-items:center; gap: 10px;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    padding: 6px 11px; border-radius: 999px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .alert-pill{ padding: 4px 4px 4px 12px; gap: 8px; }
+  .alert-pill .al-lbl{ font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .alert-pill .al-sep{ width: 1px; height: 14px; background: var(--line); }
+  .alert-pill .al-dot{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green-2);
+    box-shadow: 0 0 10px var(--green-2);
+    animation: alertPulse 2s ease-in-out infinite;
+  }
+  .alert-pill .al-val{
+    font-size: 12.5px; color: var(--ink); font-weight: 600;
+    background: var(--green-soft);
+    border: 1px solid rgba(70,169,106,.28);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  @keyframes alertPulse{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(70,169,106,.55); }
+    50%   { box-shadow: 0 0 0 6px rgba(70,169,106,0); }
+  }
+  .icon-btn{
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(245,241,230,.04);
+    display: grid; place-items: center;
+    color: var(--ink-2); position: relative;
+  }
+  .icon-btn:hover{ background: rgba(245,241,230,.07); }
+  .icon-btn .badge{
+    position:absolute; top:-4px; inset-inline-end:-4px;
+    background: var(--warn); color: #1a0f04;
+    min-width: 16px; height: 16px; padding: 0 4px;
+    font-size: 10px; font-weight: 700;
+    border-radius: 999px; display: grid; place-items: center;
+    border: 2px solid var(--bg-base-2);
+  }
+  .stage{
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    margin: auto;
+  }
+  /* RIGHT column: greeting (reads first in RTL) */
+  .greet-col{
+    order: 1;
+    display: flex; flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+  }
+  /* LEFT column: cards */
+  .cards-col{
+    order: 2;
+    display: flex; flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ---- Crest / logo ---- */
+  .crest{
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    position: relative;
+    border: 1.5px solid var(--gold);
+    box-shadow: inset 0 0 0 5px rgba(217,199,154,.08), 0 12px 40px -16px rgba(0,0,0,.6);
+    display: grid; place-items: center;
+    margin-bottom: 20px;
+  }
+  .crest::before{
+    content:""; position:absolute; inset: 9px;
+    border: 1px dashed rgba(217,199,154,.5);
+    border-radius: 50%;
+  }
+  .crest::after{
+    content:"إ"; font-family:'Tajawal', sans-serif;
+    color: var(--gold); font-weight: 800; font-size: 30px;
+    line-height: 1;
+  }
+
+  /* ---- Greeting ---- */
+  .eyebrow{
+    display:inline-flex; align-items:center; gap: 10px;
+    color: var(--gold);
+    font-size: 11px; font-weight: 600; letter-spacing: .26em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .eyebrow::before, .eyebrow::after{
+    content:""; width: 26px; height: 1px; background: rgba(217,199,154,.45);
+  }
+  .greet h1{
+    margin: 0;
+    font-family:'Tajawal','IBM Plex Sans Arabic', sans-serif;
+    font-weight: 800;
+    font-size: clamp(38px, 5.6vw, 60px);
+    line-height: 1.08;
+    letter-spacing: -.025em;
+    color: var(--ink);
+  }
+  .greet h1 .nm{
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .greet .role{
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .greet .role .sep{ color: var(--muted-2); margin: 0 8px; }
+  .greet .role .dept{ color: var(--ink-2); }
+  .greet .datetime{
+    margin-top: 6px;
+    font-size: 12.5px; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .greet .datetime .mono{ color: var(--muted); }
+
+  /* ---- Cards (equal size in left column) ---- */
+  .cards{
+    display: contents;
+  }
+  .stat-card{
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(245,241,230,.055), rgba(245,241,230,.02));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+    text-align: start;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 20px 50px -28px rgba(0,0,0,.55), inset 0 1px 0 rgba(245,241,230,.05);
+  }
+  .stat-card::before{
+    content:""; position:absolute; top:0; inset-inline:0; height: 2px;
+  }
+  .stat-card.ready::before{ background: linear-gradient(90deg, var(--warn), var(--gold)); }
+  .stat-card.incidents::before{ background: linear-gradient(90deg, var(--red), var(--warn)); }
+
+  .stat-card .top{
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card .top .ic{
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    flex: none;
+  }
+  .stat-card.ready .top .ic{ background: var(--warn-soft); color: var(--warn); }
+  .stat-card.incidents .top .ic{ background: var(--red-soft); color: var(--red); }
+  .stat-card .top .ttl{
+    font-size: 13.5px; color: var(--ink-2); font-weight: 600;
+  }
+
+  .stat-card .val{
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .stat-card .val .big{
+    font-family:'Tajawal', sans-serif;
+    font-size: 48px; font-weight: 800;
+    line-height: 1; letter-spacing: -.03em;
+    color: var(--ink);
+  }
+  .stat-card.ready .val .big{ color: var(--warn); }
+  .stat-card .val .tag{
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(245,241,230,.06);
+    border: 1px solid var(--line);
+    padding: 4px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    color: var(--ink-2);
+  }
+  .stat-card .val .tag .d{ width: 7px; height: 7px; border-radius: 50%; }
+  .stat-card .val .tag.warn .d{ background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .stat-card .val .tag.crit .d{ background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .stat-card .val .tag.warn{ color: var(--warn); }
+  .stat-card .val .tag.crit{ color: var(--red); }
+
+  .stat-card .ft{
+    margin-top: 12px;
+    font-size: 12px; color: var(--muted);
+  }
+  .stat-card .ft b{ color: var(--ink-2); font-weight: 600; }
+
+  /* ---- Operations detail (matches card) ---- */
+  .ops{
+    width: 100%;
+    margin-top: 0;
+    background:
+      linear-gradient(180deg, rgba(245,241,230,.055), rgba(245,241,230,.02));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+    text-align: start;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 20px 50px -28px rgba(0,0,0,.55), inset 0 1px 0 rgba(245,241,230,.05);
+  }
+  .ops .ops-head{
+    display: flex; align-items: center; gap: 9px;
+    font-size: 11.5px; font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .08em;
+    margin-bottom: 14px;
+  }
+  .ops .ops-head svg{ color: var(--gold); opacity: .85; }
+  .ops-row{
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ops-row .div-name{
+    font-family:'Tajawal', sans-serif;
+    font-weight: 700; font-size: 15px; color: var(--ink);
+  }
+  .ops-row .div-pct{
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 700;
+    color: var(--warn);
+    font-family:'Tajawal', sans-serif;
+  }
+  .ops-row .div-pct .d{ width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .ops-row .centers{
+    margin-inline-start: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .ops-row .centers .c{
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(245,241,230,.04);
+    border: 1px solid var(--line);
+    padding: 4px 11px; border-radius: 999px;
+    font-size: 12px; color: var(--ink-2);
+    font-family:'Tajawal', sans-serif; font-weight: 600;
+  }
+  .ops-row .centers .c .d{ width: 6px; height: 6px; border-radius: 50%; }
+  .ops-row .centers .c.ok .d{ background: var(--green-2); }
+  .ops-row .centers .c.warn .d{ background: var(--warn); }
+  .ops .bar{
+    height: 6px; border-radius: 3px;
+    background: rgba(245,241,230,.08);
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .ops .bar .fill{
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--warn), var(--gold));
+    width: 72%;
+  }
+
+  /* ---- CTA ---- */
+  .cta-wrap{ margin-top: 28px; }
+  .btn-enter{
+    display: inline-flex; align-items: center; gap: 11px;
+    background: linear-gradient(180deg, var(--gold-2), var(--gold));
+    color: #1d160a;
+    border: 0;
+    border-radius: 14px;
+    padding: 15px 32px;
+    font: inherit; font-size: 15px; font-weight: 700;
+    text-decoration: none;
+    box-shadow:
+      0 16px 40px -14px rgba(217,199,154,.5),
+      inset 0 1px 0 rgba(255,255,255,.4),
+      inset 0 -1px 0 rgba(0,0,0,.12);
+    transition: filter .15s ease, transform .15s ease;
+  }
+  .btn-enter:hover{ filter: brightness(1.05); transform: translateY(-2px); }
+  .btn-enter:active{ transform: translateY(0); }
+  .btn-enter .arr{ transition: transform .2s ease; }
+  .btn-enter:hover .arr{ transform: translateX(-4px); }
+
+  /* ---- Footer ---- */
+  .foot{
+    margin-top: 28px;
+    font-size: 11px; color: var(--muted-2);
+    letter-spacing: .04em;
+  }
+
+  @media (max-width: 760px){
+    .stage{ grid-template-columns: 1fr; gap: 28px; }
+    .greet-col{ order: 1; align-items: center; text-align: center; }
+    .cards-col{ order: 2; }
+  }
+  @media (max-width: 560px){
+    .ops-row .centers{ margin-inline-start: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation: none !important; transition: none !important; }
+  }
+</style>
+<style></style></head>
+<body data-new-gr-c-s-check-loaded="14.1297.0" data-gr-ext-installed="" style="" data-new-gr-c-s-loaded="14.1297.0">
+
+<div class="bg" aria-hidden="true"></div>
+<div class="bg-map" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3z"></path></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 3c2 3 5 5 5 9a5 5 0 11-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"></path></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M4 20V8M10 20V4M16 20v-8M22 20v-6M2 20h22"></path></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zm3 11a3 3 0 006 0"></path></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- Top bar / header -->
+  <header class="top">
+    <div class="brand">
+      <div class="crest-sm" aria-hidden="true"></div>
+      <div class="tx">
+        <div class="name">نظام إنجاز</div>
+        <div class="sub">صلاحية ساهر · إدارة جازان</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill alert-pill">
+        <span class="al-lbl">الإنذار</span>
+        <span class="al-sep"></span>
+        <span class="al-dot"></span>
+        <span class="al-val">عادي</span>
+      </span>
+      <button class="icon-btn" title="التنبيهات">
+        <svg width="16" height="16"><use href="#i-bell"></use></svg>
+        <span class="badge">٣</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- RIGHT: greeting + CTA -->
+    <div class="greet-col">
+      <div class="greet">
+        <h1>مرحباً بعودتك, <span class="nm">ساهر ١</span></h1>
+        <div class="role">
+          ساهر — مدير الإدارة
+          <span class="sep">·</span>
+          <span class="dept">إدارة الدفاع المدني بجازان</span>
+        </div>
+        <div class="datetime">
+          <svg width="13" height="13"><use href="#i-cal"></use></svg>
+          الخميس ٢٨ مايو ٢٠٢٦
+          <span class="mono">· ٠٨:٤٢ ص</span>
+        </div>
+      </div>
+      <div class="cta-wrap">
+        <a class="btn-enter" href="rabee-dashboard-v4.html">
+          دخول لوحة التحكم
+          <svg class="arr" width="16" height="16"><use href="#i-arrow-l"></use></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- LEFT: cards -->
+    <div class="cards-col">
+      <div class="stat-card incidents">
+        <div class="top">
+          <span class="ic"><svg width="20" height="20"><use href="#i-fire"></use></svg></span>
+          <span class="ttl">حوادث اليوم</span>
+        </div>
+        <div class="val">
+          <span class="big num">١٢</span>
+          <span class="tag crit"><span class="d"></span>١ نشط الآن</span>
+        </div>
+        <div class="ft">متوسط الاستجابة اليوم <b>٧ دقائق</b></div>
+      </div>
+
+      <div class="ops">
+        <div class="ops-head">
+          <svg width="14" height="14"><use href="#i-chart"></use></svg>
+          العمليات
+        </div>
+        <div class="ops-row">
+          <span class="div-name">شعبة ربيع ٩</span>
+          <span class="div-pct"><span class="d"></span>٧٢٪</span>
+          <span class="centers">
+            <span class="c ok"><span class="d"></span>م٢٢</span>
+            <span class="c warn"><span class="d"></span>م٢٣</span>
+          </span>
+        </div>
+        <div class="bar"><div class="fill"></div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true"></grammarly-desktop-integration></html>

@@ -14,6 +14,7 @@ export interface VehicleListParams {
   q?: string;
   type?: VehicleType;
   status?: VehicleStatus;
+  center_id?: number;
   page?: number;
   page_size?: number;
 }
@@ -39,7 +40,18 @@ export function getVehicle(id: number) {
 
 export type VehicleCreateInput = Pick<
   Vehicle,
-  "type" | "plate_number" | "status" | "line" | "driver_id"
+  | "type"
+  | "plate_number"
+  | "status"
+  | "line"
+  | "driver_id"
+  | "vehicle_number"
+  | "manufacturer"
+  | "model"
+  | "year"
+  | "vin"
+  | "capacity"
+  | "mileage"
 >;
 
 export interface VehicleYardPosition {
@@ -95,7 +107,10 @@ export function deleteMaintenance(vehicleId: number, maintenanceId: number) {
 
 // ---------- Onboard equipment ----------
 
-export type VehicleEquipmentInput = Omit<VehicleOnboardEquipment, "id">;
+export type VehicleEquipmentInput = Omit<VehicleOnboardEquipment, "id" | "item_name"> & {
+  /** Free-text name (only used for legacy/manual rows; catalog rows resolve it server-side). */
+  item_name?: string | null;
+};
 
 export function listVehicleEquipment(vehicleId: number) {
   return api.get<PagedResponse<VehicleOnboardEquipment>>(

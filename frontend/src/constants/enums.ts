@@ -11,8 +11,22 @@ import type {
   VehicleType,
 } from "../types/models";
 
-export const MARITAL_STATUSES: MaritalStatus[] = ["أعزب", "متزوج", "مطلق", "أرمل"];
-export const PHYSICAL_ABILITIES: PhysicalAbility[] = ["ممتاز", "جيد جداً", "جيد", "مقبول"];
+// UI offers only these two; مطلق/أرمل stay valid in the type for back-compat.
+export const MARITAL_STATUSES: MaritalStatus[] = ["أعزب", "متزوج"];
+// UI offers only the new two-value scale; legacy labels remain valid in the type.
+export const PHYSICAL_ABILITIES: PhysicalAbility[] = ["لائق", "غير لائق"];
+
+export const RANKS = [
+  "جندي",
+  "جندي أول",
+  "عريف",
+  "وكيل رقيب",
+  "رقيب",
+  "رقيب أول",
+  "رئيس رقباء",
+] as const;
+
+export const SPECIALTIES = ["سائق", "دفاع مدني", "غواص", "مسعف", "مدرب"] as const;
 export const EQUIPMENT_CONDITIONS: EquipmentCondition[] = ["ممتاز", "جيد", "متوسط", "تالف"];
 
 export const VEHICLE_TYPES: VehicleType[] = [
@@ -49,13 +63,12 @@ export const RATING_AXES = [
   { key: "specialty_score", label: "التخصص" },
   { key: "discipline_score", label: "الانضباط" },
   { key: "fitness_score", label: "اللياقة" },
-  { key: "appearance_score", label: "القيافة" },
+  { key: "appearance_score", label: "التدريب" },
 ] as const;
 export type RatingAxisKey = (typeof RATING_AXES)[number]["key"];
 
 export const INCIDENT_TYPES: IncidentType[] = [
-  "حريق",
+  "إطفاء",
   "إنقاذ",
   "إسعاف",
-  "أخرى",
 ];

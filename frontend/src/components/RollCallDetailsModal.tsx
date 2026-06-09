@@ -162,7 +162,7 @@ export function RollCallDetailsModal({ open, onClose, rollCall, teams }: Props) 
                 <header className="mb-3 flex items-center gap-2">
                   <Users2 size={16} className="text-brand-700" />
                   <h3 className="text-sm font-extrabold text-surface-900">
-                    موظفو الفرقة المناوبة اليوم
+                    الفرقة المستلمة اليوم
                   </h3>
                 </header>
 
@@ -189,7 +189,7 @@ export function RollCallDetailsModal({ open, onClose, rollCall, teams }: Props) 
 
                 {!activeTeam ? (
                   <p className="rounded-xl border border-dashed border-surface-300 bg-surface-50 px-4 py-6 text-center text-xs text-surface-500">
-                    اختر فرقة مناوبة من بطاقة التكميل
+                    اختر الفرقة المستلمة من بطاقة التكميل
                   </p>
                 ) : roster.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-surface-300 bg-surface-50 px-4 py-6 text-center text-xs text-surface-500">
@@ -338,7 +338,7 @@ function RollCallSummary({ rollCall }: { rollCall: RollCall }) {
       {/* Group: Deductions */}
       <div>
         <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
-          الخصومات (غير موجود)
+          غير موجود
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <SummaryCell label="مهمة" value={om} tone="amber" />
@@ -351,23 +351,17 @@ function RollCallSummary({ rollCall }: { rollCall: RollCall }) {
       {/* Result strip */}
       <div className="grid grid-cols-2 gap-2">
         <div className="relative overflow-hidden rounded-2xl border border-brand-300 bg-brand-50 px-4 py-3 shadow-soft-green">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-brand-500 to-brand-700" />
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-brand-700" />
           <p className="text-[11px] font-bold text-brand-700">الموجود</p>
           <p className="mt-1 text-3xl font-black leading-none tabular-nums text-brand-700">
             {computedPresent}
           </p>
-          <p className="mt-1 text-[10px] font-medium text-surface-500">
-            {ff}+{dr}+{dv}+{tr}
-          </p>
         </div>
         <div className="relative overflow-hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 shadow-soft-green">
           <div className="absolute inset-x-0 top-0 h-[3px] bg-amber-500" />
-          <p className="text-[11px] font-bold text-amber-700">إجمالي الخصومات</p>
+          <p className="text-[11px] font-bold text-amber-700">غير موجود</p>
           <p className="mt-1 text-3xl font-black leading-none tabular-nums text-amber-700">
             {totalDeductions}
-          </p>
-          <p className="mt-1 text-[10px] font-medium text-surface-500">
-            {om}+{ab}+{sp}+{ca}
           </p>
         </div>
       </div>

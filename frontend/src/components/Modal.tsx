@@ -10,6 +10,8 @@ interface Props {
   children: ReactNode;
   footer?: ReactNode;
   size?: ModalSize;
+  /** Dark/transparent panel (for use over the dark Rabea pages). */
+  dark?: boolean;
 }
 
 const SIZE_CLASS: Record<ModalSize, string> = {
@@ -20,7 +22,17 @@ const SIZE_CLASS: Record<ModalSize, string> = {
   "2xl": "max-w-6xl",
 };
 
-export function Modal({ open, onClose, title, children, footer, size = "md" }: Props) {
+export function Modal({ open, onClose, title, children, footer, size = "md", dark = false }: Props) {
+  const cardCls = dark
+    ? "border-[rgba(245,241,230,.16)] bg-[linear-gradient(180deg,rgba(245,241,230,.05),rgba(245,241,230,.02)),rgba(6,26,16,.78)] backdrop-blur-[10px]"
+    : "border-surface-300 bg-white";
+  const headerCls = dark
+    ? "border-[rgba(245,241,230,.12)] bg-transparent"
+    : "border-surface-200 bg-white/95";
+  const titleCls = dark ? "text-[#f5f1e6]" : "text-surface-900";
+  const footerCls = dark
+    ? "border-[rgba(245,241,230,.12)] bg-[rgba(245,241,230,.04)]"
+    : "border-surface-200 bg-surface-50";
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
@@ -42,15 +54,15 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }: P
       onClick={onClose}
     >
       <div
-        className={`w-full ${SIZE_CLASS[size]} max-h-[90vh] overflow-y-auto rounded-2xl border border-surface-300 bg-white shadow-lift-green animate-fade-in-up`}
+        className={`w-full ${SIZE_CLASS[size]} max-h-[90vh] overflow-y-auto rounded-2xl border shadow-lift-green animate-fade-in-up ${cardCls}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="sticky top-0 z-10 border-b border-surface-200 bg-white/95 px-6 py-4 backdrop-blur">
-          <h2 className="text-lg font-extrabold text-surface-900">{title}</h2>
+        <header className={`sticky top-0 z-10 border-b px-6 py-4 backdrop-blur ${headerCls}`}>
+          <h2 className={`text-lg font-extrabold ${titleCls}`}>{title}</h2>
         </header>
         <div className="px-6 py-4">{children}</div>
         {footer ? (
-          <footer className="flex justify-end gap-2 border-t border-surface-200 bg-surface-50 px-6 py-3 rounded-b-2xl">
+          <footer className={`flex justify-end gap-2 border-t px-6 py-3 rounded-b-2xl ${footerCls}`}>
             {footer}
           </footer>
         ) : null}
