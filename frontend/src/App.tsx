@@ -39,6 +39,7 @@ import { HeatmapPage } from "./pages/incidents/HeatmapPage";
 import { IncidentDetailPage } from "./pages/incidents/IncidentDetailPage";
 import { IncidentsListPage } from "./pages/incidents/IncidentsListPage";
 import { NewIncidentPage } from "./pages/incidents/NewIncidentPage";
+import { LeavesPage } from "./pages/LeavesPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProxiesPage } from "./pages/ProxiesPage";
 import { ReportPreparationPage } from "./pages/ReportPreparationPage";
@@ -143,6 +144,7 @@ export default function App() {
             <Route path="/incidents/:id" element={<IncidentDetailPage />} />
             <Route path="/incidents/:id/edit" element={<EditIncidentPage />} />
             <Route path="/proxies" element={<ProxiesPage />} />
+            <Route path="/leaves" element={<LeavesPage />} />
             <Route path="/employees" element={<EmployeesListPage />} />
             <Route path="/employees/new" element={<NewEmployeePage />} />
             <Route path="/employees/:id" element={<EmployeeDetailPage />} />

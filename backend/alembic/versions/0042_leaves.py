@@ -1,7 +1,7 @@
 """leaves table + proxies.leave_id
 
-Revision ID: 0018
-Revises: 0017
+Revision ID: 0042
+Revises: 0041
 Create Date: 2026-05-08 00:00:00.000000
 
 """
@@ -11,8 +11,8 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision: str = "0018"
-down_revision: Union[str, Sequence[str], None] = "0017"
+revision: str = "0042"
+down_revision: Union[str, Sequence[str], None] = "0041"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

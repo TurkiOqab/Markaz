@@ -36,6 +36,7 @@ from app.models.inventory import (  # noqa: F401
     InventoryEquipment,
 )
 from app.models.drills import Drill  # noqa: F401
+from app.models.leaves import Leave  # noqa: F401
 from app.models.proxies import Proxy  # noqa: F401
 from app.models.roll_calls import RollCall  # noqa: F401
 from app.models.takmeel import DailyTakmeel  # noqa: F401

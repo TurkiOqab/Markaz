@@ -1,7 +1,7 @@
 """leaves.report_path for sick-leave attachments
 
-Revision ID: 0019
-Revises: 0018
+Revision ID: 0043
+Revises: 0042
 Create Date: 2026-05-08 00:00:00.000000
 
 """
@@ -11,8 +11,8 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision: str = "0019"
-down_revision: Union[str, Sequence[str], None] = "0018"
+revision: str = "0043"
+down_revision: Union[str, Sequence[str], None] = "0042"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

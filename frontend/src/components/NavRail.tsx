@@ -2,6 +2,7 @@ import {
   ArrowRightLeft,
   Award,
   Building2,
+  CalendarDays,
   FileText,
   LayoutDashboard,
   Package,
@@ -13,6 +14,7 @@ import {
 import type { ComponentType } from "react";
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
+import { LEAVES_CHANGED_EVENT, listSickReturnsToday } from "../api/leaves";
 import { listProxyBalances, PROXIES_CHANGED_EVENT } from "../api/proxies";
 
 interface RailItem {
@@ -21,7 +23,7 @@ interface RailItem {
   icon: ComponentType<{ size?: number }>;
   end?: boolean;
   /** Key into the dynamic counts map (e.g. "proxies"). */
-  badgeKey?: "proxies";
+  badgeKey?: "proxies" | "leaves";
 }
 
 // Logical grouping with small group headers (نظام تصميم إنجاز · القائمة الجانبية).
@@ -31,6 +33,7 @@ const GROUPS: { title?: string; items: RailItem[] }[] = [
       { to: "/", label: "الرئيسية", icon: LayoutDashboard, end: true },
       { to: "/incidents", label: "سجل الحوادث", icon: Siren },
       { to: "/proxies", label: "الوكالات", icon: ArrowRightLeft, badgeKey: "proxies" },
+      { to: "/leaves", label: "الإجازات", icon: CalendarDays, badgeKey: "leaves" },
       { to: "/employees", label: "الموظفون والفرق", icon: Users },
       { to: "/vehicles", label: "المركبات", icon: Truck },
     ],
@@ -55,26 +58,41 @@ const GROUPS: { title?: string; items: RailItem[] }[] = [
 
 export function NavRail() {
   const [proxiesPending, setProxiesPending] = useState(0);
+  const [leavesReturning, setLeavesReturning] = useState(0);
 
   useEffect(() => {
     let active = true;
-    const fetchCount = () => {
+    const fetchProxies = () => {
       listProxyBalances()
         .then((res) => {
           if (active) setProxiesPending(res.total_pending);
         })
         .catch(() => undefined);
     };
-    fetchCount();
-    const onChange = () => fetchCount();
-    window.addEventListener(PROXIES_CHANGED_EVENT, onChange);
+    const fetchLeaves = () => {
+      listSickReturnsToday()
+        .then((res) => {
+          if (active) setLeavesReturning(res.total);
+        })
+        .catch(() => undefined);
+    };
+    fetchProxies();
+    fetchLeaves();
+    const onProxies = () => fetchProxies();
+    const onLeaves = () => fetchLeaves();
+    window.addEventListener(PROXIES_CHANGED_EVENT, onProxies);
+    window.addEventListener(LEAVES_CHANGED_EVENT, onLeaves);
     return () => {
       active = false;
-      window.removeEventListener(PROXIES_CHANGED_EVENT, onChange);
+      window.removeEventListener(PROXIES_CHANGED_EVENT, onProxies);
+      window.removeEventListener(LEAVES_CHANGED_EVENT, onLeaves);
     };
   }, []);
 
-  const counts: Record<NonNullable<RailItem["badgeKey"]>, number> = { proxies: proxiesPending };
+  const counts: Record<NonNullable<RailItem["badgeKey"]>, number> = {
+    proxies: proxiesPending,
+    leaves: leavesReturning,
+  };
 
   return (
     <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-56 shrink-0 overflow-y-auto border-l border-surface-300 bg-white px-3 py-4 md:block">

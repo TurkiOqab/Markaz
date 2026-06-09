@@ -11,6 +11,10 @@ from app.routes.employees import router as employees_router
 from app.routes.drills import router as drills_router
 from app.routes.incidents import router as incidents_router
 from app.routes.intelligence import router as intelligence_router
+from app.routes.leaves import (
+    employees_router as leaves_employees_router,
+    global_router as leaves_global_router,
+)
 from app.routes.transfers import router as transfers_router
 from app.routes.inventory import router as inventory_router
 from app.routes.maintenance import router as maintenance_router
@@ -34,6 +38,8 @@ app.include_router(dashboard_router)
 app.include_router(drills_router)
 app.include_router(incidents_router)
 app.include_router(intelligence_router)
+app.include_router(leaves_employees_router)
+app.include_router(leaves_global_router)
 app.include_router(inventory_router)
 app.include_router(maintenance_router)
 app.include_router(proxies_router)

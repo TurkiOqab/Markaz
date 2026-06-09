@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Award,
+  CalendarDays,
   Camera,
   IdCard,
   Medal,
@@ -18,9 +19,10 @@ import type { Employee, MonthlyRating, Team } from "../../types/models";
 import { CertificationsTab } from "./tabs/CertificationsTab";
 import { EquipmentTab } from "./tabs/EquipmentTab";
 import { MainInfoTab } from "./tabs/MainInfoTab";
+import { LeavesTab } from "./tabs/LeavesTab";
 import { RatingsTab } from "./tabs/RatingsTab";
 
-export type EmployeeTabKey = "main" | "certs" | "equipment" | "ratings";
+export type EmployeeTabKey = "main" | "certs" | "equipment" | "ratings" | "leaves";
 
 // ─── Performance tone ───
 type Tone = "ok" | "mid" | "low" | "na";
@@ -133,8 +135,10 @@ export function EmployeeDetailPage() {
           <CertificationsTab employeeId={employee.id} />
         ) : tab === "equipment" ? (
           <EquipmentTab employeeId={employee.id} />
-        ) : (
+        ) : tab === "ratings" ? (
           <RatingsTab employeeId={employee.id} />
+        ) : (
+          <LeavesTab employeeId={employee.id} />
         )}
       </section>
     </div>
@@ -254,6 +258,7 @@ const TAB_DEFS: { key: EmployeeTabKey; label: string; icon: typeof IdCard }[] = 
   { key: "certs",     label: "الشهادات والدورات",  icon: Award },
   { key: "equipment", label: "العهد الشخصية",       icon: Medal },
   { key: "ratings",   label: "التقييمات الشهرية",   icon: Star },
+  { key: "leaves",    label: "الإجازات",            icon: CalendarDays },
 ];
 
 function ProfileTabs({
@@ -270,6 +275,7 @@ function ProfileTabs({
     certs: certsCount,
     equipment: equipmentCount,
     ratings: ratingsCount,
+    leaves: null,
   };
   return (
     <nav className="flex items-center gap-0.5 rounded-xl border border-surface-300 bg-white p-1 shadow-soft-green">

@@ -11,8 +11,11 @@ from app.config import BACKEND_DIR
 UPLOADS_DIR = BACKEND_DIR / "uploads"
 EMPLOYEES_PHOTOS_DIR = UPLOADS_DIR / "employees"
 VEHICLES_PHOTOS_DIR = UPLOADS_DIR / "vehicles"
+LEAVE_REPORTS_DIR = UPLOADS_DIR / "leave-reports"
 MAX_PHOTO_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_PHOTO_EXT = {"jpg", "jpeg", "png", "webp"}
+MAX_REPORT_BYTES = 20 * 1024 * 1024  # 20 MB
+ALLOWED_REPORT_EXT = {"pdf", "jpg", "jpeg", "png", "webp"}
 
 
 def _extension(filename: str) -> str:
@@ -70,4 +73,36 @@ def delete_vehicle_photo(vehicle_id: int) -> None:
     if not VEHICLES_PHOTOS_DIR.exists():
         return
     for candidate in VEHICLES_PHOTOS_DIR.glob(f"{vehicle_id}.*"):
+        candidate.unlink()
+
+
+def save_leave_report(leave_id: int, upload: UploadFile) -> str:
+    """Save a sick-leave report (PDF or image). Returns a /uploads/... URL."""
+    ext = _extension(upload.filename or "")
+    if ext not in ALLOWED_REPORT_EXT:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="نوع الملف غير مدعوم، استخدم PDF أو JPG أو PNG أو WebP",
+        )
+
+    data = upload.file.read()
+    if len(data) > MAX_REPORT_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="حجم الملف كبير جداً (الحد الأقصى 20 ميجابايت)",
+        )
+
+    LEAVE_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    target = LEAVE_REPORTS_DIR / f"{leave_id}.{ext}"
+    for candidate in LEAVE_REPORTS_DIR.glob(f"{leave_id}.*"):
+        if candidate != target:
+            candidate.unlink()
+    target.write_bytes(data)
+    return f"/uploads/leave-reports/{target.name}"
+
+
+def delete_leave_report(leave_id: int) -> None:
+    if not LEAVE_REPORTS_DIR.exists():
+        return
+    for candidate in LEAVE_REPORTS_DIR.glob(f"{leave_id}.*"):
         candidate.unlink()

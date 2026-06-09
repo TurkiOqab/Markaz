@@ -113,7 +113,7 @@ export function deleteEmployeeEquipment(employeeId: number, eqId: number) {
 
 // ---------- Nested: monthly ratings ----------
 
-export type RatingInput = Omit<MonthlyRating, "id">;
+export type RatingInput = Omit<MonthlyRating, "id" | "total">;
 
 export function listRatings(employeeId: number) {
   return api.get<PagedResponse<MonthlyRating>>(`/api/employees/${employeeId}/ratings`);
